@@ -6,18 +6,34 @@ import SupportComplaints from "./pages/SupportComplaints";
 import UpdatesTracking from "./pages/UpdatesTracking";
 import TicketDetail from "./pages/TicketDetail";
 import SettingsPage from "./pages/Settings";
+import RequireAuth from "./components/auth/RequireAuth";
+import SecurityGate from "./components/auth/SecurityGate";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 export default function App() {
   return (
     <Routes>
-      <Route element={<AppShell />}>
-        <Route index element={<All />} />
-        <Route path="support" element={<SupportComplaints />} />
-        <Route path="updates" element={<UpdatesTracking />} />
-        <Route path="companies" element={<Companies />} />
-        <Route path="settings" element={<SettingsPage />} />
-        <Route path="ticket/:id" element={<TicketDetail />} />
+      <Route path="login" element={<Login />} />
+      <Route path="signup" element={<Signup />} />
+      <Route path="forgot-password" element={<ForgotPassword />} />
+      <Route path="reset-password" element={<ResetPassword />} />
+
+      <Route element={<RequireAuth />}>
+          <Route element={<SecurityGate />}>
+            <Route element={<AppShell />}>
+              <Route index element={<All />} />
+              <Route path="support" element={<SupportComplaints />} />
+              <Route path="updates" element={<UpdatesTracking />} />
+              <Route path="companies" element={<Companies />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="ticket/:id" element={<TicketDetail />} />
+            </Route>
+          </Route>
       </Route>
+      
     </Routes>
   );
 }

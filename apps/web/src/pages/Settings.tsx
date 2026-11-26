@@ -4,6 +4,8 @@ import SettingRow from "../components/settings/SettingsRow";
 import SettingsSection from "../components/settings/SettingsSection";
 import Select from "../components/ui/Select";
 import Toggle from "../components/ui/Toggle";
+import { useAuth } from "../hooks/useAuth";
+import { supabase } from "../lib/supabase";
 import {
   applyAppearance,
   defaults,
@@ -43,6 +45,7 @@ const sections = [
 ];
 
 export default function SettingsPage() {
+  const { user } = useAuth();
   const [s, setS] = useState<Settings>(loadSettings);
   const [copied, setCopied] = useState(false);
 
@@ -104,7 +107,7 @@ export default function SettingsPage() {
               </button>
             </SettingRow>
             <SettingRow title="Personal email" hint="Used for sign-in and forwarded security mail">
-              <span className="muted">{USER.personalEmail}</span>
+              <span className="muted">{user?.email}</span>
             </SettingRow>
             <SettingRow title="Your name" hint="Shown on replies and in greetings">
               <input className="field" value={s.name} onChange={(e) => set("name", e.target.value)} aria-label="Your name" />
@@ -219,6 +222,14 @@ export default function SettingsPage() {
           </SettingsSection>
 
           <SettingsSection id="data" title="Data & account">
+            <SettingRow title="Export my data" hint="Available once the backend is connected">
+              <button className="btn btn-ghost" disabled>Export</button>
+            </SettingRow>
+            <SettingRow title="Sign out" hint={user?.email}>
+              <button className="btn btn-ghost" onClick={() => void supabase.auth.signOut()}>
+                Sign out
+              </button>
+            </SettingRow>
             <SettingRow title="Export my data" hint="Available once the backend is connected">
               <button className="btn btn-ghost" disabled>Export</button>
             </SettingRow>
