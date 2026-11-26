@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/auth/AuthLayout";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
+import GoogleButton from "../components/auth/GoogleButton";
 
 export default function Login() {
   const { user } = useAuth();
@@ -31,6 +32,8 @@ export default function Login() {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to your Mailroom.">
+        <GoogleButton label="Sign in with Google" />
+        <p className="divider"><span>or</span></p>
       <form className="auth-form" onSubmit={submit}>
         <label className="form-label">
           Personal email

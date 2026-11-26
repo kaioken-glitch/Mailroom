@@ -97,6 +97,9 @@ button { cursor: pointer; }
 .btn-block { width: 100%; justify-content: center; }
 .center-screen { display: grid; min-height: 100vh; place-items: center; }
 
+.divider { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8125rem; color: var(--muted); }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
 /* reply box */
 .replybox { position: sticky; bottom: 4.5rem; display: grid; gap: 0.5rem; padding: 0.75rem 0; background: var(--bg); }
 @media (min-width: 768px) { .replybox { bottom: 0; } }

@@ -6,9 +6,9 @@ import Avatar from "../ui/Avatar";
 import Select from "../ui/Select";
 import Toggle from "../ui/Toggle";
 import SlotGuide from "./SlotGuide";
-
 interface Props {
   company: Company;
+  emails: { personal: string; app: string };
   openTickets: number;
   expanded: boolean;
   onToggle: () => void;
@@ -16,7 +16,7 @@ interface Props {
   onRemove: () => void;
 }
 
-export default function CompanyRow({ company, openTickets, expanded, onToggle, onChange, onRemove }: Props) {
+export default function CompanyRow({ company, emails, openTickets, expanded, onToggle, onChange, onRemove }: Props) {
   return (
     <li className="company">
       <button className="company-head" aria-expanded={expanded} onClick={onToggle}>
@@ -37,7 +37,7 @@ export default function CompanyRow({ company, openTickets, expanded, onToggle, o
 
       {expanded && (
         <div className="company-body">
-          <SlotGuide company={company} />
+          <SlotGuide company={company} emails={emails} />
           <div className="settings-card">
             <SettingRow title="Use Mailroom for" hint="What you give this address to the company for" disabled={company.usePersonal}>
               <Select value={company.uses} options={usesOptions} onChange={(v) => onChange({ uses: v })} label="Use Mailroom for" />

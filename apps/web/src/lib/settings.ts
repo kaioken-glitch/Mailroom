@@ -32,7 +32,7 @@ export type BoolKey = {
 }[keyof Settings];
 
 export const defaults: Settings = {
-  name: "Alex",
+  name: "",
   pushEnabled: false,
   notifySupportReplies: true,
   notifyUpdates: true,

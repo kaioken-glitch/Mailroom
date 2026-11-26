@@ -3,11 +3,19 @@ import { Plus } from "lucide-react";
 import AddCompanyForm from "../components/companies/AddCompanyForm";
 import CompanyRow from "../components/companies/CompanyRow";
 import { companies, tickets, type Company } from "../mocks/data";
+import { useAuth } from "../hooks/useAuth";
+import { appAddress } from "../lib/user";
 
 const openCount = (c: Company) =>
   tickets.filter((t) => t.company === c.name && t.status === "open").length;
 
 export default function Companies() {
+  const { user } = useAuth();
+  const username = user?.email?.split("@")[0];
+  const emails = {
+    personal: user?.email ?? "your personal email",
+    app: appAddress(username) ?? "your Mailroom address",
+  };
   const [list, setList] = useState<Company[]>(companies);
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
@@ -61,6 +69,7 @@ export default function Companies() {
             <CompanyRow
               key={c.id}
               company={c}
+              emails={emails}
               openTickets={openCount(c)}
               expanded={openId === c.id}
               onToggle={() => setOpenId(openId === c.id ? null : c.id)}

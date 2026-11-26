@@ -6,6 +6,8 @@ import Select from "../components/ui/Select";
 import Toggle from "../components/ui/Toggle";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
+import { useProfile } from "../hooks/useProfile";
+import { appAddress } from "../lib/user";
 import {
   applyAppearance,
   defaults,
@@ -15,7 +17,6 @@ import {
   type BoolKey,
   type Settings,
 } from "../lib/settings";
-import { USER } from "../mocks/data";
 
 function choice<T extends string | number>(
   value: T,
@@ -46,6 +47,8 @@ const sections = [
 
 export default function SettingsPage() {
   const { user } = useAuth();
+  const { username } = useProfile();
+  const address = appAddress(username);
   const [s, setS] = useState<Settings>(loadSettings);
   const [copied, setCopied] = useState(false);
 
@@ -65,10 +68,11 @@ export default function SettingsPage() {
   );
 
   const copy = async () => {
-    await navigator.clipboard.writeText(USER.appEmail);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
+  if (!address) return;
+  await navigator.clipboard.writeText(address);
+  setCopied(true);
+  setTimeout(() => setCopied(false), 1500);
+};
 
   const togglePush = (on: boolean) => {
     set("pushEnabled", on);
@@ -100,8 +104,8 @@ export default function SettingsPage() {
         <div className="settings-main">
           <SettingsSection id="address" title="Your address" blurb="Give this address to companies for support and updates.">
             <SettingRow title="Mailroom address" hint="Share this with companies">
-              <input className="field" readOnly value={USER.appEmail} aria-label="Mailroom address" />
-              <button className="btn btn-primary" onClick={copy}>
+              <input className="field" readOnly value={address ?? "Not set up yet"} aria-label="Mailroom address" />
+              <button className="btn btn-primary" onClick={copy} disabled={!address}>
                 {copied ? <Check size={16} /> : <Copy size={16} />}
                 {copied ? "Copied" : "Copy"}
               </button>
