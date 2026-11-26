@@ -21,6 +21,28 @@ export interface Ticket {
 export const USER = { name: "Alex", appEmail: "alex94@yourdomain.com", personalEmail: "alex@gmail.com" };
 export const PROMO_COUNT = 14;
 
+export type Uses = "support-updates" | "support" | "newsletters";
+export type NotifyMode = "default" | "on" | "muted";
+export type Retention = "default" | "keep" | "delete7" | "delete30";
+
+export interface Company {
+  id: string;
+  name: string;
+  domain: string;
+  uses: Uses;
+  notify: NotifyMode;
+  retention: Retention;
+  usePersonal: boolean;
+}
+
+export const companies: Company[] = [
+  { id: "c1", name: "Jumia", domain: "jumia.co.ke", uses: "support-updates", notify: "default", retention: "default", usePersonal: false },
+  { id: "c2", name: "KPLC", domain: "kplc.co.ke", uses: "support-updates", notify: "default", retention: "default", usePersonal: false },
+  { id: "c3", name: "Safaricom", domain: "safaricom.co.ke", uses: "support-updates", notify: "default", retention: "default", usePersonal: false },
+  { id: "c4", name: "Equity", domain: "equitybank.co.ke", uses: "support", notify: "default", retention: "default", usePersonal: false },
+  { id: "c5", name: "Naivas", domain: "naivas.co.ke", uses: "newsletters", notify: "muted", retention: "delete7", usePersonal: false },
+];
+
 export const tickets: Ticket[] = [
   { id: "t1", company: "Jumia", subject: "Refund #4821", category: "support", status: "open", awaiting: "you", preview: "Please confirm your M-Pesa number so we can send the refund.", at: "2m ago" },
   { id: "t2", company: "KPLC", subject: "Meter issue", category: "support", status: "open", awaiting: "you", preview: "Can you send a photo of the meter display?", at: "3d ago" },
