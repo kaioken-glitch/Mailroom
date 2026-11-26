@@ -4,9 +4,10 @@ This template provides a minimal setup to get React working in Vite with HMR and
 
 ## Supabase configuration
 
-Set `VITE_SUPABASE_URL` and either `VITE_SUPABASE_PUBLISHABLE_KEY` or the legacy
-`VITE_SUPABASE_ANON_KEY` in `apps/web/.env` for local development. For production,
-set the same variables in the hosting provider's build environment and rebuild the app.
+Set `VITE_SUPABASE_URL` and a Supabase key in `apps/web/.env` for local development.
+The key can be named `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_PUBLISHABLE_KEY`, or the
+legacy `VITE_SUPABASE_ANON_KEY`. For production, set the variables in the hosting
+provider's build environment and rebuild the app.
 
 Currently, two official plugins are available:
 
