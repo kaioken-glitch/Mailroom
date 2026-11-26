@@ -7,6 +7,10 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "20"
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
     routes:
       - type: rewrite
         source: /*
