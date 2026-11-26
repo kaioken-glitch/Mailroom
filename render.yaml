@@ -8,9 +8,9 @@ services:
       - key: NODE_VERSION
         value: "20"
       - key: VITE_SUPABASE_URL
-        sync: false
+        value: https://gnnyjkikxyarwjzahcfe.supabase.co
       - key: VITE_SUPABASE_PUBLISHABLE_KEY
-        sync: false
+        value: sb_publishable_uxMlCLSMnl04B5pe315H3A_JXt8PL6E
     routes:
       - type: rewrite
         source: /*
