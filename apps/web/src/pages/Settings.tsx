@@ -1,0 +1,233 @@
+import { useState } from "react";
+import { Check, Copy } from "lucide-react";
+import SettingRow from "../components/settings/SettingsRow";
+import SettingsSection from "../components/settings/SettingsSection";
+import Select from "../components/ui/Select";
+import Toggle from "../components/ui/Toggle";
+import {
+  applyAppearance,
+  defaults,
+  loadSettings,
+  presets,
+  saveSettings,
+  type BoolKey,
+  type Settings,
+} from "../lib/settings";
+import { USER } from "../mocks/data";
+
+function choice<T extends string | number>(
+  value: T,
+  onChange: (v: T) => void,
+  title: string,
+  hint: string | undefined,
+  options: { value: T; label: string }[],
+  disabled?: boolean,
+) {
+  return (
+    <SettingRow title={title} hint={hint} disabled={disabled}>
+      <Select value={value} options={options} onChange={onChange} label={title} />
+    </SettingRow>
+  );
+}
+
+const sections = [
+  ["address", "Your address"],
+  ["notifications", "Notifications"],
+  ["tickets", "Tickets"],
+  ["promotions", "Newsletters & Promotions"],
+  ["security", "Security safety net"],
+  ["replies", "Replies"],
+  ["privacy", "Privacy"],
+  ["appearance", "Appearance"],
+  ["data", "Data & account"],
+];
+
+export default function SettingsPage() {
+  const [s, setS] = useState<Settings>(loadSettings);
+  const [copied, setCopied] = useState(false);
+
+  const update = (patch: Partial<Settings>) => {
+    const next = { ...s, ...patch };
+    setS(next);
+    saveSettings(next);
+    applyAppearance(next);
+  };
+  const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
+    update({ [key]: value } as Partial<Settings>);
+
+  const flag = (key: BoolKey, title: string, hint?: string, disabled?: boolean) => (
+    <SettingRow title={title} hint={hint} disabled={disabled}>
+      <Toggle checked={s[key]} onChange={(v) => set(key, v)} label={title} />
+    </SettingRow>
+  );
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(USER.appEmail);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const togglePush = (on: boolean) => {
+    set("pushEnabled", on);
+    if (on && "Notification" in window) void Notification.requestPermission();
+  };
+
+  const isPreset = (p: Partial<Settings>) =>
+    Object.entries(p).every(([k, v]) => s[k as keyof Settings] === v);
+
+  return (
+    <div className="page">
+      <header className="page-head">
+        <div>
+          <h1>Settings</h1>
+          <p className="muted">Changes save automatically</p>
+        </div>
+        <button className="btn btn-ghost" onClick={() => update(defaults)}>
+          Reset to defaults
+        </button>
+      </header>
+
+      <div className="settings-layout">
+        <nav className="settings-nav" aria-label="Settings sections">
+          {sections.map(([id, label]) => (
+            <a key={id} href={`#${id}`}>{label}</a>
+          ))}
+        </nav>
+
+        <div className="settings-main">
+          <SettingsSection id="address" title="Your address" blurb="Give this address to companies for support and updates.">
+            <SettingRow title="Mailroom address" hint="Share this with companies">
+              <input className="field" readOnly value={USER.appEmail} aria-label="Mailroom address" />
+              <button className="btn btn-primary" onClick={copy}>
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </SettingRow>
+            <SettingRow title="Personal email" hint="Used for sign-in and forwarded security mail">
+              <span className="muted">{USER.personalEmail}</span>
+            </SettingRow>
+            <SettingRow title="Your name" hint="Shown on replies and in greetings">
+              <input className="field" value={s.name} onChange={(e) => set("name", e.target.value)} aria-label="Your name" />
+            </SettingRow>
+          </SettingsSection>
+
+          <SettingsSection
+            id="notifications"
+            title="Notifications"
+            intro={
+              <div className="presets">
+                {(Object.keys(presets) as (keyof typeof presets)[]).map((k) => (
+                  <button
+                    key={k}
+                    className={`preset ${isPreset(presets[k]) ? "active" : ""}`}
+                    onClick={() => update(presets[k])}
+                  >
+                    <strong>{k[0].toUpperCase() + k.slice(1)}</strong>
+                    <span>
+                      {k === "calm" && "Support replies and a daily digest"}
+                      {k === "balanced" && "Tickets and updates, no promos"}
+                      {k === "everything" && "Every message as it arrives"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            <SettingRow title="Push notifications" hint="Your browser will ask for permission">
+              <Toggle checked={s.pushEnabled} onChange={togglePush} label="Push notifications" />
+            </SettingRow>
+            {flag("notifySupportReplies", "Replies to my tickets", undefined, !s.pushEnabled)}
+            {flag("notifyUpdates", "Updates and tracking", undefined, !s.pushEnabled)}
+            {flag("notifyStatusChanges", "Ticket status changes", undefined, !s.pushEnabled)}
+            {flag("notifyPromotions", "Newsletters & Promotions", undefined, !s.pushEnabled)}
+            {choice(s.digest, (v) => set("digest", v), "Email digest", "A summary sent to your personal email", [
+              { value: "off", label: "Off" },
+              { value: "daily", label: "Daily" },
+              { value: "weekly", label: "Weekly" },
+            ])}
+            <SettingRow title="Digest time" disabled={s.digest === "off"}>
+              <input type="time" className="field" value={s.digestTime} onChange={(e) => set("digestTime", e.target.value)} aria-label="Digest time" />
+            </SettingRow>
+            <SettingRow title="Quiet hours" hint="No push notifications in this window">
+              <input type="time" className="field" value={s.quietFrom} disabled={!s.quietHours} onChange={(e) => set("quietFrom", e.target.value)} aria-label="Quiet hours start" />
+              <input type="time" className="field" value={s.quietTo} disabled={!s.quietHours} onChange={(e) => set("quietTo", e.target.value)} aria-label="Quiet hours end" />
+              <Toggle checked={s.quietHours} onChange={(v) => set("quietHours", v)} label="Quiet hours" />
+            </SettingRow>
+            {flag("hideContentInNotifications", "Hide message content", "Notifications show only the company name")}
+          </SettingsSection>
+
+          <SettingsSection id="tickets" title="Tickets">
+            {choice(s.nudgeAfterDays, (v) => set("nudgeAfterDays", v), "Remind me when a company is quiet", "Get a nudge if there's no reply", [
+              { value: 0, label: "Never" },
+              { value: 3, label: "After 3 days" },
+              { value: 7, label: "After 7 days" },
+              { value: 14, label: "After 14 days" },
+            ])}
+            {choice(s.autoResolveAfterDays, (v) => set("autoResolveAfterDays", v), "Auto-resolve inactive tickets", "Move quiet tickets to Resolved", [
+              { value: 0, label: "Never" },
+              { value: 14, label: "After 14 days" },
+              { value: 30, label: "After 30 days" },
+              { value: 60, label: "After 60 days" },
+            ])}
+            {flag("showAwaitingBadges", "Show who needs to reply", "Awaiting your reply / Awaiting company reply")}
+            {flag("groupUpdatesByCompany", "Group updates by company")}
+          </SettingsSection>
+
+          <SettingsSection id="promotions" title="Newsletters & Promotions" blurb="Detected automatically from the message headers.">
+            {choice(s.promoHandling, (v) => set("promoHandling", v), "Handle automatically", "Deleted items stay in Trash for 30 days", [
+              { value: "keep", label: "Keep them" },
+              { value: "delete7", label: "Delete after 7 days" },
+              { value: "delete30", label: "Delete after 30 days" },
+            ])}
+            {flag("logImportantFacts", "Log important details first", "Keeps order numbers and amounts searchable after deletion")}
+          </SettingsSection>
+
+          <SettingsSection id="security" title="Security safety net" blurb="Resets and codes belong on your personal email. This catches the ones that land here by mistake.">
+            {flag("forwardSecurityMail", "Forward resets and verification codes", "Sent straight to your personal email, never stored here")}
+            {flag("notifyOnForward", "Tell me when something is forwarded", undefined, !s.forwardSecurityMail)}
+          </SettingsSection>
+
+          <SettingsSection id="replies" title="Replies">
+            {choice(s.undoSendSeconds, (v) => set("undoSendSeconds", v), "Undo send", "Time to cancel a reply", [
+              { value: 0, label: "Off" },
+              { value: 5, label: "5 seconds" },
+              { value: 10, label: "10 seconds" },
+              { value: 30, label: "30 seconds" },
+            ])}
+            <SettingRow title="Signature" stack>
+              <textarea className="field" value={s.signature} placeholder="Added to the end of every reply" onChange={(e) => set("signature", e.target.value)} aria-label="Signature" />
+            </SettingRow>
+            <SettingRow title="Quick replies" hint="One per line. They appear above the reply box." stack>
+              <textarea className="field" value={s.quickReplies} onChange={(e) => set("quickReplies", e.target.value)} aria-label="Quick replies" />
+            </SettingRow>
+          </SettingsSection>
+
+          <SettingsSection id="privacy" title="Privacy">
+            {flag("blockRemoteImages", "Block remote images and tracking pixels", "Stops senders seeing when you open a message")}
+          </SettingsSection>
+
+          <SettingsSection id="appearance" title="Appearance">
+            {choice(s.theme, (v) => set("theme", v), "Theme", undefined, [
+              { value: "system", label: "Match system" },
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ])}
+            {choice(s.density, (v) => set("density", v), "Density", "Compact fits more on screen", [
+              { value: "comfortable", label: "Comfortable" },
+              { value: "compact", label: "Compact" },
+            ])}
+          </SettingsSection>
+
+          <SettingsSection id="data" title="Data & account">
+            <SettingRow title="Export my data" hint="Available once the backend is connected">
+              <button className="btn btn-ghost" disabled>Export</button>
+            </SettingRow>
+            <SettingRow title="Delete account" hint="Removes your address and all stored messages">
+              <button className="btn btn-danger" disabled>Delete account</button>
+            </SettingRow>
+          </SettingsSection>
+        </div>
+      </div>
+    </div>
+  );
+}

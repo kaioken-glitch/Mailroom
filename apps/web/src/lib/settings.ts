@@ -1,0 +1,117 @@
+export interface Settings {
+  name: string;
+  pushEnabled: boolean;
+  notifySupportReplies: boolean;
+  notifyUpdates: boolean;
+  notifyStatusChanges: boolean;
+  notifyPromotions: boolean;
+  digest: "off" | "daily" | "weekly";
+  digestTime: string;
+  quietHours: boolean;
+  quietFrom: string;
+  quietTo: string;
+  hideContentInNotifications: boolean;
+  nudgeAfterDays: 0 | 3 | 7 | 14;
+  autoResolveAfterDays: 0 | 14 | 30 | 60;
+  showAwaitingBadges: boolean;
+  groupUpdatesByCompany: boolean;
+  promoHandling: "keep" | "delete7" | "delete30";
+  logImportantFacts: boolean;
+  forwardSecurityMail: boolean;
+  notifyOnForward: boolean;
+  signature: string;
+  undoSendSeconds: 0 | 5 | 10 | 30;
+  quickReplies: string;
+  blockRemoteImages: boolean;
+  theme: "system" | "light" | "dark";
+  density: "comfortable" | "compact";
+}
+
+export type BoolKey = {
+  [K in keyof Settings]: Settings[K] extends boolean ? K : never;
+}[keyof Settings];
+
+export const defaults: Settings = {
+  name: "Alex",
+  pushEnabled: false,
+  notifySupportReplies: true,
+  notifyUpdates: true,
+  notifyStatusChanges: true,
+  notifyPromotions: false,
+  digest: "off",
+  digestTime: "08:00",
+  quietHours: false,
+  quietFrom: "22:00",
+  quietTo: "07:00",
+  hideContentInNotifications: false,
+  nudgeAfterDays: 7,
+  autoResolveAfterDays: 0,
+  showAwaitingBadges: true,
+  groupUpdatesByCompany: false,
+  promoHandling: "keep",
+  logImportantFacts: true,
+  forwardSecurityMail: true,
+  notifyOnForward: true,
+  signature: "",
+  undoSendSeconds: 10,
+  quickReplies: "Ask for an update\nEscalate this\nRequest a refund",
+  blockRemoteImages: true,
+  theme: "system",
+  density: "comfortable",
+};
+
+export const presets = {
+  calm: {
+    notifySupportReplies: true,
+    notifyUpdates: false,
+    notifyStatusChanges: false,
+    notifyPromotions: false,
+    digest: "daily",
+  },
+  balanced: {
+    notifySupportReplies: true,
+    notifyUpdates: true,
+    notifyStatusChanges: true,
+    notifyPromotions: false,
+    digest: "off",
+  },
+  everything: {
+    notifySupportReplies: true,
+    notifyUpdates: true,
+    notifyStatusChanges: true,
+    notifyPromotions: true,
+    digest: "off",
+  },
+} satisfies Record<string, Partial<Settings>>;
+
+const KEY = "mailroom.settings";
+
+export function loadSettings(): Settings {
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+  } catch {
+    return defaults;
+  }
+}
+
+export function saveSettings(s: Settings) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    /* storage unavailable, settings last for this session only */
+  }
+}
+
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+export function applyAppearance(s: Pick<Settings, "theme" | "density">) {
+  const root = document.documentElement;
+  const dark = s.theme === "dark" || (s.theme === "system" && media.matches);
+  root.dataset.theme = dark ? "dark" : "light";
+  root.dataset.density = s.density;
+}
+
+export function watchSystemTheme() {
+  media.addEventListener("change", () => applyAppearance(loadSettings()));
+}
