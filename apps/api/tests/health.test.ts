@@ -15,3 +15,12 @@ describe("health", () => {
     expect(res.body).toEqual({ error: "Not found" });
   });
 });
+
+describe("status page", () => {
+  it("GET / serves the HTML status page", async () => {
+    const res = await request(createApp()).get("/");
+    expect(res.status).toBe(200);
+    expect(res.type).toBe("text/html");
+    expect(res.text).toContain("All systems operational");
+  });
+});

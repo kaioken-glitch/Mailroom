@@ -7,6 +7,7 @@ import { logger } from "./lib/logger";
 import { errorHandler, notFound } from "./middleware/errorHandler";
 import { apiLimiter } from "./middleware/rateLimit";
 import health from "./routes/health";
+import status from "./routes/status";
 
 export function createApp() {
   const app = express();
@@ -20,6 +21,7 @@ export function createApp() {
   // with its own larger JSON limit, because emails can carry attachments.
   app.use(express.json({ limit: "1mb" }));
 
+  app.use("/", status);
   app.use("/health", health);
   app.use("/api", apiLimiter);
 
