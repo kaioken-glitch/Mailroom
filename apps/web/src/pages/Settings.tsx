@@ -8,6 +8,7 @@ import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import { useProfile } from "../hooks/useProfile";
 import { appAddress } from "../lib/user";
+import TemplatesEditor from "../components/settings/TemplatesEditor"
 import {
   applyAppearance,
   defaults,
@@ -40,6 +41,7 @@ const sections = [
   ["promotions", "Newsletters & Promotions"],
   ["security", "Security safety net"],
   ["replies", "Replies"],
+  ["templates", "Reply templates"],
   ["privacy", "Privacy"],
   ["appearance", "Appearance"],
   ["data", "Data & account"],
@@ -204,9 +206,16 @@ export default function SettingsPage() {
             <SettingRow title="Signature" stack>
               <textarea className="field" value={s.signature} placeholder="Added to the end of every reply" onChange={(e) => set("signature", e.target.value)} aria-label="Signature" />
             </SettingRow>
-            <SettingRow title="Quick replies" hint="One per line. They appear above the reply box." stack>
-              <textarea className="field" value={s.quickReplies} onChange={(e) => set("quickReplies", e.target.value)} aria-label="Quick replies" />
-            </SettingRow>
+          </SettingsSection>
+
+          <SettingsSection id="templates" title="Reply templates" blurb="One-tap replies with details filled in from the ticket.">
+            {flag("replyFrame", "Add greeting and sign-off", "Hello Jumia team, ... Kind regards, your name")}
+            <TemplatesEditor
+              hidden={s.hiddenTemplates}
+              custom={s.customTemplates}
+              onHidden={(v) => set("hiddenTemplates", v)}
+              onCustom={(v) => set("customTemplates", v)}
+            />
           </SettingsSection>
 
           <SettingsSection id="privacy" title="Privacy">

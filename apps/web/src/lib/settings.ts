@@ -21,7 +21,9 @@ export interface Settings {
   notifyOnForward: boolean;
   signature: string;
   undoSendSeconds: 0 | 5 | 10 | 30;
-  quickReplies: string;
+  replyFrame: boolean;
+  hiddenTemplates: string[];
+  customTemplates: CustomTemplate[];
   blockRemoteImages: boolean;
   theme: "system" | "light" | "dark";
   density: "comfortable" | "compact";
@@ -30,6 +32,12 @@ export interface Settings {
 export type BoolKey = {
   [K in keyof Settings]: Settings[K] extends boolean ? K : never;
 }[keyof Settings];
+
+export interface CustomTemplate {
+  id: string;
+  label: string;
+  body: string;
+}
 
 export const defaults: Settings = {
   name: "",
@@ -54,7 +62,9 @@ export const defaults: Settings = {
   notifyOnForward: true,
   signature: "",
   undoSendSeconds: 10,
-  quickReplies: "Ask for an update\nEscalate this\nRequest a refund",
+  replyFrame: true,
+  hiddenTemplates: [],
+  customTemplates: [],
   blockRemoteImages: true,
   theme: "system",
   density: "comfortable",

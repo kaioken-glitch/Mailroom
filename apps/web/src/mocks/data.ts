@@ -71,3 +71,5 @@ export const messages: Record<string, Msg[]> = {
     { id: "m3", from: "you", text: "Any update on this?", at: "1d ago" },
   ],
 };
+
+export const ageDays: Record<string, number> = { t1: 0, t2: 3, t3: 1, t4: 4, t5: 46 };

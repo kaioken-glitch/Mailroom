@@ -148,6 +148,14 @@ textarea.field { width: 100%; min-height: 5rem; resize: vertical; }
   .setting { flex-wrap: wrap; }
 }
 
+/* smart replies */
+.reply-text { width: 100%; min-height: 7rem; resize: vertical; }
+.reply-actions { display: flex; justify-content: flex-end; }
+.chip-more { display: inline-flex; align-items: center; gap: 0.25rem; }
+.form-hint { font-size: 0.8125rem; color: var(--open-fg); }
+.template-edit { gap: 0.5rem; }
+.preview { font-size: 0.8125rem; white-space: pre-wrap; }
+
 /* companies */
 .company-list { display: grid; gap: 0.5rem; }
 .company { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
