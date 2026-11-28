@@ -3,6 +3,7 @@ import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import { env } from "./config/env";
 import { logger } from "./lib/logger";
+import { requestFeed } from "./lib/requestFeed";
 import { errorHandler, notFound } from "./middleware/errorHandler";
 import { apiLimiter } from "./middleware/rateLimit";
 import health from "./routes/health";
@@ -19,6 +20,7 @@ export function createApp(deps: AppDeps = {}) {
   app.set("trust proxy", 1);
 
   app.use(pinoHttp({ logger }));
+  app.use(requestFeed);
   app.use(helmet());
   app.use(cors({ origin: env.WEB_ORIGIN }));
 

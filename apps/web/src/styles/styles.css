@@ -1,22 +1,30 @@
 @import "./tokens.css";
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior-y: none;
+}
 h1, h2, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
-button, input { font: inherit; color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+/* iOS zooms into any field under 16px; this is the cause of the "zoom in" */
+input, textarea, select, .field { font-size: 16px; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .muted { color: var(--muted); }
 
 /* shell */
-.container { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem 6rem; }
+.container { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem calc(5rem + env(safe-area-inset-bottom)); }
 .topnav { display: none; position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--border); }
 .topnav-inner { max-width: 64rem; margin: 0 auto; padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 2rem; }
 .brand { font-weight: 700; font-size: 1.125rem; color: var(--primary); }
 .brand img { height: 28px; width: auto; display: block; }
+/* logo is a fixed dark teal (#0F766E); lift it to match the dark-mode primary */
+:root[data-theme="dark"] .brand img { filter: brightness(1.8); }
 
 @media (max-width: 767px) {
   .brand img { height: 24px; }
@@ -88,20 +96,20 @@ button { cursor: pointer; }
 .forwarded span { padding: 0.125rem 0.75rem; border-radius: 999px; color: var(--forwarded-fg); background: var(--forwarded-bg); }
 
 /* auth */
-.auth { display: grid; min-height: 100vh; place-items: center; padding: 1.5rem 1rem; }
+.auth { display: grid; min-height: 100vh; min-height: 100dvh; place-items: center; padding: 1.5rem 1rem; }
 .auth-card { display: grid; gap: 1rem; width: 100%; max-width: 24rem; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .auth-card h1 { font-size: 1.375rem; font-weight: 700; }
 .auth-form { display: grid; gap: 0.875rem; }
 .auth-foot { text-align: center; font-size: 0.875rem; color: var(--muted); }
 .form-label .muted { font-size: 0.8125rem; font-weight: 400; }
 .btn-block { width: 100%; justify-content: center; }
-.center-screen { display: grid; min-height: 100vh; place-items: center; }
+.center-screen { display: grid; min-height: 100vh; min-height: 100dvh; place-items: center; }
 
 .divider { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8125rem; color: var(--muted); }
 .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
 /* reply box */
-.replybox { position: sticky; bottom: 4.5rem; display: grid; gap: 0.5rem; padding: 0.75rem 0; background: var(--bg); }
+.replybox { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom)); display: grid; gap: 0.5rem; padding: 0.75rem 0; padding-bottom: 0.75rem; background: var(--bg); }
 @media (min-width: 768px) { .replybox { bottom: 0; } }
 .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .chip { padding: 0.25rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 0.75rem; }
@@ -206,4 +214,24 @@ textarea.field { width: 100%; min-height: 5rem; resize: vertical; }
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
   *:hover { scrollbar-color: color-mix(in srgb, var(--primary) 45%, transparent) transparent; }
+}
+
+/* native-app feel on touch devices */
+button, .navlink, .bottomnav a, .tab, .chip, .card, .company-head, .toggle {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.btn, .tab, .chip, .field, .bottomnav a, .company-head { min-height: 44px; }
+.toggle { min-height: 0; }
+
+/* pressed states instead of hover on touch */
+@media (hover: none) {
+  .card:hover { border-color: var(--border); }
+  .card:active, .row:active, .company-head:active { background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
+  .btn:active, .tab:active, .chip:active, .bottomnav a:active { transform: scale(0.97); }
+}
+
+/* keyboard open: hide the bottom nav so the reply box sits right above the keyboard */
+@media (max-width: 767px) {
+  body:has(input:focus, textarea:focus) .bottomnav { display: none; }
+  body:has(input:focus, textarea:focus) .replybox { bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
 }
