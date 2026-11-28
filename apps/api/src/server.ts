@@ -1,13 +1,19 @@
 import { createApp } from "./app";
 import { env } from "./config/env";
 import { logger } from "./lib/logger";
+import { buildReplyModule } from "./replyModule";
 
-const server = createApp().listen(env.PORT, "0.0.0.0", () => {
+const reply = buildReplyModule();
+
+const server = createApp({ replyRouter: reply.router }).listen(env.PORT, "0.0.0.0", () => {
   logger.info(`API listening on port ${env.PORT}`);
 });
 
 const shutdown = () => {
-  server.close(() => process.exit(0));
+  // Send replies that are still inside their undo window instead of losing them.
+  void reply.drain().finally(() => {
+    server.close(() => process.exit(0));
+  });
 };
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);

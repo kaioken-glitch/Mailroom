@@ -8,14 +8,25 @@ const schema = z.object({
   SUPABASE_URL: z.string().url().optional(),
   SUPABASE_SECRET_KEY: z.string().optional(),
   POSTMARK_SERVER_TOKEN: z.string().optional(),
+  POSTMARK_MESSAGE_STREAM: z.string().default("outbound"),
+  MAIL_DRY_RUN: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
   APP_EMAIL_DOMAIN: z.string().default("in.yourdomain.com"),
   INBOUND_WEBHOOK_USER: z.string().optional(),
   INBOUND_WEBHOOK_PASS: z.string().optional(),
 });
 
-const parsed = schema.safeParse(process.env);
+const raw = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ""));
+const parsed = schema.safeParse(raw);
 if (!parsed.success) {
   console.error("Invalid environment:", parsed.error.issues);
+  process.exit(1);
+}
+
+if (parsed.data.NODE_ENV === "production" && parsed.data.MAIL_DRY_RUN) {
+  console.error("MAIL_DRY_RUN must not be enabled in production");
   process.exit(1);
 }
 

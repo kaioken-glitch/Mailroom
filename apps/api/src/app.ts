@@ -1,5 +1,4 @@
 import cors from "cors";
-import express from "express";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import { env } from "./config/env";
@@ -8,8 +7,14 @@ import { errorHandler, notFound } from "./middleware/errorHandler";
 import { apiLimiter } from "./middleware/rateLimit";
 import health from "./routes/health";
 import status from "./routes/status";
+import express, { type Router } from "express";          // add `type Router`
+import { unconfiguredRouter } from "./replyModule"; 
 
-export function createApp() {
+export interface AppDeps {                                 // new, above createApp
+  replyRouter?: Router;
+}
+
+export function createApp(deps: AppDeps = {}) {
   const app = express();
   app.set("trust proxy", 1);
 
@@ -24,6 +29,7 @@ export function createApp() {
   app.use("/", status);
   app.use("/health", health);
   app.use("/api", apiLimiter);
+  app.use("/api/emails/reply", deps.replyRouter ?? unconfiguredRouter("Replies are not configured on this server"));
 
   app.use(notFound);
   app.use(errorHandler);
