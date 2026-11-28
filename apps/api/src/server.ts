@@ -2,16 +2,31 @@ import { createApp } from "./app";
 import { env } from "./config/env";
 import { logger } from "./lib/logger";
 import { buildReplyModule } from "./replyModule";
+import { buildAdminRouter } from "./adminModule";
+import { getSupabase, supabaseConfigured } from "./lib/supabase";
+import { createHeartbeat } from "./modules/status/heartbeat";
+import { createSupabaseStatusStore } from "./modules/status/statusStore";
 
 const reply = buildReplyModule();
 
-const server = createApp({ replyRouter: reply.router }).listen(env.PORT, "0.0.0.0", () => {
+const server = createApp({ replyRouter: reply.router, adminRouter: buildAdminRouter() }).listen(env.PORT, "0.0.0.0", () => {
   logger.info(`API listening on port ${env.PORT}`);
 });
 
+// Heartbeats let the public status page read downtime out of the gaps.
+const heartbeat =
+  env.STATUS_HEARTBEAT && supabaseConfigured()
+    ? createHeartbeat({
+        store: createSupabaseStatusStore(getSupabase()),
+        onError: (err, what) => logger.warn({ err }, `status ${what} write failed`),
+      })
+    : undefined;
+heartbeat?.start();
+
 const shutdown = () => {
-  // Send replies that are still inside their undo window instead of losing them.
-  void reply.drain().finally(() => {
+  // Send replies that are still inside their undo window instead of losing them,
+  // and log a clean shutdown so the restart is not mistaken for an outage.
+  void Promise.all([reply.drain(), heartbeat?.stop()]).finally(() => {
     server.close(() => process.exit(0));
   });
 };

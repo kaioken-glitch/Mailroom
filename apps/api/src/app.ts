@@ -13,6 +13,7 @@ import { unconfiguredRouter } from "./replyModule";
 
 export interface AppDeps {                                 // new, above createApp
   replyRouter?: Router;
+  adminRouter?: Router;
 }
 
 export function createApp(deps: AppDeps = {}) {
@@ -32,6 +33,8 @@ export function createApp(deps: AppDeps = {}) {
   app.use("/health", health);
   app.use("/api", apiLimiter);
   app.use("/api/emails/reply", deps.replyRouter ?? unconfiguredRouter("Replies are not configured on this server"));
+
+  app.use("/api/admin", deps.adminRouter ?? unconfiguredRouter("Admin is not configured on this server"));
 
   app.use(notFound);
   app.use(errorHandler);

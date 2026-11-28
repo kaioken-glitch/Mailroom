@@ -16,6 +16,8 @@ const schema = z.object({
   APP_EMAIL_DOMAIN: z.string().default("in.yourdomain.com"),
   INBOUND_WEBHOOK_USER: z.string().optional(),
   INBOUND_WEBHOOK_PASS: z.string().optional(),
+  // Heartbeats feed the public status page. Off outside production so local runs don't pollute it.
+  STATUS_HEARTBEAT: z.enum(["true", "false"]).optional().transform((v) => (v === undefined ? undefined : v === "true")),
 });
 
 const raw = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ""));
@@ -30,4 +32,7 @@ if (parsed.data.NODE_ENV === "production" && parsed.data.MAIL_DRY_RUN) {
   process.exit(1);
 }
 
-export const env = parsed.data;
+export const env = {
+  ...parsed.data,
+  STATUS_HEARTBEAT: parsed.data.STATUS_HEARTBEAT ?? parsed.data.NODE_ENV === "production",
+};
