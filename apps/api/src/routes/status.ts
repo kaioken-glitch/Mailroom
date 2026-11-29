@@ -2,8 +2,6 @@ import { Router } from "express";
 import { env } from "../config/env";
 import { recentTraffic, type FeedTag } from "../lib/requestFeed";
 
-const router = Router();
-
 // Logo mark, drawn once and reused by the header, the favicon and the page backdrop.
 const MARK_PATH = "M28.7783 0C30.2444 0.000148801 31.5988 0.769454 32.3262 2.01562L45.1709 24.0215C46.5414 26.3703 46.137 29.3272 44.1836 31.2402L36.4326 38.8281C35.6405 39.5674 34.6309 39.9998 33.543 40H12.4131C11.3332 39.9739 10.3035 39.5916 9.52346 38.8281L1.77248 31.2402C-0.141664 29.3658 -0.560192 26.327 0.785179 24.0215L13.6299 2.01562C14.3574 0.769444 15.7116 1.20118e-05 17.1778 0H28.7783ZM22.9776 3C19.4981 3.00008 16.3172 4.51853 13.9776 7.06641C13.1579 7.99551 12.4802 9.05204 11.9776 10.2031V22.9287C11.9776 26.2815 9.25904 28.9998 5.90627 29C5.04878 28.9999 4.21033 28.8163 3.44143 28.4746C3.5753 28.7061 3.74118 28.924 3.94045 29.1191L5.86037 30.998C5.87552 30.9982 5.89112 31 5.90627 31C10.3636 30.9998 13.9776 27.3861 13.9776 22.9287V8.58691C14.8354 7.50967 15.8482 6.57013 16.9776 5.82324V23.2725C16.9774 28.3506 13.7481 32.6695 9.23244 34.2998L10.794 35.8291C15.613 33.6987 18.9774 28.8803 18.9776 23.2725V4.75781C19.9283 4.36808 20.9339 4.10943 21.9776 4.00781V25.5127C21.9776 30.3409 19.3431 34.7059 15.2383 37H18.7041C20.607 35.3621 22.0789 33.2741 22.9776 30.9258C23.8763 33.2741 25.3481 35.3621 27.251 37H30.7168C26.6119 34.7059 23.9776 30.3409 23.9776 25.5127V4.00781C25.0212 4.10942 26.0268 4.36809 26.9776 4.75781V23.2725C26.9777 28.88 30.3416 33.6985 35.1602 35.8291L36.7217 34.3008C32.2064 32.6699 28.9777 28.3503 28.9776 23.2725V5.82324C30.1069 6.57013 31.1197 7.50967 31.9776 8.58691V22.9287C31.9776 27.3861 35.5915 30.9998 40.0489 31C40.064 31 40.0796 30.9981 40.0947 30.998L42.0156 29.1191C42.2147 28.9242 42.379 28.7058 42.5127 28.4746C41.7441 28.8161 40.9061 28.9999 40.0489 29C36.696 28.9998 33.9776 26.2816 33.9776 22.9287V10.2012C33.5377 9.19446 32.9629 8.26081 32.2774 7.4209C29.9449 4.66304 26.6111 3.00012 22.9776 3ZM6.97756 19.459V23.5859L5.45608 22.0645L4.41409 23.8506L5.5635 25C6.82343 26.2595 8.97744 25.3675 8.97756 23.5859V16.0332L6.97756 19.459ZM36.9776 23.5859C36.9777 25.3675 39.1317 26.2596 40.3916 25L41.541 23.8496L40.4981 22.0635L38.9776 23.5859V19.458L36.9776 16.0312V23.5859Z";
 
@@ -173,83 +171,129 @@ const STYLES = `
   }
 `;
 
-router.get("/", (_req, res) => {
-  const now = new Date();
-  const commit = process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? "local";
-  const environment = env.NODE_ENV.charAt(0).toUpperCase() + env.NODE_ENV.slice(1);
+/** Production keeps this page tiny: the live terminal moved to the admin page. */
+function renderMinimal(): string {
   const webOrigin = escapeHtml(env.WEB_ORIGIN);
-
-  const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="refresh" content="30">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f4f8f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1514" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="${FAVICON}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
-  <title>Mailroom status</title>
-  <style>${STYLES}</style>
+  <title>Mailroom API</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f4f8f7; --text: #12201f; --muted: #587270; --brand: #0f766e; --ok: #1b7f46; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0b1514; --text: #e6f2f0; --muted: #93aeab; --brand: #2dd4bf; --ok: #7fdca3; } }
+    html, body { height: 100%; margin: 0; }
+    body { display: grid; place-items: center; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--bg); color: var(--text); font: 16px/1.5 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { padding: 1.5rem; text-align: center; }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .dot { display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.5em; border-radius: 50%; background: var(--ok); vertical-align: 0.05em; }
+    p { margin: 0.5rem 0 0; color: var(--muted); }
+    a { color: var(--brand); text-underline-offset: 3px; }
+  </style>
 </head>
 <body>
-  <div class="refresh" aria-hidden="true"></div>
-  <svg class="defs" aria-hidden="true" focusable="false"><symbol id="mark" viewBox="0 0 47 40"><path fill-rule="evenodd" clip-rule="evenodd" d="${MARK_PATH}"/></symbol></svg>
-  <div class="shell">
-    <svg class="mark-bg" viewBox="0 0 47 40" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
-
-    <header class="bar">
-      <div class="wrap">
-        <div class="brand">
-          <svg class="logo" viewBox="0 0 47 40" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
-          <span class="brand-name">Mailroom</span>
-          <span class="brand-sub">Status</span>
-        </div>
-        <a class="btn" href="${webOrigin}">Open Mailroom</a>
-      </div>
-    </header>
-
-    <main>
-      <section class="hero wrap">
-        <div class="hero-copy">
-          <h1><span class="dot" aria-hidden="true"></span>All systems operational</h1>
-          <p class="lede">Mailroom is up and handling requests normally.</p>
-        </div>
-        <div class="term" role="region" aria-label="Recent traffic, with private details masked">
-          <div class="term-bar"><span class="term-title">mailroom-api</span><span>live traffic</span></div>
-          <ol class="term-body">
-            <li class="ln prompt">$ tail -f traffic.log</li>
-          ${renderTerminal()}
-            <li class="ln prompt">$ <i class="cursor"></i></li>
-          </ol>
-          <p class="term-foot">Visitors appear as short anonymous tags. IP addresses, ids and query strings are masked.</p>
-        </div>
-      </section>
-
-      <section class="details wrap" aria-label="Server details">
-        <dl class="stats">
-          <div class="stat"><dt>Running for</dt><dd>${escapeHtml(formatUptime(process.uptime()))}</dd></div>
-          <div class="stat"><dt>Version</dt><dd class="code">${escapeHtml(commit)}</dd></div>
-          <div class="stat"><dt>Environment</dt><dd>${escapeHtml(environment)}</dd></div>
-          <div class="stat"><dt>Server time</dt><dd>${escapeHtml(timeFmt.format(now))} UTC<span class="sub">${escapeHtml(dateFmt.format(now))}</span></dd></div>
-        </dl>
-      </section>
-    </main>
-
-    <footer>
-      <div class="wrap">
-        <span>Refreshes every 30 seconds</span>
-        <a href="/health">Health check (JSON)</a>
-      </div>
-    </footer>
-  </div>
+  <main>
+    <h1><span class="dot" aria-hidden="true"></span>API is up</h1>
+    <p><a href="${webOrigin}/status">View Mailroom status</a></p>
+  </main>
 </body>
 </html>`;
+}
 
-  res.type("html").send(html);
-});
+/** `minimal` is the production page. Local development keeps the full status page with the live terminal. */
+export function createStatusRouter(minimal = env.NODE_ENV === "production"): Router {
+  const router = Router();
 
-export default router;
+  router.get("/", (_req, res) => {
+    if (minimal) {
+      res.type("html").send(renderMinimal());
+      return;
+    }
+
+    const now = new Date();
+    const commit = process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? "local";
+    const environment = env.NODE_ENV.charAt(0).toUpperCase() + env.NODE_ENV.slice(1);
+    const webOrigin = escapeHtml(env.WEB_ORIGIN);
+
+    const html = `<!doctype html>
+  <html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta http-equiv="refresh" content="30">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#f4f8f7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b1514" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="${FAVICON}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+    <title>Mailroom status</title>
+    <style>${STYLES}</style>
+  </head>
+  <body>
+    <div class="refresh" aria-hidden="true"></div>
+    <svg class="defs" aria-hidden="true" focusable="false"><symbol id="mark" viewBox="0 0 47 40"><path fill-rule="evenodd" clip-rule="evenodd" d="${MARK_PATH}"/></symbol></svg>
+    <div class="shell">
+      <svg class="mark-bg" viewBox="0 0 47 40" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+
+      <header class="bar">
+        <div class="wrap">
+          <div class="brand">
+            <svg class="logo" viewBox="0 0 47 40" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+            <span class="brand-name">Mailroom</span>
+            <span class="brand-sub">Status</span>
+          </div>
+          <a class="btn" href="${webOrigin}">Open Mailroom</a>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero wrap">
+          <div class="hero-copy">
+            <h1><span class="dot" aria-hidden="true"></span>All systems operational</h1>
+            <p class="lede">Mailroom is up and handling requests normally.</p>
+          </div>
+          <div class="term" role="region" aria-label="Recent traffic, with private details masked">
+            <div class="term-bar"><span class="term-title">mailroom-api</span><span>live traffic</span></div>
+            <ol class="term-body">
+              <li class="ln prompt">$ tail -f traffic.log</li>
+            ${renderTerminal()}
+              <li class="ln prompt">$ <i class="cursor"></i></li>
+            </ol>
+            <p class="term-foot">Visitors appear as short anonymous tags. IP addresses, ids and query strings are masked.</p>
+          </div>
+        </section>
+
+        <section class="details wrap" aria-label="Server details">
+          <dl class="stats">
+            <div class="stat"><dt>Running for</dt><dd>${escapeHtml(formatUptime(process.uptime()))}</dd></div>
+            <div class="stat"><dt>Version</dt><dd class="code">${escapeHtml(commit)}</dd></div>
+            <div class="stat"><dt>Environment</dt><dd>${escapeHtml(environment)}</dd></div>
+            <div class="stat"><dt>Server time</dt><dd>${escapeHtml(timeFmt.format(now))} UTC<span class="sub">${escapeHtml(dateFmt.format(now))}</span></dd></div>
+          </dl>
+        </section>
+      </main>
+
+      <footer>
+        <div class="wrap">
+          <span>Refreshes every 30 seconds</span>
+          <a href="/health">Health check (JSON)</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+  </html>`;
+
+    res.type("html").send(html);
+  });
+
+  return router;
+}
+
+export default createStatusRouter();

@@ -1,8 +1,10 @@
 import { NavLink } from "react-router-dom";
+import { useAdmin } from "../../hooks/useAdmin";
 import { navItems } from "./navItems";
 import Logo from "../../assets/logo.svg";
 
 export default function TopNav() {
+  const { isAdmin } = useAdmin();
   return (
     <header className="topnav">
       <div className="topnav-inner">
@@ -15,6 +17,11 @@ export default function TopNav() {
               {label}
             </NavLink>
           ))}
+          {isAdmin && (
+            <NavLink to="/admin" className="navlink">
+              Admin
+            </NavLink>
+          )}
         </nav>
       </div>
     </header>

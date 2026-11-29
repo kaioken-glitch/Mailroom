@@ -12,6 +12,9 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import Status from "./pages/Status";
+import Admin from "./pages/Admin";
+import RequireAdmin from "./components/auth/RequireAdmin";
 
 export default function App() {
   return (
@@ -20,6 +23,7 @@ export default function App() {
       <Route path="signup" element={<Signup />} />
       <Route path="forgot-password" element={<ForgotPassword />} />
       <Route path="reset-password" element={<ResetPassword />} />
+      <Route path="status" element={<Status />} />
 
       <Route element={<RequireAuth />}>
           <Route element={<SecurityGate />}>
@@ -30,6 +34,9 @@ export default function App() {
               <Route path="companies" element={<Companies />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="ticket/:id" element={<TicketDetail />} />
+              <Route element={<RequireAdmin />}>
+                <Route path="admin" element={<Admin />} />
+              </Route>
             </Route>
           </Route>
       </Route>

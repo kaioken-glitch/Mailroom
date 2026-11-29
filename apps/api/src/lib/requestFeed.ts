@@ -68,6 +68,8 @@ export const requestFeed: RequestHandler = (req, res, next) => {
     const barePath = queryAt === -1 ? req.originalUrl : req.originalUrl.slice(0, queryAt);
     // CORS preflights are browser noise: every API call would show up twice.
     if (req.method === "OPTIONS" || QUIET_PATHS.has(barePath)) return;
+    // The admin page polls its own endpoints. Hide the successful polls, but keep denied attempts.
+    if (barePath.startsWith("/api/admin/") && res.statusCode < 400) return;
 
     entries.push({
       at: Date.now(),

@@ -11,6 +11,8 @@ services:
         value: https://gnnyjkikxyarwjzahcfe.supabase.co
       - key: VITE_SUPABASE_PUBLISHABLE_KEY
         value: sb_publishable_uxMlCLSMnl04B5pe315H3A_JXt8PL6E
+      - key: VITE_API_URL
+        value: https://mailroomapi.onrender.com
     routes:
       - type: rewrite
         source: /*

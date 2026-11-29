@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Check, Copy } from "lucide-react";
 import SettingRow from "../components/settings/SettingsRow";
 import SettingsSection from "../components/settings/SettingsSection";
 import Select from "../components/ui/Select";
 import Toggle from "../components/ui/Toggle";
+import { useAdmin } from "../hooks/useAdmin";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import { useProfile } from "../hooks/useProfile";
@@ -50,6 +52,7 @@ const sections = [
 export default function SettingsPage() {
   const { user } = useAuth();
   const { username } = useProfile();
+  const { isAdmin } = useAdmin();
   const address = appAddress(username);
   const [s, setS] = useState<Settings>(loadSettings);
   const [copied, setCopied] = useState(false);
@@ -238,6 +241,14 @@ export default function SettingsPage() {
             <SettingRow title="Export my data" hint="Available once the backend is connected">
               <button className="btn btn-ghost" disabled>Export</button>
             </SettingRow>
+            <SettingRow title="Service status" hint="Uptime and past incidents">
+              <Link className="btn btn-ghost" to="/status">Open</Link>
+            </SettingRow>
+            {isAdmin && (
+              <SettingRow title="Admin" hint="Live traffic and downtime detail">
+                <Link className="btn btn-ghost" to="/admin">Open</Link>
+              </SettingRow>
+            )}
             <SettingRow title="Sign out" hint={user?.email}>
               <button className="btn btn-ghost" onClick={() => void supabase.auth.signOut()}>
                 Sign out
