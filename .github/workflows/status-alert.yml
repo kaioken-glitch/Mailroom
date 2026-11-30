@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
       - name: Check status
-        run: node api/scripts/status-alert.mjs ${{ inputs.test && '--test' || '' }}
+        run: node apps/api/scripts/status-alert.mjs ${{ inputs.test && '--test' || '' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
