@@ -9,6 +9,8 @@ const themes: { value: Theme; label: string; note: string; font: string; swatch:
   { value: "mailroom", label: "Mailroom", note: "Postal kraft and navy", font: "Newsreader", swatch: ["#e4d6b8", "#16213a", "#b4372b"] },
   { value: "blueprint", label: "Blueprint", note: "Bold blue, drafting grid", font: "Lexend", swatch: ["#d6e4ff", "#0b3aa8", "#c2410c"] },
   { value: "daylight", label: "Daylight", note: "Highest legibility", font: "Atkinson Hyperlegible", swatch: ["#f3f3ee", "#121212", "#f5a300"] },
+  { value: "macos", label: "macOS", note: "Liquid glass and floating navigation", font: "SF Pro Display", swatch: ["#e8edf5", "#ffffff", "#2878e5"] },
+  { value: "windows", label: "Windows", note: "Fluent surfaces and system blue", font: "Segoe UI Variable", swatch: ["#f3f6fb", "#ffffff", "#0067c0"] },
 ];
 
 export default function ThemePicker({ value, onChange }: { value: Theme; onChange: (v: Theme) => void }) {

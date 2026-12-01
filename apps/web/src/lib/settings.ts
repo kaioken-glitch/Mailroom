@@ -25,7 +25,7 @@ export interface Settings {
   hiddenTemplates: string[];
   customTemplates: CustomTemplate[];
   blockRemoteImages: boolean;
-  theme: "system" | "light" | "dark" | "mailroom" | "blueprint" | "daylight";
+  theme: "system" | "light" | "dark" | "mailroom" | "blueprint" | "daylight" | "macos" | "windows";
   density: "comfortable" | "compact";
   textSize: "normal" | "large" | "xl";
   contrast: "standard" | "more";
@@ -124,9 +124,9 @@ const PRINT_THEMES = ["mailroom", "blueprint", "daylight"] as const;
 export function applyAppearance(s: Pick<Settings, "theme" | "density" | "textSize" | "contrast">) {
   const root = document.documentElement;
   const dark = s.theme === "dark" || (s.theme === "system" && media.matches);
-  const named = (PRINT_THEMES as readonly string[]).includes(s.theme);
-  root.dataset.theme = named ? s.theme : dark ? "dark" : "light";
-  root.dataset.style = named ? "print" : "clean";
+  const printTheme = (PRINT_THEMES as readonly string[]).includes(s.theme);
+  root.dataset.theme = s.theme === "system" ? (dark ? "dark" : "light") : s.theme;
+  root.dataset.style = printTheme ? "print" : s.theme === "macos" ? "macos" : s.theme === "windows" ? "windows" : "clean";
   root.dataset.density = s.density;
   root.dataset.text = s.textSize;
   root.dataset.contrast = s.contrast;

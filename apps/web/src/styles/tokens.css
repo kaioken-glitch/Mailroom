@@ -10,6 +10,8 @@
      mailroom   print style, kraft + navy   Newsreader headings
      blueprint  print style, blue           Lexend
      daylight   print style, black + white  Atkinson Hyperlegible
+     macos      liquid glass, cool neutral  SF system
+     windows    Fluent blue, soft surfaces  Segoe UI
    Print-style themes also get data-style="print" (see Themes.css). */
 
 /* ---------- Light (default, and "system" when the OS is light) ---------- */
@@ -132,4 +134,40 @@
   --rail-bg: #ffffff; --rail-fg: #121212; --rail-muted: #444440; --rail-hover: #ebebe4;
   --rail-active-bg: #121212; --rail-active-fg: #ffffff;
   --stripe: repeating-linear-gradient(-45deg, #121212 0 9px, #ffffff 9px 18px, #f5a300 18px 27px, #ffffff 27px 36px);
+}
+
+/* ---------- macOS: cool system surfaces ---------- */
+:root[data-theme="macos"] {
+  color-scheme: light;
+  --bg: #edf1f7; --surface: #f9fbff; --surface-2: #e5eaf2; --border: #cbd4e1;
+  --text: #1b2432; --muted: #59677a;
+  --primary: #2878e5; --primary-strong: #145fca; --on-primary: #ffffff;
+  --accent: #7564d8; --danger: #c93644;
+  --open-fg: #805000; --open-bg: #fff0cf; --needs: #f2a900;
+  --update-fg: #126987; --update-bg: #dceff6;
+  --resolved-fg: #237247; --resolved-bg: #dff3e7;
+  --forwarded-fg: #813d7b; --forwarded-bg: #f5e4f2;
+  --tile-l: 0.5;
+  --shadow: 0 8px 28px rgb(34 49 73 / 0.10);
+  --radius: 16px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+}
+
+/* ---------- Windows: Fluent system surfaces ---------- */
+:root[data-theme="windows"] {
+  color-scheme: light;
+  --bg: #f3f6fb; --surface: #ffffff; --surface-2: #e9eef6; --border: #d5deeb;
+  --text: #202b3c; --muted: #53647b;
+  --primary: #0067c0; --primary-strong: #005a9e; --on-primary: #ffffff;
+  --accent: #744da9; --danger: #c42b1c;
+  --open-fg: #805000; --open-bg: #fff0cf; --needs: #f2a900;
+  --update-fg: #126987; --update-bg: #dceff6;
+  --resolved-fg: #237247; --resolved-bg: #dff3e7;
+  --forwarded-fg: #813d7b; --forwarded-bg: #f5e4f2;
+  --tile-l: 0.5;
+  --shadow: 0 2px 6px rgb(32 43 60 / 0.08), 0 8px 24px rgb(32 43 60 / 0.05);
+  --radius: 10px;
+  --font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
 }

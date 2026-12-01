@@ -47,20 +47,102 @@ function Thread({ id }: { id: string }) {
   return (
     <div className="ticket">
       <Link to={isSupport ? "/support" : "/updates"} className="back">
-        <ArrowLeft size={16} /> {isSupport ? "Support & Complaints" : "Updates & Tracking"}
+        <ArrowLeft size={16} aria-hidden />
+        <span>{isSupport ? "Support & Complaints" : "Updates & Tracking"}</span>
       </Link>
-      <header className="ticket-head">
-        <Avatar name={ticket.company} size={48} />
-        <div>
-          <h1>{ticket.subject}</h1>
-          <p className="muted">{ticket.company} · {ticket.at}</p>
+
+      <div className="ticket-layout">
+        <div className="ticket-main">
+          <header className="ticket-head">
+            <Avatar name={ticket.company} size={52} />
+            <div className="ticket-title">
+              <p className="eyebrow">{isSupport ? "Support conversation" : "Company update"}</p>
+              <h1>{ticket.subject}</h1>
+              <p className="muted">{ticket.company} · Last activity {ticket.at}</p>
+            </div>
+          </header>
+
+          <section className="ticket-status-panel" aria-label="Ticket status">
+            <div className="ticket-status-copy">
+              <div>
+                <h2>Status</h2>
+                <p className="muted">
+                  {!isSupport
+                    ? "This update is saved in your history."
+                    : status === "resolved"
+                      ? "This conversation is marked resolved."
+                      : ctx.awaiting === "you"
+                        ? "The company is waiting for your reply."
+                        : `A reply from ${ticket.company} is next.`}
+                </p>
+              </div>
+              <span className={`ticket-status-label ${status}`}>{status === "open" ? "Open" : status === "update" ? "Update" : "Resolved"}</span>
+            </div>
+            <StatusStepper status={status} onChange={setStatus} />
+          </section>
+
+          <section className="conversation-panel" aria-label="Conversation messages">
+            <div className="conversation-head">
+              <div>
+                <p className="eyebrow">MESSAGE HISTORY</p>
+                <h2>Conversation</h2>
+              </div>
+              <span className="message-count">{thread.length} {thread.length === 1 ? "message" : "messages"}</span>
+            </div>
+            <div className="thread">
+              {thread.map((m) => <MessageBubble key={m.id} m={m} company={ticket.company} />)}
+            </div>
+          </section>
+
+          {isSupport && <ReplyBox ctx={ctx} onSend={send} />}
         </div>
-      </header>
-      <StatusStepper status={status} onChange={setStatus} />
-      <div className="thread">
-        {thread.map((m) => <MessageBubble key={m.id} m={m} company={ticket.company} />)}
+
+        <aside className="ticket-aside" aria-label="Ticket details">
+          <section className="ticket-details-card">
+            <p className="eyebrow">CONVERSATION DETAILS</p>
+            <div className="ticket-company">
+              <Avatar name={ticket.company} size={38} />
+              <div>
+                <strong>{ticket.company}</strong>
+                <span className="muted">{isSupport ? "Support team" : "Company updates"}</span>
+              </div>
+            </div>
+            <dl className="ticket-facts">
+              <div>
+                <dt>Category</dt>
+                <dd>{isSupport ? "Support" : "Update"}</dd>
+              </div>
+              <div>
+                <dt>Last activity</dt>
+                <dd>{ticket.at}</dd>
+              </div>
+            </dl>
+          </section>
+          <section className={`ticket-next-step ${isSupport && ctx.awaiting ? "waiting" : "complete"}`}>
+            <p className="eyebrow">NEXT STEP</p>
+            <strong>
+              {!isSupport
+                ? "No reply needed"
+                : status === "resolved"
+                ? "Conversation resolved"
+                : ctx.awaiting === "you"
+                  ? "Your reply is needed"
+                  : ctx.awaiting === "company"
+                    ? `Waiting for ${ticket.company}`
+                    : "No action needed"}
+            </strong>
+            <p className="muted">
+              {!isSupport
+                ? "Company updates are saved here for you to refer back to."
+                : status === "resolved"
+                ? "You can still read the full conversation above."
+                : ctx.awaiting === "you"
+                  ? "Reply below when you are ready."
+                  : "We’ll keep this conversation together here."}
+            </p>
+          </section>
+        </aside>
       </div>
-      {isSupport && <ReplyBox ctx={ctx} onSend={send} />}
     </div>
   );
 }

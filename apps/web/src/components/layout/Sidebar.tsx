@@ -25,7 +25,7 @@ export default function Sidebar() {
         {navItems.map(({ to, label, icon: Icon, count }) => {
           const n = count ? counts[count] : 0;
           return (
-            <NavLink key={to} to={to} end={to === "/"} className="side-link">
+            <NavLink key={to} to={to} end={to === "/"} className="side-link" aria-label={label} title={label}>
               <Icon size={18} aria-hidden />
               <span className="side-label">{label}</span>
               {n > 0 && <span className={`count-pill ${count === "needsYou" ? "hot" : ""}`}>{n}</span>}
@@ -33,7 +33,7 @@ export default function Sidebar() {
           );
         })}
         {isAdmin && (
-          <NavLink to="/admin" className="side-link">
+          <NavLink to="/admin" className="side-link" aria-label="Admin" title="Admin">
             <Shield size={18} aria-hidden />
             <span className="side-label">Admin</span>
           </NavLink>

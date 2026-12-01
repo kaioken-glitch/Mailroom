@@ -6,6 +6,13 @@ import TopNav from "./TopNav";
 export default function AppShell() {
   return (
     <div className="app">
+      <svg className="glass-filter-defs" aria-hidden="true" focusable="false">
+        <filter id="mailroom-liquid-glass-distortion" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="5" result="noise" />
+          <feGaussianBlur in="noise" stdDeviation="1.5" result="soft-noise" />
+          <feDisplacementMap in="SourceGraphic" in2="soft-noise" scale="48" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
       <a className="skip" href="#main">Skip to content</a>
       <Sidebar />
       <div className="app-col">

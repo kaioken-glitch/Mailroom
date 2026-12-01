@@ -9,12 +9,12 @@ export default function BottomNav() {
       {navItems.map(({ to, short, icon: Icon, count }) => {
         const n = count === "needsYou" ? counts.needsYou : 0;
         return (
-          <NavLink key={to} to={to} end={to === "/"}>
+          <NavLink key={to} to={to} end={to === "/"} aria-label={short} title={short}>
             <span className="bn-icon">
               <Icon size={22} aria-hidden />
               {n > 0 && <span className="bn-dot" aria-label={`${n} need you`} />}
             </span>
-            <span>{short}</span>
+            <span className="bn-label">{short}</span>
           </NavLink>
         );
       })}
