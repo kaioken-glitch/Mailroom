@@ -119,14 +119,21 @@ export function saveSettings(s: Settings) {
 
 const media = window.matchMedia("(prefers-color-scheme: dark)");
 
-const PRINT_THEMES = ["mailroom", "blueprint", "daylight"] as const;
+/** Themes that carry their own structure. The value is what [data-style] is set to. */
+const STYLE_OF: Partial<Record<Settings["theme"], string>> = {
+  mailroom: "print",
+  blueprint: "print",
+  daylight: "print",
+  macos: "glass",
+  windows: "fluent",
+};
 
 export function applyAppearance(s: Pick<Settings, "theme" | "density" | "textSize" | "contrast">) {
   const root = document.documentElement;
   const dark = s.theme === "dark" || (s.theme === "system" && media.matches);
-  const printTheme = (PRINT_THEMES as readonly string[]).includes(s.theme);
-  root.dataset.theme = s.theme === "system" ? (dark ? "dark" : "light") : s.theme;
-  root.dataset.style = printTheme ? "print" : s.theme === "macos" ? "macos" : s.theme === "windows" ? "windows" : "clean";
+  const own = STYLE_OF[s.theme];
+  root.dataset.theme = own ? s.theme : dark ? "dark" : "light";
+  root.dataset.style = own ?? "clean";
   root.dataset.density = s.density;
   root.dataset.text = s.textSize;
   root.dataset.contrast = s.contrast;

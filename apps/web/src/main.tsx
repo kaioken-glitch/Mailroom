@@ -6,6 +6,7 @@ import "./styles/styles.css";
 import "./styles/cards.css";
 import "./styles/Themes.css";
 import "./styles/ally.css";
+import "./styles/platform.css";
 import AuthProvider from "./components/auth/AuthProvider";
 import { applyAppearance, loadSettings, watchSystemTheme } from "./lib/settings";
 
