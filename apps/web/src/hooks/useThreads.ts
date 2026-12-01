@@ -6,10 +6,9 @@ import { usePoll } from "./usePoll";
 const REFRESH_MS = 30_000;
 
 export function useThreads() {
-  const load = useCallback(() => apiFetch<ApiThread[] | { threads: ApiThread[] }>("/api/threads"), []);
+  const load = useCallback(() => apiFetch<{ threads: ApiThread[] }>("/api/threads?limit=100"), []);
   const { data, failed } = usePoll(load, REFRESH_MS);
-  const raw = Array.isArray(data) ? data : (data?.threads ?? []);
-  const tickets = raw.flatMap((t) => toTicket(t) ?? []);
+  const tickets = (data?.threads ?? []).flatMap((t) => toTicket(t) ?? []);
   return { tickets, loading: data === null && !failed, failed };
 }
 

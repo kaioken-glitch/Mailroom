@@ -4,13 +4,15 @@ import { logger } from "./lib/logger";
 import { buildReplyModule } from "./replyModule";
 import { buildAdminRouter } from "./adminModule";
 import { buildInboundRouter } from "./inboundModule";
+import { buildThreadsRouters } from "./threadsModule";
 import { getSupabase, supabaseConfigured } from "./lib/supabase";
 import { createHeartbeat } from "./modules/status/heartbeat";
 import { createSupabaseStatusStore } from "./modules/status/statusStore";
 
 const reply = buildReplyModule();
+const { threadsRouter, companiesRouter } = buildThreadsRouters();
 
-const server = createApp({ replyRouter: reply.router, adminRouter: buildAdminRouter(), inboundRouter: buildInboundRouter() }).listen(env.PORT, "0.0.0.0", () => {
+const server = createApp({ replyRouter: reply.router, adminRouter: buildAdminRouter(), inboundRouter: buildInboundRouter(), threadsRouter, companiesRouter }).listen(env.PORT, "0.0.0.0", () => {
   logger.info(`API listening on port ${env.PORT}`);
 });
 
