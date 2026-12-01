@@ -1,0 +1,61 @@
+import { logger } from "../../lib/logger";
+import { matchCompany } from "./matchCompany";
+import { matchThread, normalizeSubject } from "./matchThread";
+import { classify } from "./safetyNet";
+import type { IngestStore, ParsedMail } from "./types";
+
+export type IngestResult =
+  | { status: "dropped"; reason: "no_app_address" | "unknown_recipient" }
+  | { status: "duplicate" }
+  | { status: "stored"; threadId: string; category: string; newThread: boolean };
+
+/**
+ * Handles one inbound mail. Permanent problems (unknown address) resolve normally so Postmark
+ * stops retrying; transient ones (database down) throw, so the webhook returns 5xx and Postmark retries.
+ * Logs ids and categories only, never addresses, subjects or bodies.
+ */
+export async function processInbound(deps: { store: IngestStore; now?: Date }, mail: ParsedMail): Promise<IngestResult> {
+  const { store } = deps;
+
+  if (!mail.recipient) return { status: "dropped", reason: "no_app_address" };
+  const userId = await store.findUserIdByUsername(mail.recipient.username);
+  if (!userId) return { status: "dropped", reason: "unknown_recipient" };
+
+  if (await store.hasMessage(userId, mail.providerMessageId)) return { status: "duplicate" };
+
+  const { company, senderDomain } = await matchCompany(store, userId, mail.fromEmail);
+  const existing = await matchThread(store, { userId, mail, senderDomain, now: deps.now });
+  const { category, reason } = classify(mail, { inSupportThread: existing?.category === "support" });
+
+  const isSupport = category === "support";
+  const thread =
+    existing ??
+    (await store.insertThread({
+      userId,
+      companyId: company?.id ?? null,
+      subject: mail.subject,
+      normalizedSubject: normalizeSubject(mail.subject),
+      senderEmail: mail.fromEmail,
+      senderName: mail.fromName,
+      senderDomain,
+      category,
+      status: isSupport ? "open" : "update",
+      awaiting: isSupport ? "you" : null,
+      lastMessageAt: mail.receivedAt,
+    }));
+
+  const inserted = await store.insertMessage({ userId, threadId: thread.id, category, mail });
+  if (!inserted) return { status: "duplicate" };
+
+  if (existing) {
+    // A company reply on a support thread reopens it and puts the ball back with the user.
+    await store.touchThread(userId, thread.id, {
+      lastMessageAt: mail.receivedAt,
+      ...(existing.category === "support" ? { status: "open" as const, awaiting: "you" as const } : {}),
+      ...(company ? { companyId: company.id } : {}),
+    });
+  }
+
+  logger.info({ userId, threadId: thread.id, category, reason, newThread: !existing }, "inbound mail stored");
+  return { status: "stored", threadId: thread.id, category, newThread: !existing };
+}

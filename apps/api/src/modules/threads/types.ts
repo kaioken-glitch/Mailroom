@@ -1,0 +1,66 @@
+import type { Awaiting, Category, ThreadStatus } from "../ingest/types";
+
+export interface ThreadSummary {
+  id: string;
+  subject: string;
+  category: Category;
+  status: ThreadStatus;
+  awaiting: Awaiting;
+  senderName: string | null;
+  senderEmail: string;
+  senderDomain: string;
+  companyId: string | null;
+  lastMessageAt: string;
+  preview: string;
+  unreadCount: number;
+}
+
+export interface MessageView {
+  id: string;
+  direction: "inbound" | "outbound";
+  category: Category | null;
+  fromEmail: string | null;
+  fromName: string | null;
+  subject: string | null;
+  bodyText: string;
+  attachments: { name: string; contentType: string; size: number }[];
+  read: boolean;
+  createdAt: string;
+}
+
+export interface ThreadFilter {
+  category?: Category;
+  status?: ThreadStatus;
+  limit: number;
+  /** ISO timestamp: return threads older than this (cursor for "load more"). */
+  before?: string;
+}
+
+export interface ThreadCounts {
+  support: { open: number; awaitingYou: number };
+  update: number;
+  promo: number;
+  security: number;
+  unreadMessages: number;
+}
+
+export interface CompanySummary {
+  /** null when the sender isn't in the companies directory yet. */
+  id: string | null;
+  name: string;
+  domain: string;
+  threadCount: number;
+  openCount: number;
+  lastMessageAt: string;
+}
+
+export interface ThreadReadStore {
+  listThreads(userId: string, filter: ThreadFilter): Promise<ThreadSummary[]>;
+  getThread(userId: string, threadId: string): Promise<ThreadSummary | null>;
+  listMessages(userId: string, threadId: string): Promise<MessageView[]>;
+  markRead(userId: string, threadId: string): Promise<void>;
+  /** Only support threads can be resolved or reopened. Returns null if not found or not a support thread. */
+  setStatus(userId: string, threadId: string, status: "open" | "resolved"): Promise<ThreadSummary | null>;
+  counts(userId: string): Promise<ThreadCounts>;
+  companySummaries(userId: string): Promise<CompanySummary[]>;
+}

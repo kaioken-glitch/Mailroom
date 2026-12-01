@@ -14,6 +14,9 @@ import { unconfiguredRouter } from "./replyModule";
 export interface AppDeps {                                 // new, above createApp
   replyRouter?: Router;
   adminRouter?: Router;
+  inboundRouter?: Router;
+  threadsRouter?: Router;
+  companiesRouter?: Router;
 }
 
 export function createApp(deps: AppDeps = {}) {
@@ -25,14 +28,19 @@ export function createApp(deps: AppDeps = {}) {
   app.use(helmet());
   app.use(cors({ origin: env.WEB_ORIGIN }));
 
-  // The inbound email webhook will be mounted above this line later,
-  // with its own larger JSON limit, because emails can carry attachments.
+  // The inbound webhook sits above the global parser: it authenticates first and has its own
+  // larger JSON limit, because emails can carry attachments.
+  app.use("/webhooks/postmark/inbound", deps.inboundRouter ?? unconfiguredRouter("Inbound mail is not configured on this server"));
+
   app.use(express.json({ limit: "1mb" }));
 
   app.use("/", status);
   app.use("/health", health);
   app.use("/api", apiLimiter);
   app.use("/api/emails/reply", deps.replyRouter ?? unconfiguredRouter("Replies are not configured on this server"));
+
+  app.use("/api/threads", deps.threadsRouter ?? unconfiguredRouter("Threads are not configured on this server"));
+  app.use("/api/companies", deps.companiesRouter ?? unconfiguredRouter("Companies are not configured on this server"));
 
   app.use("/api/admin", deps.adminRouter ?? unconfiguredRouter("Admin is not configured on this server"));
 

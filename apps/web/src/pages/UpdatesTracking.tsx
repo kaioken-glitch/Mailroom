@@ -1,7 +1,8 @@
 import { useState } from "react";
 import FilterTabs from "../components/tickets/FilterTabs";
 import TicketRow from "../components/tickets/TicketRow";
-import { tickets, type Kind } from "../mocks/data";
+import { useThreads } from "../hooks/useThreads";
+import type { Kind } from "../mocks/data";
 
 type Filter = "all" | Kind;
 const options: { value: Filter; label: string }[] = [
@@ -12,6 +13,7 @@ const options: { value: Filter; label: string }[] = [
 ];
 
 export default function UpdatesTracking() {
+  const { tickets } = useThreads();
   const [filter, setFilter] = useState<Filter>("all");
   const list = tickets.filter(
     (t) => t.category === "updates" && (filter === "all" || t.kind === filter),

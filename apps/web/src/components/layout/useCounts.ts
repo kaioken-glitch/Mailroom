@@ -1,9 +1,11 @@
-import { tickets } from "../../mocks/data";
+import { useThreadCounts } from "../../hooks/useThreads";
 
-/** Small numbers shown next to nav items. Swap for real data when the backend is wired. */
+/** Small numbers shown next to nav items, from /api/threads/counts. */
 export function useCounts() {
-  const needsYou = tickets.filter((t) => t.status === "open" && t.awaiting === "you").length;
-  const open = tickets.filter((t) => t.category === "support" && t.status === "open").length;
-  const updates = tickets.filter((t) => t.category === "updates").length;
-  return { needsYou, open, updates } as const;
+  const c = useThreadCounts();
+  return {
+    needsYou: c?.needs_you ?? 0,
+    open: c?.support ?? 0,
+    updates: c?.update ?? 0,
+  } as const;
 }

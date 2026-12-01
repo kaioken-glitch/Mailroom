@@ -1,0 +1,204 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import type { Category, ThreadStatus } from "../ingest/types";
+import type { CompanySummary, MessageView, ThreadCounts, ThreadFilter, ThreadReadStore, ThreadSummary } from "./types";
+
+const categories = ["support", "update", "promo", "security"] as const;
+const statuses = ["open", "update", "resolved"] as const;
+
+const listRow = z.object({
+  id: z.string(),
+  subject: z.string(),
+  category: z.enum(categories),
+  status: z.enum(statuses),
+  awaiting: z.enum(["you", "company"]).nullable(),
+  sender_name: z.string().nullable(),
+  sender_email: z.string(),
+  sender_domain: z.string(),
+  company_id: z.string().nullable(),
+  last_message_at: z.string(),
+  preview: z.string().nullable(),
+  unread_count: z.coerce.number(),
+});
+const COLUMNS =
+  "id, subject, category, status, awaiting, sender_name, sender_email, sender_domain, company_id, last_message_at, preview, unread_count";
+
+const toSummary = (r: z.infer<typeof listRow>): ThreadSummary => ({
+  id: r.id,
+  subject: r.subject,
+  category: r.category,
+  status: r.status,
+  awaiting: r.awaiting,
+  senderName: r.sender_name,
+  senderEmail: r.sender_email,
+  senderDomain: r.sender_domain,
+  companyId: r.company_id,
+  lastMessageAt: r.last_message_at,
+  preview: r.preview ?? "",
+  unreadCount: r.unread_count,
+});
+
+const messageRow = z.object({
+  id: z.string(),
+  direction: z.enum(["inbound", "outbound"]),
+  category: z.enum(categories).nullable(),
+  from_email: z.string().nullable(),
+  from_name: z.string().nullable(),
+  subject: z.string().nullable(),
+  body_text: z.string(),
+  attachments: z.array(z.object({ name: z.string(), contentType: z.string(), size: z.number() })).nullable(),
+  read_at: z.string().nullable(),
+  created_at: z.string(),
+});
+
+const fail = (e: { message: string }) => new Error(e.message);
+
+/** The secret key bypasses RLS, so every query here filters by user_id. */
+export function createSupabaseThreadStore(sb: SupabaseClient): ThreadReadStore {
+  const one = async (userId: string, threadId: string): Promise<ThreadSummary | null> => {
+    const { data, error } = await sb.from("thread_list").select(COLUMNS).eq("user_id", userId).eq("id", threadId).maybeSingle();
+    if (error) throw fail(error);
+    return data ? toSummary(listRow.parse(data)) : null;
+  };
+
+  const count = async (build: (q: ReturnType<typeof base>) => ReturnType<typeof base>): Promise<number> => {
+    const { count: n, error } = await build(base());
+    if (error) throw fail(error);
+    return n ?? 0;
+  };
+  const base = () => sb.from("threads").select("id", { count: "exact", head: true });
+
+  return {
+    async listThreads(userId, f: ThreadFilter) {
+      let q = sb.from("thread_list").select(COLUMNS).eq("user_id", userId);
+      if (f.category) q = q.eq("category", f.category);
+      if (f.status) q = q.eq("status", f.status);
+      if (f.before) q = q.lt("last_message_at", f.before);
+      const { data, error } = await q.order("last_message_at", { ascending: false }).limit(f.limit);
+      if (error) throw fail(error);
+      return z.array(listRow).parse(data ?? []).map(toSummary);
+    },
+
+    getThread: one,
+
+    async listMessages(userId, threadId): Promise<MessageView[]> {
+      const { data, error } = await sb
+        .from("messages")
+        .select("id, direction, category, from_email, from_name, subject, body_text, attachments, read_at, created_at")
+        .eq("user_id", userId)
+        .eq("thread_id", threadId)
+        .order("created_at", { ascending: true });
+      if (error) throw fail(error);
+      return z.array(messageRow).parse(data ?? []).map((m) => ({
+        id: m.id,
+        direction: m.direction,
+        category: m.category,
+        fromEmail: m.from_email,
+        fromName: m.from_name,
+        subject: m.subject,
+        bodyText: m.body_text,
+        attachments: m.attachments ?? [],
+        // Outbound messages are the user's own; never "unread".
+        read: m.direction === "outbound" || m.read_at !== null,
+        createdAt: m.created_at,
+      }));
+    },
+
+    async markRead(userId, threadId) {
+      const { error } = await sb
+        .from("messages")
+        .update({ read_at: new Date().toISOString() })
+        .eq("user_id", userId)
+        .eq("thread_id", threadId)
+        .eq("direction", "inbound")
+        .is("read_at", null);
+      if (error) throw fail(error);
+    },
+
+    async setStatus(userId, threadId, status: Exclude<ThreadStatus, "update">) {
+      const { data, error } = await sb
+        .from("threads")
+        .update({ status })
+        .eq("id", threadId)
+        .eq("user_id", userId)
+        .eq("category", "support")
+        .select("id");
+      if (error) throw fail(error);
+      return data?.length ? one(userId, threadId) : null;
+    },
+
+    async counts(userId): Promise<ThreadCounts> {
+      const cat = (c: Category) => count((q) => q.eq("user_id", userId).eq("category", c));
+      const [open, awaitingYou, update, promo, security, unread] = await Promise.all([
+        count((q) => q.eq("user_id", userId).eq("category", "support").eq("status", "open")),
+        count((q) => q.eq("user_id", userId).eq("category", "support").eq("status", "open").eq("awaiting", "you")),
+        cat("update"),
+        cat("promo"),
+        cat("security"),
+        (async () => {
+          const { count: n, error } = await sb
+            .from("messages")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", userId)
+            .eq("direction", "inbound")
+            .is("read_at", null);
+          if (error) throw fail(error);
+          return n ?? 0;
+        })(),
+      ]);
+      return { support: { open, awaitingYou }, update, promo, security, unreadMessages: unread };
+    },
+
+    async companySummaries(userId): Promise<CompanySummary[]> {
+      // Aggregated in code: fine for an MVP inbox. Move to a SQL view if a user ever has tens of thousands of threads.
+      const { data, error } = await sb
+        .from("threads")
+        .select("company_id, sender_domain, status, category, last_message_at")
+        .eq("user_id", userId)
+        .order("last_message_at", { ascending: false })
+        .limit(2000);
+      if (error) throw fail(error);
+      const rows = z
+        .array(
+          z.object({
+            company_id: z.string().nullable(),
+            sender_domain: z.string(),
+            status: z.enum(statuses),
+            category: z.enum(categories),
+            last_message_at: z.string(),
+          }),
+        )
+        .parse(data ?? []);
+
+      const groups = new Map<string, CompanySummary>();
+      for (const r of rows) {
+        const key = r.company_id ?? `domain:${r.sender_domain}`;
+        const g = groups.get(key) ?? {
+          id: r.company_id,
+          name: r.sender_domain,
+          domain: r.sender_domain,
+          threadCount: 0,
+          openCount: 0,
+          lastMessageAt: r.last_message_at,
+        };
+        g.threadCount += 1;
+        if (r.category === "support" && r.status === "open") g.openCount += 1;
+        groups.set(key, g);
+      }
+
+      const ids = [...groups.values()].flatMap((g) => (g.id ? [g.id] : []));
+      if (ids.length) {
+        const c = await sb.from("companies").select("id, name, domain").in("id", ids);
+        if (c.error) throw fail(c.error);
+        for (const row of z.array(z.object({ id: z.string(), name: z.string(), domain: z.string() })).parse(c.data ?? [])) {
+          const g = groups.get(row.id);
+          if (g) {
+            g.name = row.name;
+            g.domain = row.domain;
+          }
+        }
+      }
+      return [...groups.values()];
+    },
+  };
+}

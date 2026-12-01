@@ -3,13 +3,14 @@ import { env } from "./config/env";
 import { logger } from "./lib/logger";
 import { buildReplyModule } from "./replyModule";
 import { buildAdminRouter } from "./adminModule";
+import { buildInboundRouter } from "./inboundModule";
 import { getSupabase, supabaseConfigured } from "./lib/supabase";
 import { createHeartbeat } from "./modules/status/heartbeat";
 import { createSupabaseStatusStore } from "./modules/status/statusStore";
 
 const reply = buildReplyModule();
 
-const server = createApp({ replyRouter: reply.router, adminRouter: buildAdminRouter() }).listen(env.PORT, "0.0.0.0", () => {
+const server = createApp({ replyRouter: reply.router, adminRouter: buildAdminRouter(), inboundRouter: buildInboundRouter() }).listen(env.PORT, "0.0.0.0", () => {
   logger.info(`API listening on port ${env.PORT}`);
 });
 

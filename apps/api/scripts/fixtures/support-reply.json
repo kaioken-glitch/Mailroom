@@ -1,0 +1,25 @@
+{
+  "MessageID": "fixture-support-1",
+  "FromFull": {
+    "Email": "support@jumia.co.ke",
+    "Name": "Jumia Care"
+  },
+  "OriginalRecipient": "alex@in.yourdomain.com",
+  "ToFull": [
+    {
+      "Email": "alex@in.yourdomain.com",
+      "MailboxHash": ""
+    }
+  ],
+  "MailboxHash": "",
+  "Subject": "Re: Refund #4821",
+  "Date": "Mon, 30 Nov 2026 10:00:00 +0000",
+  "TextBody": "Please confirm your M-Pesa number so we can send the refund.",
+  "Headers": [
+    {
+      "Name": "Message-ID",
+      "Value": "<fx-support-1@jumia.co.ke>"
+    }
+  ],
+  "Attachments": []
+}

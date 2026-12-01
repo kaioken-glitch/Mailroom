@@ -1,0 +1,29 @@
+{
+  "MessageID": "fixture-promo-1",
+  "FromFull": {
+    "Email": "deals@naivas.co.ke",
+    "Name": "Naivas"
+  },
+  "OriginalRecipient": "alex@in.yourdomain.com",
+  "ToFull": [
+    {
+      "Email": "alex@in.yourdomain.com",
+      "MailboxHash": ""
+    }
+  ],
+  "MailboxHash": "",
+  "Subject": "Weekend deals: 30% off",
+  "Date": "Mon, 30 Nov 2026 10:00:00 +0000",
+  "TextBody": "Fresh produce at 30% off this weekend only.",
+  "Headers": [
+    {
+      "Name": "Message-ID",
+      "Value": "<fx-promo-1@naivas.co.ke>"
+    },
+    {
+      "Name": "List-Unsubscribe",
+      "Value": "<mailto:u@naivas.co.ke>"
+    }
+  ],
+  "Attachments": []
+}

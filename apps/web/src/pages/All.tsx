@@ -7,9 +7,11 @@ import TicketRow from "../components/tickets/TicketRow";
 import { useAuth } from "../hooks/useAuth";
 import { useProfile } from "../hooks/useProfile";
 import { appAddress, displayName, greeting } from "../lib/user";
-import { PROMO_COUNT, tickets } from "../mocks/data";
+import { useThreads, useThreadCounts } from "../hooks/useThreads";
 
 export default function All() {
+  const { tickets, loading: loadingThreads, failed } = useThreads();
+  const PROMO_COUNT = useThreadCounts()?.promo ?? 0;
   const { user } = useAuth();
   const { username, loading } = useProfile();
   const address = appAddress(username);
@@ -92,9 +94,14 @@ export default function All() {
           <h2>Open tickets</h2>
           <Link to="/support" className="link">See all</Link>
         </div>
-        <div className="inbox">
-          {open.map((t) => <TicketCard key={t.id} t={t} />)}
-        </div>
+        {failed && <p className="muted empty">Couldn't reach the server. Showing the last data we had.</p>}
+        {loadingThreads ? (
+          <p className="muted empty">Loading your tickets…</p>
+        ) : (
+          <div className="inbox">
+            {open.map((t) => <TicketCard key={t.id} t={t} />)}
+          </div>
+        )}
       </section>
 
       <section>
