@@ -1,13 +1,27 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { notifyOptions, retentionOptions, usesOptions } from "../../lib/companyOptions";
-import type { Company } from "../../mocks/data";
+import type { Company, Uses } from "../../mocks/data";
 import SettingRow from "../settings/SettingsRow";
 import Avatar from "../ui/Avatar";
 import Select from "../ui/Select";
 import Toggle from "../ui/Toggle";
-import SlotGuide from "./SlotGuide";
 import AddressCopyButton from "./AddressCopyButton";
+
+const landsHere: Record<Uses, string> = {
+  "support-updates": "Support tickets and order updates will land here.",
+  support: "Support tickets will land here.",
+  newsletters: "Newsletters and promotions will land here.",
+};
+
+/** One status per row, most urgent first, so the list stays quiet. */
+function statusOf(c: Company, open: number, mail: number) {
+  if (open > 0) return { text: `${open} open`, tone: "open" };
+  if (c.usePersonal) return { text: "Personal email", tone: "quiet" };
+  if (c.notify === "muted") return { text: "Muted", tone: "quiet" };
+  if (mail === 0) return { text: "No mail yet", tone: "quiet" };
+  return null;
+}
 
 interface Props {
   company: Company;
@@ -26,6 +40,9 @@ export default function CompanyRow({
   company, emails, openTickets, mailCount, isNew, expanded, onToggle, onChange, onRemove, onCopied,
 }: Props) {
   const ref = useRef<HTMLLIElement>(null);
+  const panelId = useId();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const status = statusOf(company, openTickets, mailCount);
 
   useEffect(() => {
     if (!isNew) return;
@@ -42,14 +59,7 @@ export default function CompanyRow({
             <strong>{company.name}</strong>
             <span className="muted">{company.domain}</span>
           </span>
-          {openTickets > 0 && (
-            <span className="badge" style={{ color: "var(--open-fg)", background: "var(--open-bg)" }}>
-              {openTickets} open
-            </span>
-          )}
-          {mailCount === 0 && !company.usePersonal && <span className="badge muted-badge">No mail yet</span>}
-          {company.notify === "muted" && <span className="badge muted-badge">Muted</span>}
-          {company.usePersonal && <span className="badge muted-badge">Personal email</span>}
+          {status && <span className={`badge tone-${status.tone}`}>{status.text}</span>}
           <ChevronDown size={18} className={`chev ${expanded ? "up" : ""}`} />
         </button>
         {!company.usePersonal && (
@@ -59,12 +69,21 @@ export default function CompanyRow({
 
       {expanded && (
         <div className="company-body">
-          {!company.usePersonal && (
-            <div className={`address-block ${isNew ? "is-new" : ""}`}>
-              <p>
-                {isNew
-                  ? `Next step: use this address when you sign up or update your details on ${company.name}'s site.`
-                  : `Give ${company.name} this address for ${usesOptions.find((o) => o.value === company.uses)?.label.toLowerCase()}.`}
+          {company.usePersonal ? (
+            <div className="setup">
+              <p className="setup-title">Using your personal email for {company.name}</p>
+              <p className="muted">Everything stays on {emails.personal}. Mailroom won't see its mail.</p>
+              <div>
+                <button className="btn btn-ghost" onClick={() => onChange({ usePersonal: false })}>
+                  Use my Mailroom address instead
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className={`setup ${isNew ? "is-new" : ""}`}>
+              <p className="setup-title">{isNew ? `Use this address on ${company.name}` : `Your address for ${company.name}`}</p>
+              <p className="muted">
+                {landsHere[company.uses]} Keep logins and verification codes on your personal email.
               </p>
               <div className="address">
                 <code>{emails.app}</code>
@@ -72,24 +91,39 @@ export default function CompanyRow({
               </div>
             </div>
           )}
-          <SlotGuide company={company} emails={emails} />
-          <div className="settings-card">
-            <SettingRow title="Use Mailroom for" hint="What you give this address to the company for" disabled={company.usePersonal}>
-              <Select value={company.uses} options={usesOptions} onChange={(v) => onChange({ uses: v })} label="Use Mailroom for" />
-            </SettingRow>
-            <SettingRow title="Notifications" disabled={company.usePersonal}>
-              <Select value={company.notify} options={notifyOptions} onChange={(v) => onChange({ notify: v })} label="Notifications" />
-            </SettingRow>
-            <SettingRow title="Promotional mail" hint="How long to keep its newsletters" disabled={company.usePersonal}>
-              <Select value={company.retention} options={retentionOptions} onChange={(v) => onChange({ retention: v })} label="Promotional mail" />
-            </SettingRow>
-            <SettingRow title="Site rejected my Mailroom address" hint="Use your personal email for this company instead">
-              <Toggle checked={company.usePersonal} onChange={(v) => onChange({ usePersonal: v })} label="Site rejected my Mailroom address" />
-            </SettingRow>
-            <SettingRow title="Remove company" hint="Mail from its domain will no longer be matched">
-              <button className="btn btn-danger" onClick={onRemove}>Remove</button>
-            </SettingRow>
-          </div>
+
+          <button
+            className="settings-toggle"
+            aria-expanded={settingsOpen}
+            aria-controls={panelId}
+            onClick={() => setSettingsOpen((o) => !o)}
+          >
+            Settings <ChevronDown size={16} className={`chev ${settingsOpen ? "up" : ""}`} />
+          </button>
+
+          {settingsOpen && (
+            <div className="settings-card" id={panelId}>
+              {!company.usePersonal && (
+                <SettingRow title="Use Mailroom for">
+                  <Select value={company.uses} options={usesOptions} onChange={(v) => onChange({ uses: v })} label="Use Mailroom for" />
+                </SettingRow>
+              )}
+              <SettingRow title="Notifications">
+                <Select value={company.notify} options={notifyOptions} onChange={(v) => onChange({ notify: v })} label="Notifications" />
+              </SettingRow>
+              {!company.usePersonal && company.uses !== "support" && (
+                <SettingRow title="Promotional mail" hint="How long to keep its newsletters">
+                  <Select value={company.retention} options={retentionOptions} onChange={(v) => onChange({ retention: v })} label="Promotional mail" />
+                </SettingRow>
+              )}
+              <SettingRow title="This site won't accept my address" hint="Use your personal email for it instead">
+                <Toggle checked={company.usePersonal} onChange={(v) => onChange({ usePersonal: v })} label="This site won't accept my address" />
+              </SettingRow>
+              <div className="settings-foot">
+                <button className="link-danger" onClick={onRemove}>Remove {company.name}</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </li>

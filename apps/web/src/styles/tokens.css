@@ -1,22 +1,135 @@
+/* Colour roles
+   primary  = the thing to do      needs  = needs you (amber)
+   accent   = highlight / new      green  = done
+   hue      = identity (each company keeps one tile colour)
+   Surfaces: bg < surface < surface-2.
+
+   Themes (set on <html data-theme="...">; "system" = no attribute):
+     light      clean SaaS, cobalt          Inter
+     dark       clean SaaS, ink blue        Manrope
+     mailroom   print style, kraft + navy   Newsreader headings
+     blueprint  print style, blue           Lexend
+     daylight   print style, black + white  Atkinson Hyperlegible
+   Print-style themes also get data-style="print" (see Themes.css). */
+
+/* ---------- Light (default, and "system" when the OS is light) ---------- */
 :root {
   color-scheme: light;
-  --bg: #f4f8f7; --surface: #ffffff; --border: #dce7e5;
-  --text: #12201f; --muted: #587270;
-  --primary: #0f766e; --on-primary: #ffffff; --accent: #f59e6c; --danger: #c62828;
-  --open-fg: #a15c07; --open-bg: #fff1d6;
-  --update-fg: #0b6aa2; --update-bg: #dff1fc;
-  --resolved-fg: #1b7f46; --resolved-bg: #dff6e7;
-  --forwarded-fg: #7c3aad; --forwarded-bg: #f3e8fb;
+  --bg: #f4f6fb; --surface: #ffffff; --surface-2: #eaeef7; --border: #d8dfec;
+  --text: #0f1b33; --muted: #55627a;
+  --primary: #2b4fd8; --primary-strong: #1f3cae; --on-primary: #ffffff;
+  --accent: #7c4dff; --danger: #c62839;
+  --open-fg: #8a4b00; --open-bg: #ffecc7; --needs: #f59e0b;
+  --update-fg: #0e6f8a; --update-bg: #d9f1f7;
+  --resolved-fg: #1b7a45; --resolved-bg: #d8f2e2;
+  --forwarded-fg: #8a2f7a; --forwarded-bg: #fbe4f6;
+  --tile-l: 0.5;
+  --shadow: 0 1px 2px rgb(15 27 51 / 0.06), 0 6px 18px rgb(15 27 51 / 0.07);
   --radius: 14px;
-  --font: "Figtree", system-ui, sans-serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --label-font: var(--font);
 }
+
+/* ---------- Dark ---------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b1514; --surface: #122120; --border: #223634;
-  --text: #e6f2f0; --muted: #93aeab;
-  --primary: #2dd4bf; --on-primary: #04211d; --accent: #ffb48a; --danger: #ff7b7b;
-  --open-fg: #fbbf24; --open-bg: #2b2110;
-  --update-fg: #7cc7f2; --update-bg: #11283a;
-  --resolved-fg: #7fdca3; --resolved-bg: #112a1c;
-  --forwarded-fg: #d8a8f2; --forwarded-bg: #2a1733;
+  --bg: #0a0f1f; --surface: #121a2f; --surface-2: #1a2440; --border: #2a3657;
+  --text: #e9eefa; --muted: #9aa9c6;
+  --primary: #7c9bff; --primary-strong: #a2b8ff; --on-primary: #0a1233;
+  --accent: #b69cff; --danger: #ff8392;
+  --open-fg: #ffc24d; --open-bg: #35270b; --needs: #ffb21f;
+  --update-fg: #6fd3ea; --update-bg: #0f2e38;
+  --resolved-fg: #7fdca3; --resolved-bg: #11301f;
+  --forwarded-fg: #f0a4e0; --forwarded-bg: #351533;
+  --tile-l: 0.56;
+  --shadow: none;
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Manrope", system-ui, sans-serif;
+}
+
+/* ---------- System: follow the OS unless a theme is forced ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #0a0f1f; --surface: #121a2f; --surface-2: #1a2440; --border: #2a3657;
+    --text: #e9eefa; --muted: #9aa9c6;
+    --primary: #7c9bff; --primary-strong: #a2b8ff; --on-primary: #0a1233;
+    --accent: #b69cff; --danger: #ff8392;
+    --open-fg: #ffc24d; --open-bg: #35270b; --needs: #ffb21f;
+    --update-fg: #6fd3ea; --update-bg: #0f2e38;
+    --resolved-fg: #7fdca3; --resolved-bg: #11301f;
+    --forwarded-fg: #f0a4e0; --forwarded-bg: #351533;
+    --tile-l: 0.56;
+    --shadow: none;
+    --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Manrope", system-ui, sans-serif;
+  }
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+/* ---------- Mailroom: postal sorting room (kraft, navy, stamp red) ---------- */
+:root[data-theme="mailroom"] {
+  color-scheme: light;
+  --bg: #e4d6b8; --surface: #fffaf0; --surface-2: #f1e6cc; --border: #c4b387;
+  --text: #16213a; --muted: #5a5142;
+  --primary: #1f3a63; --primary-strong: #142a4a; --on-primary: #fffcf5;
+  --accent: #b4372b; --danger: #b3261e;
+  --open-fg: #6b4400; --open-bg: #fbe8b0; --needs: #d99a0b;
+  --update-fg: #1d5f8a; --update-bg: #dbeaf4;
+  --resolved-fg: #2f6b3a; --resolved-bg: #dcebd8;
+  --forwarded-fg: #6a3d86; --forwarded-bg: #eee1f3;
+  --tile-l: 0.46;
+  --radius: 6px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Newsreader", "Source Serif 4", Georgia, serif;
+  --label-font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ink: #16213a;
+  --rail-bg: #16213a; --rail-fg: #f6edd9; --rail-muted: #b9c2d8; --rail-hover: rgb(255 255 255 / 0.09);
+  --rail-active-bg: #f6edd9; --rail-active-fg: #16213a;
+  --stripe: repeating-linear-gradient(-45deg, #b4372b 0 9px, #fffaf0 9px 18px, #1f3a63 18px 27px, #fffaf0 27px 36px);
+}
+
+/* ---------- Blueprint: print style in blue (light-blue desk, white paper) ---------- */
+:root[data-theme="blueprint"] {
+  color-scheme: light;
+  --bg: #d6e4ff; --surface: #ffffff; --surface-2: #e8f0ff; --border: #a9c0ee;
+  --text: #0a1f4d; --muted: #3f5486;
+  --primary: #0b4fd6; --primary-strong: #083aa3; --on-primary: #ffffff;
+  --accent: #c2410c; --danger: #b91c2b;
+  --open-fg: #7a4a00; --open-bg: #ffe9b8; --needs: #f59f00;
+  --update-fg: #0b5e8a; --update-bg: #d4ecfa;
+  --resolved-fg: #14633a; --resolved-bg: #d3f0df;
+  --forwarded-fg: #6b2d8f; --forwarded-bg: #efe0f8;
+  --tile-l: 0.48;
+  --radius: 6px;
+  --font: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Lexend", system-ui, sans-serif;
+  --label-font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ink: #0a1f4d;
+  --rail-bg: #0b3aa8; --rail-fg: #ffffff; --rail-muted: #c9d9ff; --rail-hover: rgb(255 255 255 / 0.12);
+  --rail-active-bg: #ffffff; --rail-active-fg: #0a1f4d;
+  --stripe: repeating-linear-gradient(-45deg, #0b4fd6 0 9px, #ffffff 9px 18px, #c2410c 18px 27px, #ffffff 27px 36px);
+}
+
+/* ---------- Daylight: print style, maximum legibility (black ink, white paper) ---------- */
+:root[data-theme="daylight"] {
+  color-scheme: light;
+  --bg: #f3f3ee; --surface: #ffffff; --surface-2: #ebebe4; --border: #bdbdb2;
+  --text: #121212; --muted: #4a4a44;
+  --primary: #121212; --primary-strong: #000000; --on-primary: #ffffff;
+  --accent: #b45309; --danger: #b3141f;
+  --open-fg: #6b3f00; --open-bg: #ffe7a8; --needs: #f5a300;
+  --update-fg: #064e73; --update-bg: #d2ebf8;
+  --resolved-fg: #0f5a31; --resolved-bg: #cdeedb;
+  --forwarded-fg: #6a1f86; --forwarded-bg: #f0dcf8;
+  --tile-l: 0.42;
+  --radius: 6px;
+  --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --label-font: var(--font);
+  --ink: #121212;
+  --rail-bg: #ffffff; --rail-fg: #121212; --rail-muted: #444440; --rail-hover: #ebebe4;
+  --rail-active-bg: #121212; --rail-active-fg: #ffffff;
+  --stripe: repeating-linear-gradient(-45deg, #121212 0 9px, #ffffff 9px 18px, #f5a300 18px 27px, #ffffff 27px 36px);
 }

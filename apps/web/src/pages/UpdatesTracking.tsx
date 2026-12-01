@@ -19,7 +19,7 @@ export default function UpdatesTracking() {
 
   return (
     <div className="page">
-      <header>
+      <header className="page-title">
         <h1>Updates &amp; Tracking</h1>
         <p className="muted">Orders, billing and notices from your companies</p>
       </header>

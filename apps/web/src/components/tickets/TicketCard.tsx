@@ -1,28 +1,38 @@
 import { Link } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import type { Ticket } from "../../mocks/data";
+import { domainFor } from "../../lib/logo";
 import Avatar from "../ui/Avatar";
 import StatusBadge from "./StatusBadge";
 
+/** One inbox card: who it's from, what it's about, and whose turn it is. */
 export default function TicketCard({ t }: { t: Ticket }) {
+  const mine = t.status === "open" && t.awaiting === "you";
+  const domain = domainFor(t.company);
   return (
-    <Link to={`/ticket/${t.id}`} className="card">
-      <div className="card-top">
-        <Avatar name={t.company} />
-        <div className="card-title">
-          <strong>{t.company}</strong>
-          <span>{t.subject}</span>
+    <Link to={`/ticket/${t.id}`} className={`card ${mine ? "is-mine" : ""}`}>
+      <Avatar name={t.company} domain={domain} size={48} />
+      <div className="card-body">
+        <div className="card-top">
+          <span className="card-company">{t.company}</span>
+          {domain && <span className="card-domain">{domain}</span>}
+          <time className="card-time">{t.at}</time>
         </div>
-        <StatusBadge status={t.status} />
+        <strong className="card-subject">{t.subject}</strong>
+        <p className="card-preview">{t.preview}</p>
+        <div className="card-foot">
+          <span className="ref">№ {t.id.toUpperCase()}</span>
+          {mine ? (
+            <span className="needs-you">Awaiting your reply</span>
+          ) : (
+            <>
+              <StatusBadge status={t.status} />
+              {t.awaiting === "company" && <span>Waiting on {t.company}</span>}
+            </>
+          )}
+        </div>
       </div>
-      <p className="card-preview">{t.preview}</p>
-      <div className="card-foot">
-        <span>{t.at}</span>
-        {t.awaiting && (
-          <span className={t.awaiting === "you" ? "needs-you" : ""}>
-            {t.awaiting === "you" ? "Awaiting your reply" : "Awaiting company reply"}
-          </span>
-        )}
-      </div>
+      <ChevronRight className="card-go" size={18} aria-hidden />
     </Link>
   );
 }

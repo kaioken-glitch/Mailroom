@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import Avatar from "../components/ui/Avatar";
 import MessageBubble from "../components/tickets/MessageBubble";
 import ReplyBox from "../components/tickets/ReplyBox";
 import StatusStepper from "../components/tickets/StatusStepper";
@@ -49,8 +50,11 @@ function Thread({ id }: { id: string }) {
         <ArrowLeft size={16} /> {isSupport ? "Support & Complaints" : "Updates & Tracking"}
       </Link>
       <header className="ticket-head">
-        <h1>{ticket.subject}</h1>
-        <p className="muted">{ticket.company}</p>
+        <Avatar name={ticket.company} size={48} />
+        <div>
+          <h1>{ticket.subject}</h1>
+          <p className="muted">{ticket.company} · {ticket.at}</p>
+        </div>
       </header>
       <StatusStepper status={status} onChange={setStatus} />
       <div className="thread">

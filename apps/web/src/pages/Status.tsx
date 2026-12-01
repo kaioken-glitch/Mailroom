@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import Logo from "../assets/logo.svg";
+import Brand from "../components/layout/Brand";
 import { usePoll } from "../hooks/usePoll";
 import { supabase } from "../lib/supabase";
 import { clock, dayLabel, formatDuration, formatPct, timeAgo, utcDayLabel } from "../lib/statusFormat";
@@ -142,7 +142,7 @@ export default function Status() {
       <header className="st-top">
         <div className="st-wrap st-top-in">
           <Link to="/" className="brand st-brand">
-            <img src={Logo} alt="Mailroom" />
+            <Brand />
             <span className="st-sub">Status</span>
           </Link>
           <Link to="/" className="btn btn-primary">Open Mailroom</Link>

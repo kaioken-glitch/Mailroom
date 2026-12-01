@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./styles/styles.css";
+import "./styles/cards.css";
+import "./styles/Themes.css";
+import "./styles/ally.css";
 import AuthProvider from "./components/auth/AuthProvider";
 import { applyAppearance, loadSettings, watchSystemTheme } from "./lib/settings";
 

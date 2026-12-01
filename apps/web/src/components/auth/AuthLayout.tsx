@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Inbox, ShieldCheck, Sparkles } from "lucide-react";
+import Brand from "../layout/Brand";
 
 interface Props {
   title: string;
@@ -6,17 +8,33 @@ interface Props {
   children: ReactNode;
 }
 
+const points = [
+  { icon: Inbox, text: "One inbox for every company's support and updates" },
+  { icon: Sparkles, text: "Smart replies that know where each ticket stands" },
+  { icon: ShieldCheck, text: "Tracking pixels blocked, security mail never missed" },
+];
+
 export default function AuthLayout({ title, subtitle, children }: Props) {
   return (
     <main className="auth">
-      <div className="auth-card">
-        {/* swap in the same logo markup you use in TopNav */}
-        <span className="brand">Mailroom</span>
-        <div>
-          <h1>{title}</h1>
-          {subtitle && <p className="muted">{subtitle}</p>}
+      <aside className="auth-aside" aria-hidden>
+        <Brand />
+        <h2>Support and updates, finally in one place.</h2>
+        <ul>
+          {points.map(({ icon: Icon, text }) => (
+            <li key={text}><Icon size={18} /> {text}</li>
+          ))}
+        </ul>
+      </aside>
+      <div className="auth-main">
+        <div className="auth-card">
+          <span className="auth-brand"><Brand /></span>
+          <div className="auth-title">
+            <h1>{title}</h1>
+            {subtitle && <p className="muted">{subtitle}</p>}
+          </div>
+          {children}
         </div>
-        {children}
       </div>
     </main>
   );

@@ -11,6 +11,7 @@ import { supabase } from "../lib/supabase";
 import { useProfile } from "../hooks/useProfile";
 import { appAddress } from "../lib/user";
 import TemplatesEditor from "../components/settings/TemplatesEditor"
+import ThemePicker from "../components/settings/ThemePicker";
 import {
   applyAppearance,
   defaults,
@@ -226,10 +227,17 @@ export default function SettingsPage() {
           </SettingsSection>
 
           <SettingsSection id="appearance" title="Appearance">
-            {choice(s.theme, (v) => set("theme", v), "Theme", undefined, [
-              { value: "system", label: "Match system" },
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
+            <SettingRow stack title="Theme" hint="Each theme has its own look and typeface">
+              <ThemePicker value={s.theme} onChange={(v) => set("theme", v)} />
+            </SettingRow>
+            {choice(s.textSize, (v) => set("textSize", v), "Text size", "Makes everything easier to read", [
+              { value: "normal", label: "Standard" },
+              { value: "large", label: "Large" },
+              { value: "xl", label: "Extra large" },
+            ])}
+            {choice(s.contrast, (v) => set("contrast", v), "Contrast", "Stronger borders and darker secondary text", [
+              { value: "standard", label: "Standard" },
+              { value: "more", label: "High contrast" },
             ])}
             {choice(s.density, (v) => set("density", v), "Density", "Compact fits more on screen", [
               { value: "comfortable", label: "Comfortable" },

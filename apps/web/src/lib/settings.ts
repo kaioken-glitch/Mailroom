@@ -25,8 +25,10 @@ export interface Settings {
   hiddenTemplates: string[];
   customTemplates: CustomTemplate[];
   blockRemoteImages: boolean;
-  theme: "system" | "light" | "dark";
+  theme: "system" | "light" | "dark" | "mailroom" | "blueprint" | "daylight";
   density: "comfortable" | "compact";
+  textSize: "normal" | "large" | "xl";
+  contrast: "standard" | "more";
 }
 
 export type BoolKey = {
@@ -68,6 +70,8 @@ export const defaults: Settings = {
   blockRemoteImages: true,
   theme: "system",
   density: "comfortable",
+  textSize: "normal",
+  contrast: "standard",
 };
 
 export const presets = {
@@ -115,11 +119,17 @@ export function saveSettings(s: Settings) {
 
 const media = window.matchMedia("(prefers-color-scheme: dark)");
 
-export function applyAppearance(s: Pick<Settings, "theme" | "density">) {
+const PRINT_THEMES = ["mailroom", "blueprint", "daylight"] as const;
+
+export function applyAppearance(s: Pick<Settings, "theme" | "density" | "textSize" | "contrast">) {
   const root = document.documentElement;
   const dark = s.theme === "dark" || (s.theme === "system" && media.matches);
-  root.dataset.theme = dark ? "dark" : "light";
+  const named = (PRINT_THEMES as readonly string[]).includes(s.theme);
+  root.dataset.theme = named ? s.theme : dark ? "dark" : "light";
+  root.dataset.style = named ? "print" : "clean";
   root.dataset.density = s.density;
+  root.dataset.text = s.textSize;
+  root.dataset.contrast = s.contrast;
 }
 
 export function watchSystemTheme() {

@@ -1,0 +1,54 @@
+/* Accessibility layer. Loaded last so it wins. */
+
+/* skip link */
+.skip { position: fixed; top: 0.5rem; left: 0.5rem; z-index: 100; padding: 0.75rem 1rem; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 700; transform: translateY(-300%); }
+.skip:focus { transform: none; }
+#main:focus { outline: 0; }
+
+/* text size (Settings > Appearance) */
+:root[data-text="large"] { font-size: 112.5%; }
+:root[data-text="xl"] { font-size: 125%; }
+
+/* strong, consistent focus ring */
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+.sidebar :focus-visible, .bottomnav :focus-visible, .topbar :focus-visible { outline-color: currentColor; }
+
+/* links never rely on colour alone */
+.link, .auth-foot .link, .link-danger { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+
+/* easier to hit */
+@media (pointer: coarse) {
+  .tab, .chip, .side-link, .strip button { min-height: 44px; }
+  .tabs { padding: 0.1875rem; }
+}
+
+/* high contrast: chosen in Settings, or asked for by the device */
+:root[data-contrast="more"] { --muted: var(--text); --border: var(--text); }
+:root[data-contrast="more"] .card, :root[data-contrast="more"] .stat, :root[data-contrast="more"] .field,
+:root[data-contrast="more"] .btn-ghost, :root[data-contrast="more"] .settings-card, :root[data-contrast="more"] .company { border-width: 2px; }
+:root[data-contrast="more"] .card-preview, :root[data-contrast="more"] .row-text { color: var(--text); }
+@media (prefers-contrast: more) {
+  :root { --muted: var(--text); --border: var(--text); }
+  .card, .stat, .field, .btn-ghost, .settings-card, .company { border-width: 2px; }
+  .card-preview, .row-text { color: var(--text); }
+}
+
+/* Windows forced colours */
+@media (forced-colors: active) {
+  .card, .stat, .btn, .field, .company, .settings-card { border: 1px solid CanvasText; }
+  .toggle { border: 1px solid CanvasText; forced-color-adjust: none; background: Canvas; }
+  .toggle.on { background: Highlight; }
+  .brand-logo { background: CanvasText; }
+}
+
+/* theme picker */
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.625rem; width: 100%; }
+.theme-opt { display: grid; gap: 0.5rem; padding: 0.625rem; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.theme-opt:hover { border-color: var(--primary); }
+.theme-opt[aria-checked="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+.theme-sw { display: flex; height: 2.25rem; overflow: hidden; border-radius: 8px; border: 1px solid var(--border); }
+.theme-sw i { flex: 1; }
+.theme-name { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.theme-name strong { font-size: 0.875rem; }
+.theme-name span { font-size: 1.25rem; line-height: 1; }
+.theme-note { font-size: 0.75rem; color: var(--muted); }

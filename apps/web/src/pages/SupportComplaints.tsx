@@ -18,13 +18,13 @@ export default function SupportComplaints() {
 
   return (
     <div className="page">
-      <header>
+      <header className="page-title">
         <h1>Support &amp; Complaints</h1>
         <p className="muted">Your tickets with companies</p>
       </header>
       <FilterTabs options={options} value={filter} onChange={setFilter} />
       {list.length ? (
-        <div className="grid-2">
+        <div className="inbox">
           {list.map((t) => <TicketCard key={t.id} t={t} />)}
         </div>
       ) : (
