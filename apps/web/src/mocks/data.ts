@@ -6,6 +6,7 @@ export interface Msg {
   text: string;
   at: string;
   forwarded?: boolean;
+  unverified?: boolean;
 }
 export interface Ticket {
   id: string;
@@ -17,6 +18,8 @@ export interface Ticket {
   awaiting: "you" | "company" | null;
   preview: string;
   at: string;
+  /** True when the server could not verify the sender. Undefined for older mail. */
+  unverified?: boolean;
 }
 export const USER = { name: "Alex", appEmail: "alex94@yourdomain.com", personalEmail: "alex@gmail.com" };
 export const PROMO_COUNT = 14;

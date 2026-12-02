@@ -8,6 +8,7 @@ export default function TicketRow({ t }: { t: Ticket }) {
       <Link to={`/ticket/${t.id}`} className="row">
         <Avatar name={t.company} size={30} />
         <strong>{t.company}</strong>
+        {t.unverified && <span className="badge unverified" title="We could not confirm who sent this">Unverified</span>}
         <span className="row-text">{t.preview}</span>
         <time>{t.at}</time>
       </Link>

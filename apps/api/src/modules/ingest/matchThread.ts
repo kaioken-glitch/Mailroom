@@ -18,7 +18,8 @@ export function normalizeSubject(subject: string): string {
  * Finds the thread an inbound mail belongs to, strongest signal first:
  *  1. the reply token in the address the company replied to (set as Reply-To by buildHeaders)
  *  2. In-Reply-To / References pointing at a message we stored
- *  3. same sender domain and same normalized subject in the last 30 days
+ *  3. same sender domain and same normalized subject in the last 30 days (verified senders only:
+ *     the sender domain is just the From line, so an unverified mail must not be able to join a real thread)
  * Returns null when the mail starts a new conversation.
  */
 export async function matchThread(
@@ -37,6 +38,8 @@ export async function matchThread(
     const byId = await store.findThreadByMessageIds(userId, ids);
     if (byId) return byId;
   }
+
+  if (!mail.senderVerified) return null;
 
   const normalizedSubject = normalizeSubject(mail.subject);
   if (!normalizedSubject || normalizedSubject === "(no subject)") return null;

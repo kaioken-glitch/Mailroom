@@ -22,6 +22,7 @@ export default function MessageBubble({ m, company }: { m: Msg; company: string 
       <div className="message-content">
         <div className="message-meta">
           <strong>{isYou ? "You" : company}</strong>
+          {m.unverified && <span className="badge unverified">Sender not verified</span>}
           <time>{m.at}</time>
         </div>
         <div className={`bubble ${isYou ? "you" : ""}`}>

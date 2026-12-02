@@ -15,6 +15,11 @@ export interface ParsedMail {
   bodyText: string;
   preview: string;
   receivedAt: string;
+  /**
+   * True only when Postmark's own SPF check passed for a domain that matches the From address.
+   * Anything else (no result, fail, or a different domain) is false: the From line may be forged.
+   */
+  senderVerified: boolean;
   /** Lower-cased header names. Only the ones the classifier needs. */
   headers: Record<string, string>;
   attachments: { name: string; contentType: string; size: number }[];
@@ -43,6 +48,7 @@ export interface NewThread {
   status: ThreadStatus;
   awaiting: Awaiting;
   lastMessageAt: string;
+  senderVerified: boolean;
 }
 
 export interface NewInboundMessage {
@@ -72,6 +78,13 @@ export interface IngestStore {
   touchThread(
     userId: string,
     threadId: string,
-    patch: { lastMessageAt: string; status?: ThreadStatus; awaiting?: Awaiting; companyId?: string },
+    patch: {
+      lastMessageAt: string;
+      status?: ThreadStatus;
+      awaiting?: Awaiting;
+      companyId?: string;
+      /** Only ever set to false: one unverified message taints the thread. */
+      senderVerified?: false;
+    },
   ): Promise<void>;
 }

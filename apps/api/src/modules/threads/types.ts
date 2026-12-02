@@ -13,6 +13,8 @@ export interface ThreadSummary {
   lastMessageAt: string;
   preview: string;
   unreadCount: number;
+  /** false = the From line was not verified. null or missing = older mail, nothing known. */
+  senderVerified?: boolean | null;
 }
 
 export interface MessageView {
@@ -26,6 +28,7 @@ export interface MessageView {
   attachments: { name: string; contentType: string; size: number }[];
   read: boolean;
   createdAt: string;
+  senderVerified?: boolean | null;
 }
 
 export interface ThreadFilter {

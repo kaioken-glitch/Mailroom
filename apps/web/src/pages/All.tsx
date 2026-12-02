@@ -6,18 +6,25 @@ import TicketCard from "../components/tickets/TicketCard";
 import TicketRow from "../components/tickets/TicketRow";
 import { useAuth } from "../hooks/useAuth";
 import { useProfile } from "../hooks/useProfile";
+import { useThreadCounts, useThreads } from "../hooks/useThreads";
 import { appAddress, displayName, greeting } from "../lib/user";
-import { PROMO_COUNT, tickets } from "../mocks/data";
 
 export default function All() {
   const { user } = useAuth();
   const { username, loading } = useProfile();
   const address = appAddress(username);
   const [copied, setCopied] = useState(false);
+  const { tickets } = useThreads();
+  const counts = useThreadCounts();
   const open = tickets.filter((t) => t.category === "support" && t.status === "open");
   const updates = tickets.filter((t) => t.category === "updates");
   const waiting = tickets.filter((t) => t.status === "open" && t.awaiting === "you");
   const next = waiting[0];
+  // Badge numbers come from the server so they stay right past the first 100 threads.
+  const waitingN = counts?.support.awaitingYou ?? waiting.length;
+  const openN = counts?.support.open ?? open.length;
+  const updatesN = counts?.update ?? updates.length;
+  const PROMO_COUNT = counts?.promo ?? 0;
 
   const copy = async () => {
     if (!address) return;
@@ -77,21 +84,21 @@ export default function All() {
       </section>
 
       <section className="stats" aria-label="Overview">
-        <Link to="/" className={`stat tone-need ${waiting.length === 0 ? "is-zero" : ""}`}>
+        <Link to="/" className={`stat tone-need ${waitingN === 0 ? "is-zero" : ""}`}>
           <div className="stat-ico"><MessageSquareReply size={18} aria-hidden /></div>
-          <strong>{waiting.length}</strong>
+          <strong>{waitingN}</strong>
           <span className="stat-label">Need your reply</span>
           <ChevronRight className="stat-chev" size={16} aria-hidden />
         </Link>
-        <Link to="/support" className={`stat tone-open ${open.length === 0 ? "is-zero" : ""}`}>
+        <Link to="/support" className={`stat tone-open ${openN === 0 ? "is-zero" : ""}`}>
           <div className="stat-ico"><LifeBuoy size={18} aria-hidden /></div>
-          <strong>{open.length}</strong>
+          <strong>{openN}</strong>
           <span className="stat-label">Open tickets</span>
           <ChevronRight className="stat-chev" size={16} aria-hidden />
         </Link>
-        <Link to="/updates" className={`stat tone-update ${updates.length === 0 ? "is-zero" : ""}`}>
+        <Link to="/updates" className={`stat tone-update ${updatesN === 0 ? "is-zero" : ""}`}>
           <div className="stat-ico"><Bell size={18} aria-hidden /></div>
-          <strong>{updates.length}</strong>
+          <strong>{updatesN}</strong>
           <span className="stat-label">New updates</span>
           <ChevronRight className="stat-chev" size={16} aria-hidden />
         </Link>

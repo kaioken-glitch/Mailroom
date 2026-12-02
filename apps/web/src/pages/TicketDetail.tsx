@@ -6,21 +6,22 @@ import MessageBubble from "../components/tickets/MessageBubble";
 import ReplyBox from "../components/tickets/ReplyBox";
 import StatusStepper from "../components/tickets/StatusStepper";
 import { useAuth } from "../hooks/useAuth";
+import { useThread } from "../hooks/useThread";
 import type { ReplyContext } from "../lib/replies";
 import { loadSettings } from "../lib/settings";
+import { daysSince } from "../lib/threads";
 import { displayName } from "../lib/user";
-import { ageDays, messages, tickets, type Msg, type Status } from "../mocks/data";
 
 function Thread({ id }: { id: string }) {
   const { user } = useAuth();
-  const ticket = tickets.find((t) => t.id === id);
-  const [status, setStatus] = useState<Status>(ticket?.status ?? "open");
-  const [thread, setThread] = useState<Msg[]>(
-    () =>
-      messages[id] ??
-      (ticket ? [{ id: "m0", from: "company", text: ticket.preview, at: ticket.at }] : []),
+  const { ticket, messages: thread, lastMessageAt, state, setStatus: saveStatus, sendReply } = useThread(
+    id,
+    loadSettings().undoSendSeconds,
   );
+  const [sendError, setSendError] = useState<string | null>(null);
 
+  if (state === "loading") return <p className="muted">Loading conversation…</p>;
+  if (state === "failed") return <p>Couldn't reach the server. <Link to="/" className="link">Back to All</Link></p>;
   if (!ticket) {
     return (
       <p>
@@ -28,6 +29,7 @@ function Thread({ id }: { id: string }) {
       </p>
     );
   }
+  const status = ticket.status;
 
   const isSupport = ticket.category === "support";
   const real = thread.filter((m) => !m.forwarded);
@@ -36,13 +38,15 @@ function Thread({ id }: { id: string }) {
     company: ticket.company,
     subject: ticket.subject,
     userName: loadSettings().name.trim() || displayName(user),
-    daysWaiting: last?.at === "Just now" ? 0 : (ageDays[id] ?? 0),
+    daysWaiting: last?.at === "Just now" || !lastMessageAt ? 0 : daysSince(lastMessageAt),
     status,
     awaiting: status === "resolved" ? null : last?.from === "you" ? "company" : "you",
   };
 
-  const send = (text: string) =>
-    setThread((t) => [...t, { id: crypto.randomUUID(), from: "you", text, at: "Just now" }]);
+  const send = (text: string) => {
+    setSendError(null);
+    sendReply(text).catch((e: Error) => setSendError(e.message));
+  };
 
   return (
     <div className="ticket">
@@ -62,6 +66,13 @@ function Thread({ id }: { id: string }) {
             </div>
           </header>
 
+          {ticket.unverified && (
+            <p className="unverified-note" role="note">
+              We couldn’t confirm who sent this. Don’t click links or share codes, payment details or
+              passwords unless you’re sure it’s really {ticket.company}.
+            </p>
+          )}
+
           <section className="ticket-status-panel" aria-label="Ticket status">
             <div className="ticket-status-copy">
               <div>
@@ -78,7 +89,7 @@ function Thread({ id }: { id: string }) {
               </div>
               <span className={`ticket-status-label ${status}`}>{status === "open" ? "Open" : status === "update" ? "Update" : "Resolved"}</span>
             </div>
-            <StatusStepper status={status} onChange={setStatus} />
+            <StatusStepper status={status} onChange={(s) => { if (s !== "update") void saveStatus(s); }} />
           </section>
 
           <section className="conversation-panel" aria-label="Conversation messages">
@@ -94,6 +105,7 @@ function Thread({ id }: { id: string }) {
             </div>
           </section>
 
+          {sendError && <p className="muted" role="alert">Reply not sent: {sendError}</p>}
           {isSupport && <ReplyBox ctx={ctx} onSend={send} />}
         </div>
 

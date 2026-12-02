@@ -15,6 +15,7 @@ export default function TicketCard({ t }: { t: Ticket }) {
       <div className="card-body">
         <div className="card-top">
           <span className="card-company">{t.company}</span>
+          {t.unverified && <span className="badge unverified" title="We could not confirm who sent this">Unverified</span>}
           {domain && <span className="card-domain">{domain}</span>}
           <time className="card-time">{t.at}</time>
         </div>

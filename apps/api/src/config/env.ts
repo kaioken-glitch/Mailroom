@@ -32,6 +32,12 @@ if (parsed.data.NODE_ENV === "production" && parsed.data.MAIL_DRY_RUN) {
   process.exit(1);
 }
 
+const pass = parsed.data.INBOUND_WEBHOOK_PASS;
+if (parsed.data.NODE_ENV === "production" && pass !== undefined && pass.length < 24) {
+  console.error("INBOUND_WEBHOOK_PASS must be at least 24 characters in production");
+  process.exit(1);
+}
+
 export const env = {
   ...parsed.data,
   STATUS_HEARTBEAT: parsed.data.STATUS_HEARTBEAT ?? parsed.data.NODE_ENV === "production",

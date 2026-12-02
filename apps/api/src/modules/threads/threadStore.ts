@@ -49,16 +49,33 @@ const messageRow = z.object({
   attachments: z.array(z.object({ name: z.string(), contentType: z.string(), size: z.number() })).nullable(),
   read_at: z.string().nullable(),
   created_at: z.string(),
+  sender_verified: z.boolean().nullable().optional(),
 });
 
 const fail = (e: { message: string }) => new Error(e.message);
 
 /** The secret key bypasses RLS, so every query here filters by user_id. */
 export function createSupabaseThreadStore(sb: SupabaseClient): ThreadReadStore {
+  // thread_list is a view, so the verification flag is read from the threads table and merged in.
+  const withVerified = async (userId: string, rows: ThreadSummary[]): Promise<ThreadSummary[]> => {
+    if (!rows.length) return rows;
+    const { data, error } = await sb
+      .from("threads")
+      .select("id, sender_verified")
+      .eq("user_id", userId)
+      .in("id", rows.map((r) => r.id));
+    if (error) throw fail(error);
+    const flags = new Map(
+      z.array(z.object({ id: z.string(), sender_verified: z.boolean().nullable() })).parse(data ?? []).map((r) => [r.id, r.sender_verified]),
+    );
+    return rows.map((r) => ({ ...r, senderVerified: flags.get(r.id) ?? null }));
+  };
+
   const one = async (userId: string, threadId: string): Promise<ThreadSummary | null> => {
     const { data, error } = await sb.from("thread_list").select(COLUMNS).eq("user_id", userId).eq("id", threadId).maybeSingle();
     if (error) throw fail(error);
-    return data ? toSummary(listRow.parse(data)) : null;
+    if (!data) return null;
+    return (await withVerified(userId, [toSummary(listRow.parse(data))]))[0] ?? null;
   };
 
   const count = async (build: (q: ReturnType<typeof base>) => ReturnType<typeof base>): Promise<number> => {
@@ -76,7 +93,7 @@ export function createSupabaseThreadStore(sb: SupabaseClient): ThreadReadStore {
       if (f.before) q = q.lt("last_message_at", f.before);
       const { data, error } = await q.order("last_message_at", { ascending: false }).limit(f.limit);
       if (error) throw fail(error);
-      return z.array(listRow).parse(data ?? []).map(toSummary);
+      return withVerified(userId, z.array(listRow).parse(data ?? []).map(toSummary));
     },
 
     getThread: one,
@@ -84,7 +101,7 @@ export function createSupabaseThreadStore(sb: SupabaseClient): ThreadReadStore {
     async listMessages(userId, threadId): Promise<MessageView[]> {
       const { data, error } = await sb
         .from("messages")
-        .select("id, direction, category, from_email, from_name, subject, body_text, attachments, read_at, created_at")
+        .select("id, direction, category, from_email, from_name, subject, body_text, attachments, read_at, created_at, sender_verified")
         .eq("user_id", userId)
         .eq("thread_id", threadId)
         .order("created_at", { ascending: true });
@@ -101,6 +118,7 @@ export function createSupabaseThreadStore(sb: SupabaseClient): ThreadReadStore {
         // Outbound messages are the user's own; never "unread".
         read: m.direction === "outbound" || m.read_at !== null,
         createdAt: m.created_at,
+        senderVerified: m.direction === "outbound" ? null : (m.sender_verified ?? null),
       }));
     },
 

@@ -1,4 +1,4 @@
-import type { Status, Ticket } from "../mocks/data";
+import type { Msg, Status, Ticket } from "../mocks/data";
 import { rememberDomain } from "./logo";
 import { dayLabel, timeAgo } from "./statusFormat";
 
@@ -16,6 +16,7 @@ export interface ApiThread {
   lastMessageAt: string;
   preview: string;
   unreadCount: number;
+  senderVerified?: boolean | null;
 }
 
 /** GET /api/threads/counts */
@@ -27,7 +28,7 @@ export interface ApiCounts {
   unreadMessages: number;
 }
 
-function when(iso: string): string {
+export function when(iso: string): string {
   const age = Date.now() - new Date(iso).getTime();
   return age < 86_400_000 * 2 ? timeAgo(iso) : dayLabel(iso);
 }
@@ -35,7 +36,9 @@ function when(iso: string): string {
 /** Support and update threads become the UI's Ticket. Promo and security get their own lanes later. */
 export function toTicket(t: ApiThread): Ticket | null {
   if (t.category !== "support" && t.category !== "update") return null;
-  const company = t.senderName?.trim() || t.senderDomain;
+  const unverified = t.senderVerified === false;
+  // A display name is free text anyone can set, so an unverified sender is shown by its domain.
+  const company = unverified ? t.senderDomain : t.senderName?.trim() || t.senderDomain;
   rememberDomain(company, t.senderDomain);
   return {
     id: t.id,
@@ -46,5 +49,25 @@ export function toTicket(t: ApiThread): Ticket | null {
     awaiting: t.awaiting,
     preview: t.preview,
     at: when(t.lastMessageAt),
+    ...(unverified ? { unverified } : {}),
   };
 }
+
+/** One item of GET /api/threads/:id -> { thread, messages: ApiMessage[] }. */
+export interface ApiMessage {
+  id: string;
+  direction: "inbound" | "outbound";
+  bodyText: string;
+  createdAt: string;
+  senderVerified?: boolean | null;
+}
+
+export const toMsg = (m: ApiMessage): Msg => ({
+  id: m.id,
+  from: m.direction === "outbound" ? "you" : "company",
+  text: m.bodyText,
+  at: when(m.createdAt),
+  ...(m.senderVerified === false ? { unverified: true } : {}),
+});
+
+export const daysSince = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));

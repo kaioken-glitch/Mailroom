@@ -19,7 +19,7 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
 
   return {
     async findUserIdByUsername(username) {
-      const { data, error } = await sb.from("profiles").select("id").ilike("username", username).maybeSingle();
+      const { data, error } = await sb.from("profiles").select("id").eq("username", username.toLowerCase()).maybeSingle();
       if (error) throw fail(error);
       return data ? z.object({ id: z.string() }).parse(data).id : null;
     },
@@ -108,6 +108,7 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
           status: t.status,
           awaiting: t.awaiting,
           last_message_at: t.lastMessageAt,
+          sender_verified: t.senderVerified,
         })
         .select("id, category")
         .single();
@@ -131,6 +132,7 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
         in_reply_to: mail.inReplyTo,
         references_header: mail.references,
         attachments: mail.attachments,
+        sender_verified: mail.senderVerified,
         created_at: mail.receivedAt,
       });
       if (!error) return true;
@@ -148,6 +150,7 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
           ...(patch.status ? { status: patch.status } : {}),
           ...(patch.awaiting !== undefined ? { awaiting: patch.awaiting } : {}),
           ...(patch.companyId ? { company_id: patch.companyId } : {}),
+          ...(patch.senderVerified === false ? { sender_verified: false } : {}),
         })
         .eq("id", threadId)
         .eq("user_id", userId);

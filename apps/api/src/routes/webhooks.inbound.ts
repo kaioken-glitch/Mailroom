@@ -1,4 +1,5 @@
 import express, { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { logger } from "../lib/logger";
 import { verifyWebhook } from "../middleware/verifyWebhook";
 import { parseInbound } from "../modules/ingest/parse";
@@ -14,6 +15,19 @@ export interface InboundRouteDeps {
 
 export function createInboundRouter({ store, domain, user, pass }: InboundRouteDeps): Router {
   const router = Router();
+
+  // Wrong passwords are what an attacker produces, so only failed requests count. A valid
+  // Postmark delivery never uses up the allowance, but guessing is cut off after a few tries.
+  router.use(
+    rateLimit({
+      windowMs: 15 * 60_000,
+      limit: 20,
+      skipSuccessfulRequests: true,
+      standardHeaders: "draft-7",
+      legacyHeaders: false,
+      message: { error: "Too many failed attempts" },
+    }),
+  );
 
   // Auth first, then the body: emails with attachments are big, so this route has its own larger limit.
   router.use(verifyWebhook({ user, pass }));

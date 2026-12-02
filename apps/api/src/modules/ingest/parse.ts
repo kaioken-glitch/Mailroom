@@ -1,4 +1,5 @@
 import { postmarkInbound, type PostmarkInbound } from "../../lib/postmark";
+import { isSenderVerified, trustedSpfHeader } from "./senderAuth";
 import type { ParsedMail } from "./types";
 
 const MAX_BODY = 200_000;
@@ -49,10 +50,13 @@ function recipientOf(p: PostmarkInbound, domain: string): ParsedMail["recipient"
     const plus = local.indexOf("+");
     const username = plus === -1 ? local : local.slice(0, plus);
     const token = (plus === -1 ? "" : local.slice(plus + 1)) || p.MailboxHash?.toLowerCase() || null;
-    if (username) return { username, token };
+    if (USERNAME.test(username)) return { username, token };
   }
   return null;
 }
+
+/** Same shape the database enforces on profiles.username, so no wildcard or odd character gets as far as a query. */
+const USERNAME = /^[a-z0-9][a-z0-9._-]{2,29}$/;
 
 const oneLine = (s: string, max: number) => s.replace(/\s+/g, " ").trim().slice(0, max);
 
@@ -88,6 +92,7 @@ export function parseInbound(body: unknown, domain: string): ParseResult {
       bodyText: text,
       preview: oneLine(previewSource, 160),
       receivedAt: date && !Number.isNaN(date.getTime()) ? date.toISOString() : new Date().toISOString(),
+      senderVerified: isSenderVerified(trustedSpfHeader(p.Headers), fromEmail),
       headers,
       attachments: p.Attachments.map((a) => ({ name: a.Name, contentType: a.ContentType, size: a.ContentLength })),
     },

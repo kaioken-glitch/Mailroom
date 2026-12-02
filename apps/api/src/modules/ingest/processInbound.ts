@@ -1,5 +1,5 @@
 import { logger } from "../../lib/logger";
-import { matchCompany } from "./matchCompany";
+import { fallbackDomain, matchCompany } from "./matchCompany";
 import { matchThread, normalizeSubject } from "./matchThread";
 import { classify } from "./safetyNet";
 import type { IngestStore, ParsedMail } from "./types";
@@ -23,7 +23,10 @@ export async function processInbound(deps: { store: IngestStore; now?: Date }, m
 
   if (await store.hasMessage(userId, mail.providerMessageId)) return { status: "duplicate" };
 
-  const { company, senderDomain } = await matchCompany(store, userId, mail.fromEmail);
+  // An unverified From line must not borrow a saved company's name, logo or settings.
+  const { company, senderDomain } = mail.senderVerified
+    ? await matchCompany(store, userId, mail.fromEmail)
+    : { company: null, senderDomain: fallbackDomain(mail.fromEmail) };
   const existing = await matchThread(store, { userId, mail, senderDomain, now: deps.now });
   const { category, reason } = classify(mail, { inSupportThread: existing?.category === "support" });
 
@@ -42,6 +45,7 @@ export async function processInbound(deps: { store: IngestStore; now?: Date }, m
       status: isSupport ? "open" : "update",
       awaiting: isSupport ? "you" : null,
       lastMessageAt: mail.receivedAt,
+      senderVerified: mail.senderVerified,
     }));
 
   const inserted = await store.insertMessage({ userId, threadId: thread.id, category, mail });
@@ -53,9 +57,10 @@ export async function processInbound(deps: { store: IngestStore; now?: Date }, m
       lastMessageAt: mail.receivedAt,
       ...(existing.category === "support" ? { status: "open" as const, awaiting: "you" as const } : {}),
       ...(company ? { companyId: company.id } : {}),
+      ...(mail.senderVerified ? {} : { senderVerified: false as const }),
     });
   }
 
-  logger.info({ userId, threadId: thread.id, category, reason, newThread: !existing }, "inbound mail stored");
+  logger.info({ userId, threadId: thread.id, category, reason, newThread: !existing, senderVerified: mail.senderVerified }, "inbound mail stored");
   return { status: "stored", threadId: thread.id, category, newThread: !existing };
 }
