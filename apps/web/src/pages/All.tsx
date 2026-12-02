@@ -4,6 +4,7 @@ import { ArrowRight, Bell, Check, ChevronRight, Copy, LifeBuoy, Mail, MessageSqu
 import Avatar from "../components/ui/Avatar";
 import TicketCard from "../components/tickets/TicketCard";
 import TicketRow from "../components/tickets/TicketRow";
+import { RowListSkeleton, TicketListSkeleton } from "../components/tickets/TicketSkeleton";
 import { useAuth } from "../hooks/useAuth";
 import { useProfile } from "../hooks/useProfile";
 import { useThreadCounts, useThreads } from "../hooks/useThreads";
@@ -14,8 +15,10 @@ export default function All() {
   const { username, loading } = useProfile();
   const address = appAddress(username);
   const [copied, setCopied] = useState(false);
-  const { tickets } = useThreads();
+  const { tickets, loading: threadsLoading } = useThreads();
   const counts = useThreadCounts();
+  // Only true on the very first load. After that the last numbers stay on screen while they refresh.
+  const statsLoading = counts === undefined && threadsLoading;
   const open = tickets.filter((t) => t.category === "support" && t.status === "open");
   const updates = tickets.filter((t) => t.category === "updates");
   const waiting = tickets.filter((t) => t.status === "open" && t.awaiting === "you");
@@ -55,9 +58,14 @@ export default function All() {
         )}
       </section>
 
-      <section className={`focus ${next ? "" : "calm"}`} aria-label="What needs you">
+      <section className={`focus ${next && !threadsLoading ? "" : "calm"}`} aria-label="What needs you">
         <div className="focus-main">
-          {next ? (
+          {threadsLoading ? (
+            <div className="focus-text" role="status" aria-label="Checking for replies">
+              <h2 className="sk-text">You're all caught up</h2>
+              <p className="muted sk-text">Nothing needs your reply right now.</p>
+            </div>
+          ) : next ? (
             <>
               <div className="focus-tiles">
                 {waiting.slice(0, 3).map((t) => <Avatar key={t.id} name={t.company} size={44} />)}
@@ -86,19 +94,19 @@ export default function All() {
       <section className="stats" aria-label="Overview">
         <Link to="/" className={`stat tone-need ${waitingN === 0 ? "is-zero" : ""}`}>
           <div className="stat-ico"><MessageSquareReply size={18} aria-hidden /></div>
-          <strong>{waitingN}</strong>
+          <strong>{statsLoading ? <span className="sk-text">00</span> : waitingN}</strong>
           <span className="stat-label">Need your reply</span>
           <ChevronRight className="stat-chev" size={16} aria-hidden />
         </Link>
         <Link to="/support" className={`stat tone-open ${openN === 0 ? "is-zero" : ""}`}>
           <div className="stat-ico"><LifeBuoy size={18} aria-hidden /></div>
-          <strong>{openN}</strong>
+          <strong>{statsLoading ? <span className="sk-text">00</span> : openN}</strong>
           <span className="stat-label">Open tickets</span>
           <ChevronRight className="stat-chev" size={16} aria-hidden />
         </Link>
         <Link to="/updates" className={`stat tone-update ${updatesN === 0 ? "is-zero" : ""}`}>
           <div className="stat-ico"><Bell size={18} aria-hidden /></div>
-          <strong>{updatesN}</strong>
+          <strong>{statsLoading ? <span className="sk-text">00</span> : updatesN}</strong>
           <span className="stat-label">New updates</span>
           <ChevronRight className="stat-chev" size={16} aria-hidden />
         </Link>
@@ -109,7 +117,9 @@ export default function All() {
           <h2>Open tickets</h2>
           <Link to="/support" className="link">See all</Link>
         </div>
-        {open.length > 0 ? (
+        {threadsLoading ? (
+          <TicketListSkeleton count={2} />
+        ) : open.length > 0 ? (
           <div className="inbox">
             {open.map((t) => <TicketCard key={t.id} t={t} />)}
           </div>
@@ -123,7 +133,9 @@ export default function All() {
           <h2>Recent updates</h2>
           <Link to="/updates" className="link">See all</Link>
         </div>
-        {updates.length > 0 ? (
+        {threadsLoading ? (
+          <RowListSkeleton count={2} />
+        ) : updates.length > 0 ? (
           <ul className="rows">
             {updates.map((t) => <TicketRow key={t.id} t={t} />)}
           </ul>
@@ -133,7 +145,7 @@ export default function All() {
       </section>
 
       <section className="strip">
-        <span><strong>Newsletters &amp; Promotions:</strong> {PROMO_COUNT} handled automatically.</span>
+        <span><strong>Newsletters &amp; Promotions:</strong> {statsLoading ? <span className="sk-text">0</span> : PROMO_COUNT} handled automatically.</span>
         {PROMO_COUNT > 0 && <button>Review</button>}
       </section>
     </div>

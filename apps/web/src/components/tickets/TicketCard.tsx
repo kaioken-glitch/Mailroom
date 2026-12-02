@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import type { Ticket } from "../../mocks/data";
 import { domainFor } from "../../lib/logo";
+import { threadIntent } from "../../lib/prefetch";
 import Avatar from "../ui/Avatar";
 import StatusBadge from "./StatusBadge";
 
@@ -10,7 +11,7 @@ export default function TicketCard({ t }: { t: Ticket }) {
   const mine = t.status === "open" && t.awaiting === "you";
   const domain = domainFor(t.company);
   return (
-    <Link to={`/ticket/${t.id}`} className={`card ${mine ? "is-mine" : ""}`}>
+    <Link to={`/ticket/${t.id}`} className={`card ${mine ? "is-mine" : ""}`} {...threadIntent(t.id)}>
       <Avatar name={t.company} domain={domain} size={48} />
       <div className="card-body">
         <div className="card-top">

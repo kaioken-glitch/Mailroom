@@ -1,6 +1,7 @@
 import { useState } from "react";
 import FilterTabs from "../components/tickets/FilterTabs";
 import TicketCard from "../components/tickets/TicketCard";
+import { TicketListSkeleton } from "../components/tickets/TicketSkeleton";
 import { useThreads } from "../hooks/useThreads";
 import type { Status } from "../mocks/data";
 
@@ -12,7 +13,7 @@ const options: { value: Filter; label: string }[] = [
 ];
 
 export default function SupportComplaints() {
-  const { tickets } = useThreads();
+  const { tickets, loading } = useThreads();
   const [filter, setFilter] = useState<Filter>("all");
   const list = tickets.filter(
     (t) => t.category === "support" && (filter === "all" || t.status === filter),
@@ -25,7 +26,9 @@ export default function SupportComplaints() {
         <p className="muted">Your tickets with companies</p>
       </header>
       <FilterTabs options={options} value={filter} onChange={setFilter} />
-      {list.length ? (
+      {loading ? (
+        <TicketListSkeleton />
+      ) : list.length ? (
         <div className="inbox">
           {list.map((t) => <TicketCard key={t.id} t={t} />)}
         </div>

@@ -1,0 +1,30 @@
+/* Loading placeholders. They reuse the real card and row classes with see-through text, so they take
+   exactly the space the real thing will, and nothing jumps when the data arrives. */
+@keyframes sk-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+.sk,
+.sk-text {
+  background: linear-gradient(90deg, var(--surface-2) 0%, color-mix(in srgb, var(--surface-2) 45%, var(--surface)) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+.sk { display: block; flex-shrink: 0; border-radius: 28%; }
+.sk-text { color: transparent !important; border-radius: 6px; user-select: none; pointer-events: none; }
+.sk-bar { display: block; border-radius: 10px; }
+
+.card.is-skeleton { pointer-events: none; }
+.card.is-skeleton:hover { transform: none; box-shadow: none; border-color: var(--border); }
+.card.is-skeleton .card-subject.sk-text { width: 70%; }
+.card.is-skeleton .card-preview.sk-text { width: 100%; }
+.card.is-skeleton .card-foot .sk-text { width: 9rem; }
+.row.is-skeleton { pointer-events: none; }
+.row.is-skeleton:hover { background: transparent; }
+.row.is-skeleton .row-text { flex: 1; }
+
+/* Conversation page */
+.thread-sk .bubble { border-color: transparent; background: transparent; padding: 0; }
+.thread-sk .bubble.you { box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk, .sk-text { animation: none; }
+}

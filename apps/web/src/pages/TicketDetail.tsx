@@ -5,6 +5,7 @@ import Avatar from "../components/ui/Avatar";
 import MessageBubble from "../components/tickets/MessageBubble";
 import ReplyBox from "../components/tickets/ReplyBox";
 import StatusStepper from "../components/tickets/StatusStepper";
+import { ThreadSkeleton } from "../components/tickets/TicketSkeleton";
 import { useAuth } from "../hooks/useAuth";
 import { useThread } from "../hooks/useThread";
 import type { ReplyContext } from "../lib/replies";
@@ -14,13 +15,14 @@ import { displayName } from "../lib/user";
 
 function Thread({ id }: { id: string }) {
   const { user } = useAuth();
-  const { ticket, messages: thread, lastMessageAt, state, setStatus: saveStatus, sendReply } = useThread(
+  const { ticket, previewTicket, messages: thread, lastMessageAt, state, setStatus: saveStatus, sendReply } = useThread(
     id,
     loadSettings().undoSendSeconds,
   );
   const [sendError, setSendError] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
-  if (state === "loading") return <p className="muted">Loading conversation…</p>;
+  if (state === "loading") return <ThreadSkeleton ticket={previewTicket} />;
   if (state === "failed") return <p>Couldn't reach the server. <Link to="/" className="link">Back to All</Link></p>;
   if (!ticket) {
     return (
@@ -89,7 +91,11 @@ function Thread({ id }: { id: string }) {
               </div>
               <span className={`ticket-status-label ${status}`}>{status === "open" ? "Open" : status === "update" ? "Update" : "Resolved"}</span>
             </div>
-            <StatusStepper status={status} onChange={(s) => { if (s !== "update") void saveStatus(s); }} />
+            <StatusStepper status={status} onChange={(s) => {
+              if (s === "update") return;
+              setStatusError(null);
+              saveStatus(s).catch((e: Error) => setStatusError(e.message));
+            }} />
           </section>
 
           <section className="conversation-panel" aria-label="Conversation messages">
@@ -106,6 +112,7 @@ function Thread({ id }: { id: string }) {
           </section>
 
           {sendError && <p className="muted" role="alert">Reply not sent: {sendError}</p>}
+          {statusError && <p className="muted" role="alert">Couldn’t update the status: {statusError}</p>}
           {isSupport && <ReplyBox ctx={ctx} onSend={send} />}
         </div>
 
