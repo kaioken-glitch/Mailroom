@@ -1,17 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Bell, Check, Copy, LifeBuoy, Mail, MessageSquareReply } from "lucide-react";
+import { ArrowRight, Bell, Check, ChevronRight, Copy, LifeBuoy, Mail, MessageSquareReply } from "lucide-react";
 import Avatar from "../components/ui/Avatar";
 import TicketCard from "../components/tickets/TicketCard";
 import TicketRow from "../components/tickets/TicketRow";
 import { useAuth } from "../hooks/useAuth";
 import { useProfile } from "../hooks/useProfile";
 import { appAddress, displayName, greeting } from "../lib/user";
-import { useThreads, useThreadCounts } from "../hooks/useThreads";
+import { PROMO_COUNT, tickets } from "../mocks/data";
 
 export default function All() {
-  const { tickets, loading: loadingThreads, failed } = useThreads();
-  const PROMO_COUNT = useThreadCounts()?.promo ?? 0;
   const { user } = useAuth();
   const { username, loading } = useProfile();
   const address = appAddress(username);
@@ -42,7 +40,11 @@ export default function All() {
             <span className="sr-only">{copied ? "Copied" : "Copy address"}</span>
           </button>
         ) : (
-          !loading && <span className="muted">Mailroom address not set up yet</span>
+          !loading && (
+            <span className="address-empty">
+              <Mail size={16} aria-hidden /> Mailroom address not set up yet
+            </span>
+          )
         )}
       </section>
 
@@ -75,17 +77,23 @@ export default function All() {
       </section>
 
       <section className="stats" aria-label="Overview">
-        <Link to="/" className="stat">
-          <MessageSquareReply size={18} aria-hidden />
-          <strong>{waiting.length}</strong><span>Need your reply</span>
+        <Link to="/" className={`stat tone-need ${waiting.length === 0 ? "is-zero" : ""}`}>
+          <div className="stat-ico"><MessageSquareReply size={18} aria-hidden /></div>
+          <strong>{waiting.length}</strong>
+          <span className="stat-label">Need your reply</span>
+          <ChevronRight className="stat-chev" size={16} aria-hidden />
         </Link>
-        <Link to="/support" className="stat">
-          <LifeBuoy size={18} aria-hidden />
-          <strong>{open.length}</strong><span>Open tickets</span>
+        <Link to="/support" className={`stat tone-open ${open.length === 0 ? "is-zero" : ""}`}>
+          <div className="stat-ico"><LifeBuoy size={18} aria-hidden /></div>
+          <strong>{open.length}</strong>
+          <span className="stat-label">Open tickets</span>
+          <ChevronRight className="stat-chev" size={16} aria-hidden />
         </Link>
-        <Link to="/updates" className="stat">
-          <Bell size={18} aria-hidden />
-          <strong>{updates.length}</strong><span>New updates</span>
+        <Link to="/updates" className={`stat tone-update ${updates.length === 0 ? "is-zero" : ""}`}>
+          <div className="stat-ico"><Bell size={18} aria-hidden /></div>
+          <strong>{updates.length}</strong>
+          <span className="stat-label">New updates</span>
+          <ChevronRight className="stat-chev" size={16} aria-hidden />
         </Link>
       </section>
 
@@ -94,13 +102,12 @@ export default function All() {
           <h2>Open tickets</h2>
           <Link to="/support" className="link">See all</Link>
         </div>
-        {failed && <p className="muted empty">Couldn't reach the server. Showing the last data we had.</p>}
-        {loadingThreads ? (
-          <p className="muted empty">Loading your tickets…</p>
-        ) : (
+        {open.length > 0 ? (
           <div className="inbox">
             {open.map((t) => <TicketCard key={t.id} t={t} />)}
           </div>
+        ) : (
+          <p className="strip">No open tickets. Support conversations will appear here.</p>
         )}
       </section>
 
@@ -109,14 +116,18 @@ export default function All() {
           <h2>Recent updates</h2>
           <Link to="/updates" className="link">See all</Link>
         </div>
-        <ul className="rows">
-          {updates.map((t) => <TicketRow key={t.id} t={t} />)}
-        </ul>
+        {updates.length > 0 ? (
+          <ul className="rows">
+            {updates.map((t) => <TicketRow key={t.id} t={t} />)}
+          </ul>
+        ) : (
+          <p className="strip">No updates yet. Tracking and account notices will appear here.</p>
+        )}
       </section>
 
       <section className="strip">
         <span><strong>Newsletters &amp; Promotions:</strong> {PROMO_COUNT} handled automatically.</span>
-        <button>Review</button>
+        {PROMO_COUNT > 0 && <button>Review</button>}
       </section>
     </div>
   );
