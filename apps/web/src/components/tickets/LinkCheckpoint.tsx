@@ -1,142 +1,135 @@
-import { useEffect, useRef } from "react";
-import { ExternalLink, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ExternalLink, ShieldAlert, ShieldCheck, X } from "lucide-react";
 
-export type PendingLink = {
+const TRACKING = /^(utm_|fbclid$|gclid$|mc_eid$|mc_cid$|igshid$|_hsenc$|_hsmi$)/i;
+
+export interface PendingLink {
   href: string;
   label: string;
-};
+}
 
-type LinkCheckpointProps = {
+function analyse(link: PendingLink, senderDomain: string | null, unverifiedSender: boolean) {
+  let url: URL;
+  try {
+    url = new URL(link.href);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  const warnings: string[] = [];
+
+  if (url.protocol === "http:") warnings.push("This link isn’t encrypted (http), so others on the network could read or change what you send.");
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) warnings.push("The link points to a raw IP address instead of a company website.");
+  if (host.split(".").some((p) => p.startsWith("xn--"))) warnings.push("The address uses look-alike characters, a common trick in fake sites.");
+  if (url.username || url.password) warnings.push("The link contains a username or password before the address, a common disguise.");
+
+  // The visible text says one site but the link goes to another.
+  const labelHost = link.label.trim().match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/i)?.[1]?.toLowerCase();
+  if (labelHost && labelHost !== host && !host.endsWith("." + labelHost)) {
+    warnings.push(`The link text says ${labelHost}, but it actually goes to ${host}.`);
+  }
+
+  const matchesSender = !!senderDomain && (host === senderDomain || host.endsWith("." + senderDomain));
+  if (unverifiedSender) warnings.push("We couldn’t confirm who sent this email. Don’t sign in or share codes or payment details on the next page.");
+
+  // Remove tracking parameters before opening.
+  const clean = new URL(url.toString());
+  let removed = 0;
+  for (const key of [...clean.searchParams.keys()]) {
+    if (TRACKING.test(key)) {
+      clean.searchParams.delete(key);
+      removed++;
+    }
+  }
+  return { host, warnings, matchesSender, clean: clean.toString(), removed };
+}
+
+export function LinkCheckpoint({
+  link,
+  senderDomain,
+  unverifiedSender,
+  onClose,
+}: {
   link: PendingLink;
   senderDomain: string | null;
   unverifiedSender: boolean;
   onClose: () => void;
-};
-
-function normalizedHost(host: string): string {
-  return host.toLowerCase().replace(/^www\./, "");
-}
-
-function matchesDomain(host: string, domain: string): boolean {
-  const normalizedHostName = normalizedHost(host);
-  const normalizedDomain = normalizedHost(domain);
-  return normalizedHostName === normalizedDomain || normalizedHostName.endsWith(`.${normalizedDomain}`);
-}
-
-function removeTrackingParameters(url: URL): boolean {
-  const trackingKeys: string[] = [];
-  url.searchParams.forEach((_value, key) => {
-    if (/^utm_/i.test(key) || /^fbclid$/i.test(key)) trackingKeys.push(key);
-  });
-  trackingKeys.forEach((key) => url.searchParams.delete(key));
-  return trackingKeys.length > 0;
-}
-
-export function LinkCheckpoint({ link, senderDomain, unverifiedSender, onClose }: LinkCheckpointProps) {
-  const closeButton = useRef<HTMLButtonElement>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
-
-  let destination: URL | null = null;
-  try {
-    const parsed = new URL(link.href);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") destination = parsed;
-  } catch {
-    // Invalid links are shown as text and cannot be opened.
-  }
-
-  const openUrl = destination ? new URL(destination.href) : null;
-  const hasTrackingParameters = openUrl ? removeTrackingParameters(openUrl) : false;
-  const host = destination?.hostname ?? null;
-
-  const warnings: string[] = [];
-  if (unverifiedSender) warnings.push("This sender hasn't been verified. Treat the link with extra care.");
-  if (destination?.protocol === "http:") warnings.push("This link does not use a secure HTTPS connection.");
-  if (host && senderDomain && !matchesDomain(host, senderDomain)) {
-    warnings.push(`This link goes to ${host}, not the sender domain ${senderDomain}.`);
-  }
-
-  const mentionedDomain = link.label.match(/(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/i)?.[1];
-  if (host && mentionedDomain && !matchesDomain(host, mentionedDomain)) {
-    warnings.push(`The link text mentions ${mentionedDomain}, but the address opens ${host}.`);
-  }
-  if (destination?.username || destination?.password) {
-    warnings.push("This address contains hidden login details.");
-  }
+}) {
+  const [copied, setCopied] = useState(false);
+  const openRef = useRef<HTMLButtonElement>(null);
+  const info = analyse(link, senderDomain, unverifiedSender);
 
   useEffect(() => {
-    previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeButton.current?.focus();
-    return () => previousFocus.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+    openRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
     };
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  if (!info) {
+    return (
+      <div className="link-checkpoint-backdrop" onClick={onClose}>
+        <div className="link-checkpoint" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+          <p>This link isn’t a valid web address, so it was not opened.</p>
+          <button className="btn" onClick={onClose}>Close</button>
+        </div>
+      </div>
+    );
+  }
+
+  const risky = info.warnings.length > 0;
+  const open = () => {
+    window.open(info.clean, "_blank", "noopener,noreferrer");
+    onClose();
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(info.clean);
+      setCopied(true);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
   return (
-    <div
-      className="link-checkpoint-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section
-        className={`link-checkpoint${warnings.length ? " risky" : ""}`}
+    <div className="link-checkpoint-backdrop" onClick={onClose}>
+      <div
+        className={`link-checkpoint ${risky ? "risky" : "ok"}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="link-checkpoint-title"
-        aria-describedby="link-checkpoint-description"
+        aria-label="Check this link before opening"
+        onClick={(e) => e.stopPropagation()}
       >
-        <button
-          ref={closeButton}
-          type="button"
-          className="link-checkpoint-close"
-          aria-label="Close link check"
-          onClick={onClose}
-        >
-          <X size={20} aria-hidden />
+        <button className="link-checkpoint-close" onClick={onClose} aria-label="Close">
+          <X size={18} aria-hidden />
         </button>
-        <h2 id="link-checkpoint-title">Check this link</h2>
-        <p id="link-checkpoint-description">
-          {host ? (
-            <>
-              Link address: <strong className="link-checkpoint-host">{host}</strong>
-            </>
-          ) : (
-            "This link address is invalid and cannot be opened."
-          )}
+        <p className="eyebrow">LINK CHECK</p>
+        <h2 className="link-checkpoint-host">
+          {risky ? <ShieldAlert size={22} aria-hidden /> : <ShieldCheck size={22} aria-hidden />}
+          <span>{info.host}</span>
+        </h2>
+        <p className="muted">
+          {info.matchesSender ? "This address matches the sender’s website." : "This is where the link goes."}
         </p>
-        {destination && <p className="link-checkpoint-url">{openUrl?.href}</p>}
-        {warnings.length > 0 && (
-          <ul className="link-checkpoint-warnings" aria-label="Link warnings">
-            {warnings.map((warning) => <li key={warning}>{warning}</li>)}
+        <code className="link-checkpoint-url">{info.clean}</code>
+        {info.removed > 0 && (
+          <p className="muted">Removed {info.removed} tracking {info.removed === 1 ? "parameter" : "parameters"}.</p>
+        )}
+        {risky && (
+          <ul className="link-checkpoint-warnings" role="alert">
+            {info.warnings.map((w) => <li key={w}>{w}</li>)}
           </ul>
         )}
-        <p className="muted">
-          Redirect destinations aren't checked here. The link may lead to a different address.
-          {hasTrackingParameters ? " Known tracking parameters will be removed when opening it." : ""}
-        </p>
         <div className="link-checkpoint-actions">
-          <button type="button" className="btn" onClick={onClose}>Cancel</button>
-          {openUrl && (
-            <a
-              className="btn btn-primary"
-              href={openUrl.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onClose}
-            >
-              Open link <ExternalLink size={16} aria-hidden />
-            </a>
-          )}
+          <button ref={openRef} className="btn primary" onClick={open}>
+            <ExternalLink size={16} aria-hidden /> {risky ? "Open anyway" : "Open link"}
+          </button>
+          <button className="btn" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
+          <button className="btn" onClick={onClose}>Cancel</button>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
