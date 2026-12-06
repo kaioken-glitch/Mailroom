@@ -17,7 +17,7 @@ export function greeting(date = new Date()): string {
   return "Good evening";
 }
 
-export const APP_DOMAIN = import.meta.env.VITE_APP_EMAIL_DOMAIN ?? "yourdomain.com";
+export const APP_DOMAIN = import.meta.env.VITE_APP_EMAIL_DOMAIN ?? "in.mailroom.com.de";
 
 export const appAddress = (username: string | null | undefined) =>
   username ? `${username}@${APP_DOMAIN}` : null;

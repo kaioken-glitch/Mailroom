@@ -4,10 +4,10 @@
     "Email": "support@jumia.co.ke",
     "Name": "Jumia Care"
   },
-  "OriginalRecipient": "alex@in.yourdomain.com",
+  "OriginalRecipient": "alex@in.mailroom.com.de",
   "ToFull": [
     {
-      "Email": "alex@in.yourdomain.com",
+      "Email": "alex@in.mailroom.com.de",
       "MailboxHash": ""
     }
   ],

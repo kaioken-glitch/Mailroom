@@ -4,10 +4,10 @@
     "Email": "deals@naivas.co.ke",
     "Name": "Naivas"
   },
-  "OriginalRecipient": "alex@in.yourdomain.com",
+  "OriginalRecipient": "alex@in.mailroom.com.de",
   "ToFull": [
     {
-      "Email": "alex@in.yourdomain.com",
+      "Email": "alex@in.mailroom.com.de",
       "MailboxHash": ""
     }
   ],
