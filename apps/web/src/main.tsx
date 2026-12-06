@@ -8,6 +8,7 @@ import "./styles/Themes.css";
 import "./styles/ally.css";
 import "./styles/platform.css";
 import "./styles/polish.css";
+import "./ticket-page.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import AuthProvider from "./components/auth/AuthProvider";
