@@ -144,3 +144,6 @@ body { max-width: 100%; overflow-x: clip; }
 /* iOS: keep the keyboard from resizing or zooming the layout */
 input, textarea, select, .field { font-size: max(16px, 1rem); }
 textarea { -webkit-appearance: none; appearance: none; }
+
+/* ---------- Remote-images banner: two actions that wrap cleanly ---------- */
+.email-images-actions { display: inline-flex; flex-wrap: wrap; gap: 0.375rem; }

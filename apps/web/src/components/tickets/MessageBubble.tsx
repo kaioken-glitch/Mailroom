@@ -2,9 +2,17 @@ import { useState } from "react";
 import type { Msg } from "../../mocks/data";
 import { EyeOff, Forward, Image } from "lucide-react";
 import Avatar from "../ui/Avatar";
+import { loadSettings, saveSettings } from "../../lib/settings";
 
 export default function MessageBubble({ m, company }: { m: Msg; company: string }) {
-  const [imagesLoaded, setImagesLoaded] = useState(false);
+  // Settings > Privacy decides the starting point: blocked until you ask, or loaded for every message.
+  const [imagesLoaded, setImagesLoaded] = useState(() => !loadSettings().blockRemoteImages);
+  const [always, setAlways] = useState(() => !loadSettings().blockRemoteImages);
+  const alwaysLoad = () => {
+    saveSettings({ ...loadSettings(), blockRemoteImages: false });
+    setAlways(true);
+    setImagesLoaded(true);
+  };
   if (m.forwarded) {
     return (
       <div className="forwarded">
@@ -33,7 +41,7 @@ export default function MessageBubble({ m, company }: { m: Msg; company: string 
         <div className={`bubble ${isYou ? "you" : ""}`}>
           {m.html ? (
             <div className="email-body">
-              {remoteImageCount > 0 && (
+              {remoteImageCount > 0 && !always && (
                 <div className="email-images-note" role="note">
                   <span>
                     <EyeOff size={16} aria-hidden />
@@ -41,10 +49,20 @@ export default function MessageBubble({ m, company }: { m: Msg; company: string 
                       ? "Remote images are loaded directly. The sender may see your IP address and know this email was opened."
                       : `${remoteImageCount} remote ${remoteImageCount === 1 ? "image" : "images"} blocked for privacy.`}
                   </span>
-                  <button type="button" className="email-images-button" onClick={() => setImagesLoaded((loaded) => !loaded)}>
-                    <Image size={15} aria-hidden />
-                    {imagesLoaded ? "Hide images" : "Load images"}
-                  </button>
+                  <span className="email-images-actions">
+                    <button type="button" className="email-images-button" onClick={() => setImagesLoaded((loaded) => !loaded)}>
+                      <Image size={15} aria-hidden />
+                      {imagesLoaded ? "Hide images" : "Load images"}
+                    </button>
+                    <button
+                      type="button"
+                      className="email-images-button"
+                      onClick={alwaysLoad}
+                      title="Loads images in every message. You can change this in Settings > Privacy."
+                    >
+                      Always load
+                    </button>
+                  </span>
                 </div>
               )}
               <div dangerouslySetInnerHTML={{ __html: htmlToRender }} />

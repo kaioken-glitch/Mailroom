@@ -223,7 +223,7 @@ export default function SettingsPage() {
           </SettingsSection>
 
           <SettingsSection id="privacy" title="Privacy">
-            {flag("blockRemoteImages", "Block remote images and tracking pixels", "Stops senders seeing when you open a message")}
+            {flag("blockRemoteImages", "Block remote images and tracking pixels", "On: images stay hidden until you tap Load images. Off: they load in every message, and senders can tell when you open it.")}
           </SettingsSection>
 
           <SettingsSection id="appearance" title="Appearance">
