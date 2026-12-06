@@ -25,7 +25,7 @@ export interface Settings {
   hiddenTemplates: string[];
   customTemplates: CustomTemplate[];
   blockRemoteImages: boolean;
-  theme: "system" | "light" | "dark" | "mailroom" | "blueprint" | "daylight" | "macos" | "windows";
+  theme: "system" | "navy" | "light" | "dark" | "mailroom" | "blueprint" | "daylight" | "macos" | "windows";
   density: "comfortable" | "compact";
   textSize: "normal" | "large" | "xl";
   contrast: "standard" | "more";
@@ -68,7 +68,7 @@ export const defaults: Settings = {
   hiddenTemplates: [],
   customTemplates: [],
   blockRemoteImages: true,
-  theme: "system",
+  theme: "navy",
   density: "comfortable",
   textSize: "normal",
   contrast: "standard",
@@ -109,6 +109,16 @@ export function loadSettings(): Settings {
   }
 }
 
+/** True on a device that has never saved settings, so the one-time theme picker can show. */
+export function isFirstRun(): boolean {
+  try {
+    return localStorage.getItem(KEY) === null;
+  } catch {
+    return false;
+  }
+}
+
+
 export function saveSettings(s: Settings) {
   try {
     localStorage.setItem(KEY, JSON.stringify(s));
@@ -121,6 +131,7 @@ const media = window.matchMedia("(prefers-color-scheme: dark)");
 
 /** Themes that carry their own structure. The value is what [data-style] is set to. */
 const STYLE_OF: Partial<Record<Settings["theme"], string>> = {
+  navy: "clean",
   mailroom: "print",
   blueprint: "print",
   daylight: "print",

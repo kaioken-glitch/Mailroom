@@ -1,28 +1,37 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Avatar from "../components/ui/Avatar";
 import MessageBubble from "../components/tickets/MessageBubble";
 import ReplyBox from "../components/tickets/ReplyBox";
 import StatusStepper from "../components/tickets/StatusStepper";
-import { ThreadSkeleton } from "../components/tickets/TicketSkeleton";
 import { useAuth } from "../hooks/useAuth";
 import { useThread } from "../hooks/useThread";
 import type { ReplyContext } from "../lib/replies";
 import { loadSettings } from "../lib/settings";
 import { daysSince } from "../lib/threads";
 import { displayName } from "../lib/user";
+import { LetterOpen } from "../components/LetterOpen";
+
+  const OPENED_KEY = "mailroom:opened-letters";
+
+  function readOpened(): string[] {
+  try {
+    return JSON.parse(sessionStorage.getItem(OPENED_KEY) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
+}
 
 function Thread({ id }: { id: string }) {
   const { user } = useAuth();
-  const { ticket, previewTicket, messages: thread, lastMessageAt, state, setStatus: saveStatus, sendReply } = useThread(
+  const { ticket, messages: thread, lastMessageAt, state, setStatus: saveStatus, sendReply } = useThread(
     id,
     loadSettings().undoSendSeconds,
   );
   const [sendError, setSendError] = useState<string | null>(null);
-  const [statusError, setStatusError] = useState<string | null>(null);
 
-  if (state === "loading") return <ThreadSkeleton ticket={previewTicket} />;
+  if (state === "loading") return <p className="muted">Loading conversation…</p>;
   if (state === "failed") return <p>Couldn't reach the server. <Link to="/" className="link">Back to All</Link></p>;
   if (!ticket) {
     return (
@@ -50,7 +59,21 @@ function Thread({ id }: { id: string }) {
     sendReply(text).catch((e: Error) => setSendError(e.message));
   };
 
+  const [playIntro] = useState(() => !readOpened().includes(id));
+
+useEffect(() => {
+  try {
+    const seen = readOpened();
+    if (!seen.includes(id)) {
+      sessionStorage.setItem(OPENED_KEY, JSON.stringify([...seen, id]));
+    }
+  } catch {
+    /* storage unavailable: the intro just plays every time */
+  }
+}, [id]);
+
   return (
+  <LetterOpen key={ticket.id} sender={ticket.company} enabled={playIntro}>
     <div className="ticket">
       <Link to={isSupport ? "/support" : "/updates"} className="back">
         <ArrowLeft size={16} aria-hidden />
@@ -91,11 +114,7 @@ function Thread({ id }: { id: string }) {
               </div>
               <span className={`ticket-status-label ${status}`}>{status === "open" ? "Open" : status === "update" ? "Update" : "Resolved"}</span>
             </div>
-            <StatusStepper status={status} onChange={(s) => {
-              if (s === "update") return;
-              setStatusError(null);
-              saveStatus(s).catch((e: Error) => setStatusError(e.message));
-            }} />
+            <StatusStepper status={status} onChange={(s) => { if (s !== "update") void saveStatus(s); }} />
           </section>
 
           <section className="conversation-panel" aria-label="Conversation messages">
@@ -112,7 +131,6 @@ function Thread({ id }: { id: string }) {
           </section>
 
           {sendError && <p className="muted" role="alert">Reply not sent: {sendError}</p>}
-          {statusError && <p className="muted" role="alert">Couldn’t update the status: {statusError}</p>}
           {isSupport && <ReplyBox ctx={ctx} onSend={send} />}
         </div>
 
@@ -163,6 +181,7 @@ function Thread({ id }: { id: string }) {
         </aside>
       </div>
     </div>
+  </LetterOpen>
   );
 }
 

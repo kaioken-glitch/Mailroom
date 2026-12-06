@@ -2,6 +2,7 @@ import { Outlet } from "react-router-dom";
 import BottomNav from "./BottomNav";
 import Sidebar from "./Sidebar";
 import TopNav from "./TopNav";
+import VibeSheet from "./VibeSheet";
 
 export default function AppShell() {
   return (
@@ -22,6 +23,7 @@ export default function AppShell() {
         </main>
       </div>
       <BottomNav />
+      <VibeSheet />
     </div>
   );
 }

@@ -1,86 +1,68 @@
-import { useCallback, useEffect, useRef } from "react";
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../lib/api";
-import { keys } from "../lib/queryClient";
+import { queryClient } from "../lib/queryClient";
 import { toMsg, toTicket, type ApiMessage, type ApiThread } from "../lib/threads";
 import type { Msg, Status, Ticket } from "../mocks/data";
-import type { ThreadsResponse } from "./useThreads";
+import { countsOptions, threadsOptions } from "./useThreads";
 
-export interface ThreadResponse {
+interface ThreadResponse {
   thread: ApiThread;
   messages: ApiMessage[];
 }
 
+const statusOf = (e: unknown) => (e as { status?: number } | null)?.status;
+
+/**
+ * One conversation as a cached query. prefetch.ts warms it on hover or press, so opening a
+ * ticket usually shows it instantly. A missing ticket (404) is final and is never retried.
+ */
 export const threadOptions = (id: string) =>
   queryOptions({
-    queryKey: keys.thread(id),
+    queryKey: ["thread", id] as const,
     queryFn: () => apiFetch<ThreadResponse>(`/api/threads/${id}`),
+    staleTime: 15_000,
+    retry: (count, error) => statusOf(error) !== 404 && count < 2,
   });
 
-type SettableStatus = Exclude<Status, "update">;
+/** The lists and badge numbers are derived from threads, so they refresh after any change here. */
+const refreshLists = () =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: threadsOptions.queryKey }),
+    queryClient.invalidateQueries({ queryKey: countsOptions.queryKey }),
+  ]);
 
 /** One conversation, all through the API: load, mark read, resolve/reopen, send a reply. */
 export function useThread(id: string, undoSeconds: 0 | 5 | 10 | 30) {
-  const qc = useQueryClient();
-  const thread = useQuery(threadOptions(id));
-  // Replies you just sent live in the cache too, so they are still there if you leave and come back.
-  const pendingQuery = useQuery({
-    queryKey: keys.pending(id),
-    queryFn: () => [] as Msg[],
-    staleTime: Infinity,
-    gcTime: 30 * 60_000,
-  });
-  const data = thread.data;
+  const query = useQuery(threadOptions(id));
+  const [pending, setPending] = useState<Msg[]>([]);
+  const markedRead = useRef<string | null>(null);
+  const loaded = query.isSuccess;
 
-  const state: "loading" | "ready" | "missing" | "failed" = data
-    ? "ready"
-    : thread.isError
-      ? (thread.error as { status?: number }).status === 404
-        ? "missing"
-        : "failed"
-      : "loading";
-
-  const markedRead = useRef(false);
   useEffect(() => {
-    if (!data || markedRead.current) return;
-    markedRead.current = true;
-    void apiFetch(`/api/threads/${id}/read`, { method: "POST" }).catch(() => undefined);
-  }, [data, id]);
+    if (!loaded || markedRead.current === id) return;
+    markedRead.current = id;
+    apiFetch(`/api/threads/${id}/read`, { method: "POST" })
+      .then(refreshLists)
+      .catch(() => undefined);
+  }, [loaded, id]);
 
-  // Resolve / reopen: the screen changes straight away and rolls back if the server says no.
-  const { mutateAsync: patchStatus } = useMutation({
-    mutationFn: (status: SettableStatus) =>
-      apiFetch<{ thread: ApiThread }>(`/api/threads/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
-    onMutate: async (status) => {
-      await Promise.all([qc.cancelQueries({ queryKey: keys.thread(id) }), qc.cancelQueries({ queryKey: keys.threads })]);
-      const before = {
-        thread: qc.getQueryData<ThreadResponse>(keys.thread(id)),
-        list: qc.getQueryData<ThreadsResponse>(keys.threads),
-      };
-      const patch = (t: ApiThread): ApiThread => ({ ...t, status, awaiting: status === "resolved" ? null : t.awaiting });
-      qc.setQueryData<ThreadResponse>(keys.thread(id), (d) => d && { ...d, thread: patch(d.thread) });
-      qc.setQueryData<ThreadsResponse>(keys.threads, (d) => d && { ...d, threads: d.threads.map((t) => (t.id === id ? patch(t) : t)) });
-      return before;
+  const setStatus = useCallback(
+    async (status: Exclude<Status, "update">) => {
+      const res = await apiFetch<{ thread: ApiThread }>(`/api/threads/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      queryClient.setQueryData(threadOptions(id).queryKey, (d) => (d ? { ...d, thread: res.thread } : d));
+      void refreshLists();
     },
-    onError: (_err, _status, before) => {
-      if (before?.thread) qc.setQueryData(keys.thread(id), before.thread);
-      if (before?.list) qc.setQueryData(keys.threads, before.list);
-    },
-    onSuccess: (res) => {
-      qc.setQueryData<ThreadResponse>(keys.thread(id), (d) => d && { ...d, thread: res.thread });
-    },
-    onSettled: () => {
-      // The badge numbers come from the server, so let them catch up.
-      void qc.invalidateQueries({ queryKey: keys.threads });
-      void qc.invalidateQueries({ queryKey: keys.counts });
-    },
-  });
-  const setStatus = useCallback((status: SettableStatus) => patchStatus(status).then(() => undefined), [patchStatus]);
+    [id],
+  );
 
   const sendReply = useCallback(
     async (text: string) => {
       const optimistic: Msg = { id: crypto.randomUUID(), from: "you", text, at: "Just now" };
-      qc.setQueryData<Msg[]>(keys.pending(id), (p = []) => [...p, optimistic]);
+      setPending((p) => [...p, optimistic]);
       try {
         await apiFetch("/api/emails/reply", {
           method: "POST",
@@ -88,39 +70,23 @@ export function useThread(id: string, undoSeconds: 0 | 5 | 10 | 30) {
         });
         // The reply is held for the undo window, then sent; check back once it should have landed.
         window.setTimeout(() => {
-          void (async () => {
-            await qc.invalidateQueries({ queryKey: keys.thread(id), refetchType: "all" });
-            void qc.invalidateQueries({ queryKey: keys.threads });
-            void qc.invalidateQueries({ queryKey: keys.counts });
-          })();
+          void queryClient.invalidateQueries({ queryKey: threadOptions(id).queryKey });
+          void refreshLists();
         }, undoSeconds * 1000 + 3000);
       } catch (e) {
-        qc.setQueryData<Msg[]>(keys.pending(id), (p = []) => p.filter((m) => m.id !== optimistic.id));
+        setPending((p) => p.filter((m) => m.id !== optimistic.id));
         throw e;
       }
     },
-    [id, undoSeconds, qc],
+    [id, undoSeconds],
   );
 
-  const server = data?.messages ?? [];
-  // Once the server shows a sent reply, the local copy is dropped from view.
-  const pending = (pendingQuery.data ?? []).filter(
-    (m) => !server.some((r) => r.direction === "outbound" && r.bodyText.trim() === m.text.trim()),
-  );
-  const messages: Msg[] = [...server.map(toMsg), ...pending];
-  const ticket: Ticket | null = data ? toTicket(data.thread) : null;
+  const server = query.data?.messages ?? [];
+  // Drop an optimistic copy once the server has the same outbound message.
+  const waiting = pending.filter((m) => !server.some((r) => r.direction === "outbound" && r.bodyText.trim() === m.text.trim()));
 
-  // While the conversation loads, the list already knows who it is from and what it is about.
-  const fromList = !data ? qc.getQueryData<ThreadsResponse>(keys.threads)?.threads.find((t) => t.id === id) : undefined;
-  const previewTicket: Ticket | null = fromList ? toTicket(fromList) : null;
-
-  return {
-    ticket,
-    previewTicket,
-    messages,
-    lastMessageAt: data?.thread.lastMessageAt ?? null,
-    state,
-    setStatus,
-    sendReply,
-  };
+  const state = query.isPending ? "loading" : query.isError ? (statusOf(query.error) === 404 ? "missing" : "failed") : "ready";
+  const ticket: Ticket | null = query.data ? toTicket(query.data.thread) : null;
+  const messages: Msg[] = [...server.map(toMsg), ...waiting];
+  return { ticket, messages, lastMessageAt: query.data?.thread.lastMessageAt ?? null, state, setStatus, sendReply } as const;
 }

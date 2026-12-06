@@ -6,6 +6,7 @@
 
    Themes (set on <html data-theme="...">; "system" = no attribute):
      light      clean SaaS, cobalt          Inter
+     navy       DEFAULT: navy + gold        Manrope
      dark       clean SaaS, ink blue        Manrope
      mailroom   print style, kraft + navy   Newsreader headings
      blueprint  print style, blue           Lexend
@@ -21,7 +22,7 @@
   --text: #0f1b33; --muted: #55627a;
   --primary: #2b4fd8; --primary-strong: #1f3cae; --on-primary: #ffffff;
   --accent: #7c4dff; --danger: #c62839;
-  --open-fg: #8a4b00; --open-bg: #ffecc7; --needs: #f59e0b;
+  --open-fg: #8a4b00; --open-bg: #ffecc7; --needs: #c27400;
   --update-fg: #0e6f8a; --update-bg: #d9f1f7;
   --resolved-fg: #1b7a45; --resolved-bg: #d8f2e2;
   --forwarded-fg: #8a2f7a; --forwarded-bg: #fbe4f6;
@@ -46,6 +47,25 @@
   --forwarded-fg: #f0a4e0; --forwarded-bg: #351533;
   --tile-l: 0.56;
   --shadow: none;
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Manrope", system-ui, sans-serif;
+}
+
+/* ---------- Navy & Gold (default): deep navy surfaces, gold primary, warm white text.
+   Text 13-16:1, muted 7-9:1, gold button text 9.9:1. Checked by scripts/check-contrast.mjs. ---------- */
+:root[data-theme="navy"] {
+  color-scheme: dark;
+  --bg: #0b1226; --surface: #121b36; --surface-2: #1a2547; --border: #2b3963;
+  --text: #f4efe2; --muted: #a9b3cc;
+  --primary: #e6b84d; --primary-strong: #f2cc72; --on-primary: #1b1400;
+  --accent: #8fb0ff; --danger: #ff8a95;
+  --open-fg: #ffc24d; --open-bg: #35270b; --needs: #ffb21f;
+  --update-fg: #6fd3ea; --update-bg: #0f2e38;
+  --resolved-fg: #7fdca3; --resolved-bg: #11301f;
+  --forwarded-fg: #f0a4e0; --forwarded-bg: #351533;
+  --tile-l: 0.56;
+  --shadow: none;
+  --radius: 14px;
   --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Manrope", system-ui, sans-serif;
 }
@@ -77,7 +97,7 @@
   --text: #16213a; --muted: #5a5142;
   --primary: #1f3a63; --primary-strong: #142a4a; --on-primary: #fffcf5;
   --accent: #b4372b; --danger: #b3261e;
-  --open-fg: #6b4400; --open-bg: #fbe8b0; --needs: #d99a0b;
+  --open-fg: #6b4400; --open-bg: #fbe8b0; --needs: #c27400;
   --update-fg: #1d5f8a; --update-bg: #dbeaf4;
   --resolved-fg: #2f6b3a; --resolved-bg: #dcebd8;
   --forwarded-fg: #6a3d86; --forwarded-bg: #eee1f3;
@@ -99,7 +119,7 @@
   --text: #0a1f4d; --muted: #3f5486;
   --primary: #0b4fd6; --primary-strong: #083aa3; --on-primary: #ffffff;
   --accent: #c2410c; --danger: #b91c2b;
-  --open-fg: #7a4a00; --open-bg: #ffe9b8; --needs: #f59f00;
+  --open-fg: #7a4a00; --open-bg: #ffe9b8; --needs: #c27400;
   --update-fg: #0b5e8a; --update-bg: #d4ecfa;
   --resolved-fg: #14633a; --resolved-bg: #d3f0df;
   --forwarded-fg: #6b2d8f; --forwarded-bg: #efe0f8;
@@ -121,7 +141,7 @@
   --text: #121212; --muted: #4a4a44;
   --primary: #121212; --primary-strong: #000000; --on-primary: #ffffff;
   --accent: #b45309; --danger: #b3141f;
-  --open-fg: #6b3f00; --open-bg: #ffe7a8; --needs: #f5a300;
+  --open-fg: #6b3f00; --open-bg: #ffe7a8; --needs: #c27400;
   --update-fg: #064e73; --update-bg: #d2ebf8;
   --resolved-fg: #0f5a31; --resolved-bg: #cdeedb;
   --forwarded-fg: #6a1f86; --forwarded-bg: #f0dcf8;
@@ -141,9 +161,9 @@
   color-scheme: light;
   --bg: #edf1f7; --surface: #f9fbff; --surface-2: #e5eaf2; --border: #cbd4e1;
   --text: #1b2432; --muted: #59677a;
-  --primary: #2878e5; --primary-strong: #145fca; --on-primary: #ffffff;
+  --primary: #1c63cc; --primary-strong: #124fa8; --on-primary: #ffffff;
   --accent: #7564d8; --danger: #c93644;
-  --open-fg: #805000; --open-bg: #fff0cf; --needs: #f2a900;
+  --open-fg: #805000; --open-bg: #fff0cf; --needs: #c27400;
   --update-fg: #126987; --update-bg: #dceff6;
   --resolved-fg: #237247; --resolved-bg: #dff3e7;
   --forwarded-fg: #813d7b; --forwarded-bg: #f5e4f2;
@@ -161,7 +181,7 @@
   --text: #202b3c; --muted: #53647b;
   --primary: #0067c0; --primary-strong: #005a9e; --on-primary: #ffffff;
   --accent: #744da9; --danger: #c42b1c;
-  --open-fg: #805000; --open-bg: #fff0cf; --needs: #f2a900;
+  --open-fg: #805000; --open-bg: #fff0cf; --needs: #c27400;
   --update-fg: #126987; --update-bg: #dceff6;
   --resolved-fg: #237247; --resolved-bg: #dff3e7;
   --forwarded-fg: #813d7b; --forwarded-bg: #f5e4f2;

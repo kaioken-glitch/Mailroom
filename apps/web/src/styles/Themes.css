@@ -7,8 +7,11 @@
 
 /* Dark: hairlines instead of shadows */
 :root[data-theme="dark"] .card,
+:root[data-theme="navy"] .card,
 :root[data-theme="dark"] .stat,
-:root[data-theme="dark"] .settings-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03); }
+:root[data-theme="navy"] .stat,
+:root[data-theme="dark"] .settings-card,
+:root[data-theme="navy"] .settings-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03); }
 
 /* ---------- Print style: type ---------- */
 :root[data-style="print"] h1,

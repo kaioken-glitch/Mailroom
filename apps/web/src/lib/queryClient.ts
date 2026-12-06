@@ -1,24 +1,23 @@
 import { QueryClient } from "@tanstack/react-query";
-import { ApiError } from "./api";
 
-/** One place for every cache key, so a page, a prefetch and an optimistic update always agree. */
-export const keys = {
-  threads: ["threads"] as const,
-  counts: ["thread-counts"] as const,
-  thread: (id: string) => ["thread", id] as const,
-  pending: (id: string) => ["pending-replies", id] as const,
-  profile: (userId: string) => ["profile", userId] as const,
-};
-
+/**
+ * One shared cache for the whole app. Data counts as fresh for 30 seconds (the same cadence the
+ * old polling used), so prefetching on hover does nothing if the data was just loaded. A failed
+ * request is retried once, and a signed-out user's cache is cleared in AuthProvider.
+ */
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Data younger than this is shown straight from memory with no request at all.
-      staleTime: 45_000,
-      // Keep a page's data around after you leave it, so coming back is instant.
-      gcTime: 10 * 60_000,
-      // Wrong ids and permission errors won't fix themselves, so only retry network or server trouble.
-      retry: (count, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && count < 2,
+      staleTime: 30_000,
+      retry: 1,
+      refetchOnWindowFocus: true,
     },
   },
 });
+
+/** Query keys in one place, so the lists, badges and profile invalidate the same entries everywhere. */
+export const keys = {
+  profile: (id: string) => ["profile", id] as const,
+  threads: ["threads"] as const,
+  counts: ["counts"] as const,
+};

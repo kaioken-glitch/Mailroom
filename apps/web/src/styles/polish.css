@@ -83,7 +83,17 @@
 .address-empty { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.875rem; border: 1.5px dashed var(--border); border-radius: 999px; color: var(--muted); font-size: 0.875rem; }
 :root[data-style="print"] .address-empty { border-color: var(--ink); border-radius: 4px; color: var(--text); }
 
-/* Sender could not be verified */
-.badge.unverified { background: color-mix(in srgb, #b45309 16%, transparent); color: #92400e; }
-:root[data-theme="dark"] .badge.unverified { color: #fbbf24; }
+/* Sender could not be verified.
+   Opaque chip (dark text on solid amber, 11:1) so it reads the same on any surface,
+   including gradient or glass cards where a translucent tint would fall below 3:1. */
+.badge.unverified { background: #fbbf24; color: #1c1100; font-weight: 600; }
 .unverified-note { margin: 0; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid color-mix(in srgb, #b45309 40%, transparent); background: color-mix(in srgb, #b45309 10%, transparent); font-size: 0.9375rem; }
+
+/* First-run theme picker */
+.vibe-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: end center; padding: 1rem; background: rgb(0 0 0 / 0.55); }
+.vibe-sheet { width: min(32rem, 100%); display: grid; gap: 0.875rem; padding: 1.25rem; border-radius: 20px; background: var(--surface); color: var(--text); border: 1px solid var(--border); padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
+.vibe-sheet h2 { margin: 0; font-family: var(--font-display); }
+.vibe-sheet p { margin: 0; }
+.vibe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.625rem; }
+.vibe-grid .theme-opt[aria-checked="true"] { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (min-width: 640px) { .vibe-backdrop { place-items: center; } }
