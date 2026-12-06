@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import type { MouseEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Avatar from "../components/ui/Avatar";
 import MessageBubble from "../components/tickets/MessageBubble";
 import ReplyBox from "../components/tickets/ReplyBox";
 import StatusStepper from "../components/tickets/StatusStepper";
+import { LinkCheckpoint } from "../components/tickets/LinkCheckpoint";
+import type { PendingLink } from "../components/tickets/LinkCheckpoint";
 import { useAuth } from "../hooks/useAuth";
 import { useThread } from "../hooks/useThread";
 import type { ReplyContext } from "../lib/replies";
@@ -30,6 +33,7 @@ function Thread({ id }: { id: string }) {
     loadSettings().undoSendSeconds,
   );
   const [sendError, setSendError] = useState<string | null>(null);
+  const [pendingLink, setPendingLink] = useState<PendingLink | null>(null);
 
   // Hooks must all run on every render, so these stay above the early returns below.
   const [playIntro] = useState(() => !readOpened().includes(id));
@@ -72,6 +76,19 @@ function Thread({ id }: { id: string }) {
     setSendError(null);
     sendReply(text).catch((e: Error) => setSendError(e.message));
   };
+
+  // Catch clicks on any web link inside the messages and show the link check first.
+  const onThreadClick = (e: MouseEvent<HTMLDivElement>) => {
+    const a = (e.target as HTMLElement).closest("a");
+    if (!a) return;
+    const href = a.getAttribute("href") ?? "";
+    if (!/^https?:\/\//i.test(href)) return; // mailto:, tel: and in-app links behave normally
+    e.preventDefault();
+    setPendingLink({ href, label: a.textContent ?? "" });
+  };
+
+  // Only treat the company as a domain when it looks like one (for example "jumia.co.ke").
+  const senderDomain = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(ticket.company) ? ticket.company.toLowerCase() : null;
 
   return (
     <LetterOpen key={ticket.id} sender={ticket.company} enabled={playIntro}>
@@ -126,7 +143,7 @@ function Thread({ id }: { id: string }) {
                 </div>
                 <span className="message-count">{thread.length} {thread.length === 1 ? "message" : "messages"}</span>
               </div>
-              <div className="thread">
+              <div className="thread" onClick={onThreadClick}>
                 {thread.map((m) => <MessageBubble key={m.id} m={m} company={ticket.company} />)}
               </div>
             </section>
@@ -181,6 +198,15 @@ function Thread({ id }: { id: string }) {
             </section>
           </aside>
         </div>
+
+        {pendingLink && (
+          <LinkCheckpoint
+            link={pendingLink}
+            senderDomain={senderDomain}
+            unverifiedSender={!!ticket.unverified}
+            onClose={() => setPendingLink(null)}
+          />
+        )}
       </div>
     </LetterOpen>
   );
