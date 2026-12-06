@@ -1,12 +1,15 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
+import { domainFor, logoUrl } from "../lib/logo";
 
 type Props = {
   children: ReactNode;
   /** false = skip the intro (e.g. already-read tickets) */
   enabled?: boolean;
-  /** letter or logo shown on the paper, e.g. sender initial */
+  /** Sender name. Its logo is shown on the paper; its first letter is the fallback. */
   sender?: string;
+  /** Sender domain. Looked up from the name when omitted, the same way Avatar does it. */
+  domain?: string | null;
 };
 
 // Swap these for your theme tokens so every theme gets its own envelope.
@@ -18,7 +21,44 @@ const PAPER = "var(--envelope-paper, #ffffff)";
 const REVEAL_MS = 700;
 const END_MS = 1100;
 
-export function LetterOpen({ children, enabled = true, sender }: Props) {
+const MARK_SIZE = 64;
+
+/** The sender's logo on the paper. The first letter shows until the logo loads, and stays if it never does. */
+function PaperMark({ sender, domain }: { sender?: string; domain?: string | null }) {
+  const src = logoUrl(domain ?? (sender ? domainFor(sender) : null));
+  const [state, setState] = useState<"loading" | "ok" | "failed">("loading");
+
+  return (
+    <>
+      <span style={{ opacity: state === "ok" ? 0 : 1, transition: "opacity .2s" }}>
+        {sender?.slice(0, 1).toUpperCase()}
+      </span>
+      {src && state !== "failed" && (
+        <img
+          src={src}
+          alt=""
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={(e) => setState(e.currentTarget.naturalWidth > 16 ? "ok" : "failed")}
+          onError={() => setState("failed")}
+          style={{
+            position: "absolute",
+            inset: 0,
+            margin: "auto",
+            width: MARK_SIZE,
+            height: MARK_SIZE,
+            objectFit: "contain",
+            borderRadius: 14,
+            opacity: state === "ok" ? 1 : 0,
+            transition: "opacity .2s",
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+export function LetterOpen({ children, enabled = true, sender, domain }: Props) {
   const reduce = useReducedMotion();
   const shouldPlay = enabled && !reduce;
   const [revealed, setRevealed] = useState(!shouldPlay);
@@ -112,7 +152,7 @@ export function LetterOpen({ children, enabled = true, sender }: Props) {
                   zIndex: 1,
                 }}
               >
-                {sender?.slice(0, 1).toUpperCase()}
+                <PaperMark sender={sender} domain={domain} />
               </motion.div>
 
               {/* front pocket */}
