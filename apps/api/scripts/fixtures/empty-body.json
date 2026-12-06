@@ -1,0 +1,21 @@
+{
+  "FromName": "",
+  "MessageStream": "inbound",
+  "From": "nobody@plain.example",
+  "FromFull": { "Email": "nobody@plain.example", "Name": "", "MailboxHash": "" },
+  "To": "alex@in.yourdomain.com",
+  "ToFull": [{ "Email": "alex@in.yourdomain.com", "Name": "", "MailboxHash": "" }],
+  "Cc": "", "CcFull": [], "Bcc": "", "BccFull": [],
+  "OriginalRecipient": "alex@in.yourdomain.com",
+  "Subject": "",
+  "MessageID": "a1f0c1d2-0010-4a11-9a01-000000000010",
+  "ReplyTo": "",
+  "MailboxHash": "",
+  "Date": "Tue, 24 Nov 2026 11:11:11 +0300",
+  "TextBody": "",
+  "HtmlBody": "",
+  "StrippedTextReply": "",
+  "Tag": "",
+  "Headers": [],
+  "Attachments": []
+}

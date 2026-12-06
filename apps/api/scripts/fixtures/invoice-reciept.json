@@ -1,0 +1,28 @@
+{
+  "FromName": "CloudNest Billing",
+  "MessageStream": "inbound",
+  "From": "billing@cloudnest.example",
+  "FromFull": { "Email": "billing@cloudnest.example", "Name": "CloudNest Billing", "MailboxHash": "" },
+  "To": "alex@in.yourdomain.com",
+  "ToFull": [{ "Email": "alex@in.yourdomain.com", "Name": "", "MailboxHash": "" }],
+  "Cc": "", "CcFull": [], "Bcc": "", "BccFull": [],
+  "OriginalRecipient": "alex@in.yourdomain.com",
+  "Subject": "Receipt for your payment - Invoice INV-2026-1142",
+  "MessageID": "a1f0c1d2-0005-4a11-9a01-000000000005",
+  "ReplyTo": "",
+  "MailboxHash": "",
+  "Date": "Sun, 29 Nov 2026 12:03:44 +0300",
+  "TextBody": "Thanks for your payment of USD 12.00. Invoice INV-2026-1142 is attached.",
+  "HtmlBody": "<html><body><p>Thanks for your payment of <b>USD 12.00</b>.</p><p>Invoice <b>INV-2026-1142</b> is attached.</p></body></html>",
+  "StrippedTextReply": "",
+  "Tag": "billing",
+  "Headers": [],
+  "Attachments": [
+    {
+      "Name": "INV-2026-1142.pdf",
+      "Content": "JVBERi0xLjQKJSVFT0YK",
+      "ContentType": "application/pdf",
+      "ContentLength": 15
+    }
+  ]
+}

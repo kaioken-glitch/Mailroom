@@ -1,0 +1,24 @@
+{
+  "FromName": "Confetti Store",
+  "MessageStream": "inbound",
+  "From": "deals@confetti-store.example",
+  "FromFull": { "Email": "deals@confetti-store.example", "Name": "Confetti Store", "MailboxHash": "" },
+  "To": "alex@in.yourdomain.com",
+  "ToFull": [{ "Email": "alex@in.yourdomain.com", "Name": "", "MailboxHash": "" }],
+  "Cc": "", "CcFull": [], "Bcc": "", "BccFull": [],
+  "OriginalRecipient": "alex@in.yourdomain.com",
+  "Subject": "🎉🔥 48 HOURS ONLY: up to 70% OFF everything!!!",
+  "MessageID": "a1f0c1d2-0001-4a11-9a01-000000000001",
+  "ReplyTo": "",
+  "MailboxHash": "",
+  "Date": "Wed, 02 Dec 2026 07:00:00 +0300",
+  "TextBody": "FLASH SALE! Up to 70% off sitewide. Use code CONFETTI70 at checkout. Ends Friday midnight.",
+  "HtmlBody": "<html><body style=\"background:#ff2d95;font-family:Arial\"><h1 style=\"color:#fff\">🎉 FLASH SALE 🎉</h1><p style=\"color:#ffe600;font-size:22px\"><b>Up to 70% OFF</b> sitewide</p><a href=\"https://confetti-store.example/sale\" style=\"background:#00e5ff;padding:14px 28px;border-radius:30px;color:#000\">SHOP NOW</a></body></html>",
+  "StrippedTextReply": "",
+  "Tag": "promo",
+  "Headers": [
+    { "Name": "List-Unsubscribe", "Value": "<https://confetti-store.example/unsub/abc123>" },
+    { "Name": "Precedence", "Value": "bulk" }
+  ],
+  "Attachments": []
+}

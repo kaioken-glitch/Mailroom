@@ -1,0 +1,21 @@
+{
+  "FromName": "Priya Shah",
+  "MessageStream": "inbound",
+  "From": "priya@workmail.example",
+  "FromFull": { "Email": "priya@workmail.example", "Name": "Priya Shah", "MailboxHash": "" },
+  "To": "alex@in.yourdomain.com",
+  "ToFull": [{ "Email": "alex@in.yourdomain.com", "Name": "", "MailboxHash": "" }],
+  "Cc": "", "CcFull": [], "Bcc": "", "BccFull": [],
+  "OriginalRecipient": "alex@in.yourdomain.com",
+  "Subject": "Re: Thursday sync",
+  "MessageID": "a1f0c1d2-0008-4a11-9a01-000000000008",
+  "ReplyTo": "",
+  "MailboxHash": "",
+  "Date": "Thu, 26 Nov 2026 08:45:00 +0300",
+  "TextBody": "Works for me. 10am Thursday?\n\nOn Wed, Alex wrote:\n> Can we move the sync to Thursday?",
+  "HtmlBody": "",
+  "StrippedTextReply": "Works for me. 10am Thursday?",
+  "Tag": "",
+  "Headers": [{ "Name": "In-Reply-To", "Value": "<thread-4412@workmail.example>" }],
+  "Attachments": []
+}

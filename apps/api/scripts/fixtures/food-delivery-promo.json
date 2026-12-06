@@ -1,0 +1,21 @@
+{
+  "FromName": "Chapo Express",
+  "MessageStream": "inbound",
+  "From": "hello@chapoexpress.example",
+  "FromFull": { "Email": "hello@chapoexpress.example", "Name": "Chapo Express", "MailboxHash": "" },
+  "To": "satori@in.yourdomain.com",
+  "ToFull": [{ "Email": "satori@in.yourdomain.com", "Name": "", "MailboxHash": "" }],
+  "Cc": "", "CcFull": [], "Bcc": "", "BccFull": [],
+  "OriginalRecipient": "satori@in.yourdomain.com",
+  "Subject": "🍔 Free delivery tonight only, Satori!",
+  "MessageID": "a1f0c1d2-0003-4a11-9a01-000000000003",
+  "ReplyTo": "",
+  "MailboxHash": "",
+  "Date": "Tue, 01 Dec 2026 17:15:00 +0300",
+  "TextBody": "Hungry? Free delivery on orders over KES 800 until midnight. Code: FREEDEL.",
+  "HtmlBody": "<html><body style=\"background:#ffb300\"><h2 style=\"color:#b71c1c\">Free delivery tonight 🍔</h2><p>Orders over <b>KES 800</b>. Code: <code>FREEDEL</code></p></body></html>",
+  "StrippedTextReply": "",
+  "Tag": "promo",
+  "Headers": [{ "Name": "List-Unsubscribe", "Value": "<https://chapoexpress.example/unsub/xyz789>" }],
+  "Attachments": []
+}

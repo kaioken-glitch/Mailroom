@@ -1,0 +1,28 @@
+{
+  "FromName": "Nyama Fest Tickets",
+  "MessageStream": "inbound",
+  "From": "tickets@nyamafest.example",
+  "FromFull": { "Email": "tickets@nyamafest.example", "Name": "Nyama Fest Tickets", "MailboxHash": "" },
+  "To": "alex@in.yourdomain.com",
+  "ToFull": [{ "Email": "alex@in.yourdomain.com", "Name": "", "MailboxHash": "" }],
+  "Cc": "", "CcFull": [], "Bcc": "", "BccFull": [],
+  "OriginalRecipient": "alex@in.yourdomain.com",
+  "Subject": "🎶 You're in! Your 2 tickets for Nyama Fest are confirmed",
+  "MessageID": "a1f0c1d2-0002-4a11-9a01-000000000002",
+  "ReplyTo": "support@nyamafest.example",
+  "MailboxHash": "",
+  "Date": "Tue, 01 Dec 2026 19:42:10 +0300",
+  "TextBody": "See you at the gates! Order #NF-88213. Gates open 2pm, 19 Dec. Add the event to your calendar with the attached file.",
+  "HtmlBody": "<html><body style=\"background:#1b0a3c;color:#fff\"><h1 style=\"color:#7cffcb\">You're going! 🎶</h1><p>Order <b>#NF-88213</b> · 2 × General Admission</p><p>Gates open 2:00 PM, 19 Dec</p></body></html>",
+  "StrippedTextReply": "",
+  "Tag": "tickets",
+  "Headers": [],
+  "Attachments": [
+    {
+      "Name": "nyama-fest.ics",
+      "Content": "QkVHSU46VkNBTEVOREFSCkVORDpWQ0FMRU5EQVI=",
+      "ContentType": "text/calendar",
+      "ContentLength": 36
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "FromName": "ParcelPoint",
+  "MessageStream": "inbound",
+  "From": "notify@parcelpoint.example",
+  "FromFull": { "Email": "notify@parcelpoint.example", "Name": "ParcelPoint", "MailboxHash": "" },
+  "To": "satori@in.yourdomain.com",
+  "ToFull": [{ "Email": "satori@in.yourdomain.com", "Name": "", "MailboxHash": "" }],
+  "Cc": "", "CcFull": [], "Bcc": "", "BccFull": [],
+  "OriginalRecipient": "satori@in.yourdomain.com",
+  "Subject": "Your parcel is out for delivery",
+  "MessageID": "a1f0c1d2-0006-4a11-9a01-000000000006",
+  "ReplyTo": "",
+  "MailboxHash": "",
+  "Date": "Sat, 28 Nov 2026 09:20:00 +0300",
+  "TextBody": "Tracking PP-554201. Your parcel is out for delivery and should arrive between 1pm and 5pm.",
+  "HtmlBody": "<html><body><p>Tracking <b>PP-554201</b></p><p>Out for delivery. Expected 1pm - 5pm.</p></body></html>",
+  "StrippedTextReply": "",
+  "Tag": "shipping",
+  "Headers": [],
+  "Attachments": []
+}

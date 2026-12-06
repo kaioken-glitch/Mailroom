@@ -1,0 +1,24 @@
+{
+  "FromName": "Daniel Otieno",
+  "MessageStream": "inbound",
+  "From": "daniel@somecompany.example",
+  "FromFull": { "Email": "daniel@somecompany.example", "Name": "Daniel Otieno", "MailboxHash": "" },
+  "To": "alex@in.yourdomain.com",
+  "ToFull": [{ "Email": "alex@in.yourdomain.com", "Name": "", "MailboxHash": "" }],
+  "Cc": "", "CcFull": [], "Bcc": "", "BccFull": [],
+  "OriginalRecipient": "alex@in.yourdomain.com",
+  "Subject": "Automatic reply: Quick question",
+  "MessageID": "a1f0c1d2-0009-4a11-9a01-000000000009",
+  "ReplyTo": "",
+  "MailboxHash": "",
+  "Date": "Wed, 25 Nov 2026 14:00:00 +0300",
+  "TextBody": "I am out of the office until 7 December with limited access to email. I will reply when I return.",
+  "HtmlBody": "",
+  "StrippedTextReply": "",
+  "Tag": "",
+  "Headers": [
+    { "Name": "Auto-Submitted", "Value": "auto-replied" },
+    { "Name": "X-Auto-Response-Suppress", "Value": "All" }
+  ],
+  "Attachments": []
+}

@@ -1,0 +1,21 @@
+{
+  "FromName": "The Nairobi Dispatch",
+  "MessageStream": "inbound",
+  "From": "editor@nairobidispatch.example",
+  "FromFull": { "Email": "editor@nairobidispatch.example", "Name": "The Nairobi Dispatch", "MailboxHash": "" },
+  "To": "alex@in.yourdomain.com",
+  "ToFull": [{ "Email": "alex@in.yourdomain.com", "Name": "", "MailboxHash": "" }],
+  "Cc": "", "CcFull": [], "Bcc": "", "BccFull": [],
+  "OriginalRecipient": "alex@in.yourdomain.com",
+  "Subject": "This week: fibre rollouts, matatu apps, and a very long read",
+  "MessageID": "a1f0c1d2-0004-4a11-9a01-000000000004",
+  "ReplyTo": "",
+  "MailboxHash": "",
+  "Date": "Mon, 30 Nov 2026 06:30:00 +0300",
+  "TextBody": "Good morning. Three stories this week: 1) Fibre reaches more estates. 2) A new matatu payments app. 3) A long read on tech hubs.",
+  "HtmlBody": "<html><body style=\"font-family:Georgia;max-width:600px;margin:auto\"><h1>The Nairobi Dispatch</h1><h3>1. Fibre reaches more estates</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><h3>2. A new matatu payments app</h3><p>Sed do eiusmod tempor incididunt ut labore.</p><h3>3. The long read</h3><p>Ut enim ad minim veniam, quis nostrud exercitation.</p></body></html>",
+  "StrippedTextReply": "",
+  "Tag": "newsletter",
+  "Headers": [{ "Name": "List-Unsubscribe", "Value": "<mailto:unsub@nairobidispatch.example>" }],
+  "Attachments": []
+}
