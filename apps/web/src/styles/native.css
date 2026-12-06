@@ -72,6 +72,8 @@ body { max-width: 100%; overflow-x: clip; }
 /* The email's own HTML always sits on light paper, so dark text can never land on a dark theme
    (and anything that does spill stays readable and scrolls instead of vanishing). */
 .email-body > :last-child {
+  /* breathing room that absorbs negative margins and logos that poke out of fixed-height boxes */
+  padding: 1rem clamp(0.875rem, 3vw, 1.5rem);
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
@@ -147,3 +149,21 @@ textarea { -webkit-appearance: none; appearance: none; }
 
 /* ---------- Remote-images banner: two actions that wrap cleanly ---------- */
 .email-images-actions { display: inline-flex; flex-wrap: wrap; gap: 0.375rem; }
+
+/* ---------- Email card: height follows the content, nothing gets clipped ---------- */
+/* Fixed heights in the sender's markup (a 40px logo box, a 1px spacer row) are what cut logos
+   and text off. Let every block grow with what is inside it. Images keep their ratio. */
+.email-body :where(table, tbody, thead, tfoot, tr, td, th, div, p, span, a, center, li) { height: auto !important; }
+.email-body :where(div, p, span, a, td, th) { line-height: 1.5; }
+.email-body img { display: inline-block; vertical-align: middle; }
+.email-body :where(p, ul, ol) { margin-block: 0.5em; }
+.email-body > :last-child > :first-child { margin-top: 0 !important; }
+.email-body > :last-child > :last-child { margin-bottom: 0 !important; }
+
+/* The white card is the bubble: a slim tray around it, same on every screen size. */
+.bubble:has(.email-body) { padding: 0.5rem; border-radius: 14px; }
+.email-images-note { margin: 0.25rem 0.25rem 0.625rem; }
+
+/* Tall emails: the avatar stays at the top, beside the sender line, not the bottom. */
+.message-row:has(.email-body) { align-items: flex-start; }
+.message-row:has(.email-body) > .avatar { margin-top: 1.5rem; }
