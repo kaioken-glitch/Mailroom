@@ -1,6 +1,8 @@
 import { usePoll } from "../../hooks/usePoll";
 import { apiFetch } from "../../lib/api";
+import { useMemo } from "react";
 import { clock, dayLabel, formatDuration, timeAgo } from "../../lib/statusFormat";
+import BarChart, { type Bucket } from "./BarChart";
 
 type Label = "outage" | "restart" | "idle";
 interface Gap {
@@ -15,6 +17,31 @@ interface Report {
   state: string;
   lastEventAt: string | null;
   gaps: Gap[];
+}
+
+const DAYS = 30;
+
+/** Minutes of outage and restart per day, by the day each gap started. Resting isn't downtime, so it isn't drawn. */
+function byDay(gaps: Gap[], now: number): Bucket[] {
+  const first = new Date(now);
+  first.setHours(0, 0, 0, 0);
+  first.setDate(first.getDate() - (DAYS - 1));
+  const days = Array.from({ length: DAYS }, (_, i) => {
+    const d = new Date(first);
+    d.setDate(first.getDate() + i);
+    return { d, outage: 0, restart: 0 };
+  });
+  for (const g of gaps) {
+    if (g.label === "idle") continue;
+    const i = Math.floor((new Date(g.startedAt).getTime() - first.getTime()) / 86_400_000);
+    if (i < 0 || i >= DAYS) continue;
+    days[i][g.label] += g.durationSeconds;
+  }
+  return days.map(({ d, outage, restart }) => {
+    const parts = [Math.round(outage / 60), Math.round(restart / 60)];
+    const bits = [outage && `${formatDuration(outage)} outage`, restart && `${formatDuration(restart)} restart`].filter(Boolean);
+    return { key: d.toISOString(), parts, text: `${dayLabel(d.toISOString())}: ${bits.length ? bits.join(" · ") : "no downtime"}` };
+  });
 }
 
 const loadDowntime = () => apiFetch<Report>("/api/admin/downtime");
@@ -34,7 +61,8 @@ function range(g: Gap): string {
 }
 
 export default function DowntimePanel() {
-  const { data, failed } = usePoll(loadDowntime, 60_000);
+  const { data, failed, updatedAt } = usePoll(loadDowntime, 60_000);
+  const days = useMemo(() => (data && updatedAt ? byDay(data.gaps, updatedAt) : []), [data, updatedAt]);
 
   if (!data) {
     return <p className="muted">{failed ? "Couldn't load downtime detail." : "Loading…"}</p>;
@@ -48,6 +76,15 @@ export default function DowntimePanel() {
         {outages === 1 ? "outage" : "outages"} in the last {data.gaps.length} gaps
         {failed && " · couldn't refresh just now"}
       </p>
+      <BarChart
+        buckets={days}
+        tones={["bad", "restart"]}
+        legend={["Outage minutes", "Restart minutes"]}
+        startLabel={`${DAYS} days ago`}
+        endLabel="Today"
+        label={`Minutes of outage and restart per day for the last ${DAYS} days.`}
+        empty={`No outages or restarts in the last ${DAYS} days.`}
+      />
       {data.gaps.length === 0 ? (
         <p className="muted">No gaps recorded yet.</p>
       ) : (

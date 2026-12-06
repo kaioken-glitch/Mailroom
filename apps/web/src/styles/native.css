@@ -63,8 +63,24 @@ body { max-width: 100%; overflow-x: clip; }
   min-width: 0 !important;
   box-sizing: border-box;
 }
-.email-body table { width: auto; table-layout: auto; border-collapse: collapse; }
+/* max-width is ignored on table cells, so fixed cell/table widths must be dropped for text to wrap.
+   Auto widths shrink-to-fit the bubble; 100% tables (below) still fill it. */
+.email-body :where(table, tbody, thead, tfoot, tr, td, th, col, colgroup) { width: auto !important; }
+.email-body table { table-layout: auto !important; border-collapse: collapse; }
+.email-body :where(td, th, p, div, li, h1, h2, h3, h4, h5, h6) { white-space: normal !important; }
 .email-body table[width="100%"], .email-body table[style*="width:100%"], .email-body table[style*="width: 100%"] { width: 100% !important; }
+/* The email's own HTML always sits on light paper, so dark text can never land on a dark theme
+   (and anything that does spill stays readable and scrolls instead of vanishing). */
+.email-body > :last-child {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background: #fff;
+  color: #1a1a1a;
+  color-scheme: light;
+  border-radius: 10px;
+}
 .email-body img,
 .email-body video { height: auto !important; max-width: 100% !important; }
 .email-body iframe, .email-body embed, .email-body object { max-width: 100% !important; }

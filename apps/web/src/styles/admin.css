@@ -38,3 +38,24 @@
 .ad-label.outage { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
 .ad-label.restart { color: var(--update-fg); background: var(--update-bg); }
 .ad-label.idle { color: var(--muted); background: color-mix(in srgb, var(--muted) 16%, transparent); }
+
+/* Bar charts (traffic per minute, downtime per day). Colours come from the theme tokens. */
+.ac { display: grid; gap: 0.625rem; min-width: 0; }
+.ac-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; color: var(--muted); font-size: 0.75rem; }
+.ac-legend li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.ac-key { width: 0.625rem; height: 0.625rem; border-radius: 3px; background: var(--border); }
+.ac-plot { position: relative; }
+.ac-peak { position: absolute; top: -0.125rem; left: 0; z-index: 1; padding-right: 0.375rem; color: var(--muted); font-size: 0.6875rem; font-variant-numeric: tabular-nums; line-height: 1; pointer-events: none; }
+.ac-bars { display: flex; align-items: flex-end; gap: 2px; height: 9rem; border-bottom: 1px solid var(--border); touch-action: pan-y; cursor: default; }
+.ac-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column-reverse; border-radius: 3px 3px 0 0; }
+.ac-col.picked { background: var(--surface-2); outline: 2px solid var(--text); outline-offset: 1px; }
+.ac-seg { display: block; min-height: 2px; background: var(--border); }
+.ac-seg:last-child { border-radius: 3px 3px 0 0; }
+.ac-seg.ok, .ac-key.ok { background: var(--resolved-fg); }
+.ac-seg.warn, .ac-key.warn { background: var(--open-fg); }
+.ac-seg.bad, .ac-key.bad { background: var(--danger); }
+.ac-seg.restart, .ac-key.restart { background: var(--update-fg); }
+.ac-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.75rem; }
+.ac-readout { min-height: 1.5em; font-size: 0.875rem; }
+.ac-empty { font-size: 0.875rem; }
+@media (max-width: 560px) { .ac-bars { height: 7rem; gap: 1px; } }
