@@ -128,29 +128,33 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
     },
 
     async insertMessage({ userId, threadId, category, mail }) {
-      const { error } = await sb.from("messages").insert({
-        thread_id: threadId,
-        user_id: userId,
-        direction: "inbound",
-        category,
-        from_email: mail.fromEmail,
-        from_name: mail.fromName,
-        subject: mail.subject,
-        body_text: mail.bodyText,
-        body_html: mail.bodyHtml,
-        preview: mail.preview,
-        provider_message_id: mail.providerMessageId,
-        message_id_header: mail.messageIdHeader,
-        in_reply_to: mail.inReplyTo,
-        references_header: mail.references,
-        attachments: mail.attachments,
-        sender_verified: mail.senderVerified,
-        created_at: mail.receivedAt,
-      });
-      if (!error) return true;
+      const { data, error } = await sb
+        .from("messages")
+        .insert({
+          thread_id: threadId,
+          user_id: userId,
+          direction: "inbound",
+          category,
+          from_email: mail.fromEmail,
+          from_name: mail.fromName,
+          subject: mail.subject,
+          body_text: mail.bodyText,
+          body_html: mail.bodyHtml,
+          preview: mail.preview,
+          provider_message_id: mail.providerMessageId,
+          message_id_header: mail.messageIdHeader,
+          in_reply_to: mail.inReplyTo,
+          references_header: mail.references,
+          attachments: mail.attachments,
+          sender_verified: mail.senderVerified,
+          created_at: mail.receivedAt,
+        })
+        .select("id")
+        .single();
+      if (!error) return z.object({ id: z.string() }).parse(data);
       // Same Postmark id (a retried webhook) or same Message-ID header for this user (the same mail
       // delivered twice) both mean "already stored". Any other unique violation is a real problem.
-      if (error.code === "23505" && DUPLICATE_INDEXES.some((name) => error.message.includes(name))) return false;
+      if (error.code === "23505" && DUPLICATE_INDEXES.some((name) => error.message.includes(name))) return null;
       throw fail(error);
     },
 
@@ -167,6 +171,29 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
         .eq("id", threadId)
         .eq("user_id", userId);
       if (error) throw fail(error);
+    },
+
+    async recordForward(userId, messageId, { status, error: errorText }) {
+      const { error } = await sb
+        .from("messages")
+        .update({
+          alert_status: status,
+          forward_error: errorText ?? null,
+          forwarded_at: status === "sent" ? new Date().toISOString() : null,
+        })
+        .eq("id", messageId)
+        .eq("user_id", userId);
+      if (error) throw fail(error);
+    },
+
+    async countForwardsSince(userId, since) {
+      const { count, error } = await sb
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .gte("forwarded_at", since.toISOString());
+      if (error) throw fail(error);
+      return count ?? 0;
     },
   };
 }

@@ -123,6 +123,9 @@ function memoryStore() {
   const threads: (ThreadRef & { userId: string; senderDomain: string; normalizedSubject: string; verified: boolean | null; companyId: string | null })[] = [];
   const inserted: NewThread[] = [];
   const trustedEmails = new Set<string>();
+  const forwards: { messageId: string; status: string; error: string | undefined }[] = [];
+  const sent = { count: 0 };
+  let messageCounter = 0;
   const store: IngestStore = {
     findUserIdByUsername: (u) => Promise.resolve(u === "alex" ? "user-1" : null),
     findCompaniesByDomains: (_u, domains) =>
@@ -139,14 +142,20 @@ function memoryStore() {
       threads.push(ref);
       return Promise.resolve(ref);
     },
-    insertMessage: () => Promise.resolve(true),
+    insertMessage: () => Promise.resolve({ id: `m${++messageCounter}` }),
     touchThread: (_u, id, patch) => {
       const t = threads.find((x) => x.id === id);
       if (t && patch.senderVerified === false) t.verified = false;
       return Promise.resolve();
     },
+    recordForward: (_u, messageId, r) => {
+      forwards.push({ messageId, status: r.status, error: r.error });
+      if (r.status === "sent") sent.count++;
+      return Promise.resolve();
+    },
+    countForwardsSince: () => Promise.resolve(sent.count),
   };
-  return { store, threads, inserted, trustedEmails };
+  return { store, threads, inserted, trustedEmails, forwards, sent };
 }
 
 const mail = (over: Partial<ParsedMail> = {}): ParsedMail => {
@@ -230,26 +239,79 @@ describe("security mail forwarding", () => {
     expect(seen).toEqual(["Your verification code"]);
   });
 
-  it("still stores the mail when the forward fails", async () => {
-    const { store } = memoryStore();
+  it("still stores the mail when the forward fails, and records the failure", async () => {
+    const { store, forwards } = memoryStore();
     const r = await processInbound({ store, onSecurityMail: () => Promise.reject(new Error("smtp down")) }, sec());
     expect(r).toMatchObject({ status: "stored", category: "security" });
+    expect(forwards).toEqual([{ messageId: "m1", status: "failed", error: "smtp down" }]);
   });
 
-  it("sends plain text to the user's address and warns when the sender is unverified", async () => {
-    const sent: { to: string; subject: string; textBody: string }[] = [];
+  it("forwards the full text for a verified sender and records it as sent", async () => {
+    const { store, forwards } = memoryStore();
+    const modes: string[] = [];
+    await processInbound({ store, onSecurityMail: (i) => (modes.push(i.mode), Promise.resolve()) }, sec());
+    expect(modes).toEqual(["full"]);
+    expect(forwards).toMatchObject([{ status: "sent" }]);
+  });
+
+  it("sends only a short alert for an unverified sender", async () => {
+    const { store, forwards } = memoryStore();
+    const modes: string[] = [];
+    await processInbound({ store, onSecurityMail: (i) => (modes.push(i.mode), Promise.resolve()) }, { ...sec(), senderVerified: false });
+    expect(modes).toEqual(["alert"]);
+    expect(forwards).toMatchObject([{ status: "sent" }]);
+  });
+
+  it("does not forward at all when SPF failed, but still stores the mail", async () => {
+    const { store, forwards } = memoryStore();
+    let called = false;
+    const r = await processInbound(
+      { store, onSecurityMail: () => ((called = true), Promise.resolve()) },
+      { ...sec(), senderVerified: false, spfFailed: true },
+    );
+    expect(r).toMatchObject({ status: "stored", category: "security" });
+    expect(called).toBe(false);
+    expect(forwards).toMatchObject([{ status: "blocked_spf" }]);
+  });
+
+  it("stops forwarding after 10 successful forwards in an hour", async () => {
+    const { store, forwards, sent } = memoryStore();
+    sent.count = 10;
+    let called = false;
+    const r = await processInbound({ store, onSecurityMail: () => ((called = true), Promise.resolve()) }, sec());
+    expect(r).toMatchObject({ status: "stored", category: "security" });
+    expect(called).toBe(false);
+    expect(forwards).toMatchObject([{ status: "rate_limited" }]);
+  });
+
+  describe("forwarder", () => {
+    const sentMail: { to: string; subject: string; textBody: string }[] = [];
     const forward = createSecurityForwarder({
-      mailer: { send: (e) => (sent.push(e), Promise.resolve({ providerMessageId: "x" })) },
+      mailer: { send: (e) => (sentMail.push(e), Promise.resolve({ providerMessageId: "x" })) },
       resolveEmail: (u) => Promise.resolve(u === "user-1" ? "me@gmail.com" : null),
       from: "security@in.example.com",
     });
-    await forward({ userId: "user-1", mail: { ...sec(), senderVerified: false } });
-    await forward({ userId: "nobody", mail: sec() });
-    expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ to: "me@gmail.com" });
-    expect(sent[0]?.subject).toContain("unverified");
-    expect(sent[0]?.textBody).toContain("Your code is 123456");
-    expect(sent[0]?.textBody).toContain("could not confirm who sent");
+
+    it("full mode sends the message text as plain text to the user's address", async () => {
+      sentMail.length = 0;
+      await forward({ userId: "user-1", mail: sec(), mode: "full" });
+      expect(sentMail).toHaveLength(1);
+      expect(sentMail[0]).toMatchObject({ to: "me@gmail.com" });
+      expect(sentMail[0]?.textBody).toContain("Your code is 123456");
+    });
+
+    it("alert mode says the sender could not be confirmed and leaves out the message text", async () => {
+      sentMail.length = 0;
+      await forward({ userId: "user-1", mail: { ...sec(), senderVerified: false }, mode: "alert" });
+      expect(sentMail).toHaveLength(1);
+      expect(sentMail[0]?.subject).toContain("Unverified");
+      expect(sentMail[0]?.textBody).toContain("could not confirm who sent");
+      expect(sentMail[0]?.textBody).not.toContain("123456");
+    });
+
+    it("throws when the user has no forward address, so the failure gets recorded", async () => {
+      await expect(forward({ userId: "nobody", mail: sec(), mode: "full" })).rejects.toThrow("no_forward_address");
+    });
   });
 });
 

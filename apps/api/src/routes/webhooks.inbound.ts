@@ -4,14 +4,14 @@ import { logger } from "../lib/logger";
 import { verifyWebhook } from "../middleware/verifyWebhook";
 import { parseInbound } from "../modules/ingest/parse";
 import { processInbound } from "../modules/ingest/processInbound";
-import type { IngestStore, ParsedMail } from "../modules/ingest/types";
+import type { ForwardMode, IngestStore, ParsedMail } from "../modules/ingest/types";
 
 export interface InboundRouteDeps {
   store: IngestStore;
   domain: string;
   user: string;
   pass: string;
-  onSecurityMail?: (info: { userId: string; mail: ParsedMail }) => Promise<void>;
+  onSecurityMail?: (info: { userId: string; mail: ParsedMail; mode: ForwardMode }) => Promise<void>;
 }
 
 export function createInboundRouter({ store, domain, user, pass, onSecurityMail }: InboundRouteDeps): Router {

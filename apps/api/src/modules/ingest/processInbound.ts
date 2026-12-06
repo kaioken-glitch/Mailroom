@@ -2,7 +2,7 @@ import { logger } from "../../lib/logger";
 import { fallbackDomain, matchCompany } from "./matchCompany";
 import { matchThread, normalizeSubject } from "./matchThread";
 import { classify } from "./safetyNet";
-import type { IngestStore, ParsedMail } from "./types";
+import type { AlertStatus, ForwardMode, IngestStore, ParsedMail } from "./types";
 
 export type IngestResult =
   | { status: "dropped"; reason: "no_app_address" | "unknown_recipient" }
@@ -12,9 +12,11 @@ export type IngestResult =
 export interface ProcessDeps {
   store: IngestStore;
   now?: Date;
-  /** Called after a security mail (login code, reset link) is stored. Failures are logged, never thrown. */
-  onSecurityMail?: (info: { userId: string; mail: ParsedMail }) => Promise<void>;
+  /** Called after a security mail (login code, reset link) is stored. Failures are recorded, never thrown. */
+  onSecurityMail?: (info: { userId: string; mail: ParsedMail; mode: ForwardMode }) => Promise<void>;
 }
+
+const MAX_FORWARDS_PER_HOUR = 10;
 
 /**
  * Handles one inbound mail. Permanent problems (unknown address) resolve normally so Postmark
@@ -87,12 +89,39 @@ export async function processInbound(deps: ProcessDeps, received: ParsedMail): P
   logger.info({ userId, threadId: thread.id, category, reason, newThread: !existing, senderVerified: mail.senderVerified }, "inbound mail stored");
 
   // Codes and sign-in links are time-critical, so they are also sent to the user's personal inbox.
-  // The mail is already stored, so a send failure must not make Postmark retry the webhook.
+  // The mail is already stored, so nothing here may throw: a failed send must not make Postmark retry.
+  // Verified senders get the full text; unverified ones get a short alert with no content; SPF failures
+  // (likely forgery) are not forwarded at all and stay in Mailroom.
   if (category === "security" && deps.onSecurityMail) {
+    const messageId = inserted.id;
+    const record = async (status: AlertStatus, error?: string) => {
+      try {
+        await store.recordForward(userId, messageId, { status, ...(error ? { error } : {}) });
+      } catch (err) {
+        logger.warn({ err, userId, threadId: thread.id }, "recording forward result failed");
+      }
+    };
+
     try {
-      await deps.onSecurityMail({ userId, mail });
+      if (mail.spfFailed) {
+        await record("blocked_spf");
+      } else {
+        const since = new Date((deps.now ?? new Date()).getTime() - 3_600_000);
+        if ((await store.countForwardsSince(userId, since)) >= MAX_FORWARDS_PER_HOUR) {
+          await record("rate_limited");
+        } else {
+          try {
+            await deps.onSecurityMail({ userId, mail, mode: mail.senderVerified ? "full" : "alert" });
+            await record("sent");
+          } catch (err) {
+            logger.warn({ err, userId, threadId: thread.id }, "security mail forward failed");
+            await record("failed", err instanceof Error ? err.message.slice(0, 300) : "unknown");
+          }
+        }
+      }
     } catch (err) {
-      logger.warn({ err, userId, threadId: thread.id }, "security mail forward failed");
+      // e.g. the rate-limit count query failed. The mail is stored; log it and move on.
+      logger.warn({ err, userId, threadId: thread.id }, "security forward check failed");
     }
   }
   return { status: "stored", threadId: thread.id, category, newThread: !existing };

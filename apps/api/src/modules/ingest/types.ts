@@ -2,6 +2,10 @@ export type Category = "support" | "update" | "promo" | "security";
 export type ThreadStatus = "open" | "update" | "resolved";
 export type Awaiting = "you" | "company" | null;
 
+/** "full": a copy of the message. "alert": a short notice with no message content. */
+export type ForwardMode = "full" | "alert";
+export type AlertStatus = "sent" | "failed" | "blocked_spf" | "rate_limited";
+
 export interface ParsedMail {
   providerMessageId: string;
   messageIdHeader: string | null;
@@ -78,8 +82,8 @@ export interface IngestStore {
     since: string;
   }): Promise<ThreadRef | null>;
   insertThread(thread: NewThread): Promise<ThreadRef>;
-  /** Returns false when the provider message id was already stored (a retried webhook). */
-  insertMessage(message: NewInboundMessage): Promise<boolean>;
+  /** Returns the new message's id, or null when it was already stored (a retried webhook). */
+  insertMessage(message: NewInboundMessage): Promise<{ id: string } | null>;
   touchThread(
     userId: string,
     threadId: string,
@@ -92,4 +96,8 @@ export interface IngestStore {
       senderVerified?: false;
     },
   ): Promise<void>;
+  /** Records what happened to the personal-inbox copy of a security mail. */
+  recordForward(userId: string, messageId: string, result: { status: AlertStatus; error?: string }): Promise<void>;
+  /** How many forwards were successfully sent to this user since the given time. */
+  countForwardsSince(userId: string, since: Date): Promise<number>;
 }
