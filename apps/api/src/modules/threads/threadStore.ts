@@ -1,7 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { logger } from "../../lib/logger";
+import { sanitizeEmailHtml } from "../ingest/sanitizeHtml";
 import type { Category, ThreadStatus } from "../ingest/types";
 import type { CompanySummary, MessageView, ThreadCounts, ThreadFilter, ThreadReadStore, ThreadSummary } from "./types";
+
+type InboundHtmlLookup = (messageId: string) => Promise<string | null>;
 
 const categories = ["support", "update", "promo", "security"] as const;
 const statuses = ["open", "update", "resolved"] as const;
@@ -47,6 +51,7 @@ const messageRow = z.object({
   subject: z.string().nullable(),
   body_text: z.string(),
   body_html: z.string().nullable().optional(),
+  provider_message_id: z.string().nullable().optional(),
   attachments: z.array(z.object({ name: z.string(), contentType: z.string(), size: z.number() })).nullable(),
   read_at: z.string().nullable(),
   created_at: z.string(),
@@ -56,7 +61,10 @@ const messageRow = z.object({
 const fail = (e: { message: string }) => new Error(e.message);
 
 /** The secret key bypasses RLS, so every query here filters by user_id. */
-export function createSupabaseThreadStore(sb: SupabaseClient): ThreadReadStore {
+export function createSupabaseThreadStore(
+  sb: SupabaseClient,
+  options: { lookupInboundHtml?: InboundHtmlLookup } = {},
+): ThreadReadStore {
   // thread_list is a view, so the verification flag is read from the threads table and merged in.
   const withVerified = async (userId: string, rows: ThreadSummary[]): Promise<ThreadSummary[]> => {
     if (!rows.length) return rows;
@@ -102,26 +110,52 @@ export function createSupabaseThreadStore(sb: SupabaseClient): ThreadReadStore {
     async listMessages(userId, threadId): Promise<MessageView[]> {
       const { data, error } = await sb
         .from("messages")
-        .select("id, direction, category, from_email, from_name, subject, body_text, body_html, attachments, read_at, created_at, sender_verified")
+        .select("id, direction, category, from_email, from_name, subject, body_text, body_html, provider_message_id, attachments, read_at, created_at, sender_verified")
         .eq("user_id", userId)
         .eq("thread_id", threadId)
         .order("created_at", { ascending: true });
       if (error) throw fail(error);
-      return z.array(messageRow).parse(data ?? []).map((m) => ({
-        id: m.id,
-        direction: m.direction,
-        category: m.category,
-        fromEmail: m.from_email,
-        fromName: m.from_name,
-        subject: m.subject,
-        bodyText: m.body_text,
-        bodyHtml: m.body_html ?? null,
-        attachments: m.attachments ?? [],
-        // Outbound messages are the user's own; never "unread".
-        read: m.direction === "outbound" || m.read_at !== null,
-        createdAt: m.created_at,
-        senderVerified: m.direction === "outbound" ? null : (m.sender_verified ?? null),
-      }));
+      const rows = z.array(messageRow).parse(data ?? []);
+      return Promise.all(
+        rows.map(async (m): Promise<MessageView> => {
+          let bodyHtml = m.body_html ?? null;
+          if (bodyHtml === null && m.direction === "inbound" && m.provider_message_id && options.lookupInboundHtml) {
+            let originalHtml: string | null = null;
+            try {
+              originalHtml = await options.lookupInboundHtml(m.provider_message_id);
+            } catch (lookupError) {
+              logger.warn({ err: lookupError, messageId: m.id }, "Unable to retrieve original inbound HTML");
+            }
+
+            if (originalHtml !== null) {
+              bodyHtml = sanitizeEmailHtml(originalHtml.slice(0, 200_000));
+              const { error: updateError } = await sb
+                .from("messages")
+                .update({ body_html: bodyHtml })
+                .eq("id", m.id)
+                .eq("user_id", userId)
+                .is("body_html", null);
+              if (updateError) throw fail(updateError);
+            }
+          }
+
+          return {
+            id: m.id,
+            direction: m.direction,
+            category: m.category,
+            fromEmail: m.from_email,
+            fromName: m.from_name,
+            subject: m.subject,
+            bodyText: m.body_text,
+            bodyHtml,
+            attachments: m.attachments ?? [],
+            // Outbound messages are the user's own; never "unread".
+            read: m.direction === "outbound" || m.read_at !== null,
+            createdAt: m.created_at,
+            senderVerified: m.direction === "outbound" ? null : (m.sender_verified ?? null),
+          };
+        }),
+      );
     },
 
     async markRead(userId, threadId) {
