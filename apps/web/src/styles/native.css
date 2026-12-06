@@ -1,0 +1,130 @@
+/* ============================================================
+   native.css: clean-screen, app-like feel + large-message fix.
+   Import LAST in main.tsx (after ticket-page.css):
+     import "./styles/native.css";
+
+   Root cause of the overflow in the screenshot:
+   .message-content is a grid with an auto column, and .bubble is
+   width: fit-content. An email with a fixed-width table (600px)
+   has a 600px min-content, so the grid track grows past the phone
+   and the bubble spills out of the viewport. The fix is to make
+   every ancestor of the email shrinkable (minmax(0, 1fr), min-width: 0)
+   and to make the email's own markup fluid.
+   ============================================================ */
+
+/* ---------- 1. Never let the page scroll sideways ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  max-width: 100%;
+  overflow-x: clip;          /* clip, not hidden: keeps position: sticky working */
+}
+body { max-width: 100%; overflow-x: clip; }
+
+/* ---------- 2. Shrinkable chain: ticket page down to the bubble ---------- */
+.ticket,
+.ticket-layout,
+.ticket-main,
+.conversation-panel,
+.thread,
+.message-row,
+.message-content { min-width: 0; max-width: 100%; }
+
+/* every grid in the chain needs a shrinkable column, or an auto track grows to the email's min-content */
+.ticket-main,
+.thread,
+.message-content { grid-template-columns: minmax(0, 1fr); }  /* the actual overflow fix */
+
+/* Guard: whatever an email does, it can never paint over the aside or the page edge.
+   clip-margin leaves room for the print theme's 3px offset shadows. */
+.conversation-panel { overflow: clip; overflow-clip-margin: 8px; }
+.bubble { min-width: 0; max-width: 100%; }
+
+/* Email rows use the full row width instead of shrink-wrapping the content. */
+.message-row:has(.email-body) .message-content { flex: 1 1 0; width: 100%; }
+.message-row:has(.email-body) .bubble { width: 100%; }
+
+/* ---------- 3. Make email HTML fluid ---------- */
+.email-body {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;                    /* last resort for truly unshrinkable content */
+  overscroll-behavior-x: contain;      /* inner horizontal scroll never drags the page */
+  -webkit-overflow-scrolling: touch;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.55;
+  -webkit-user-select: text; user-select: text;
+  -webkit-touch-callout: default;
+}
+/* Fixed pixel widths (width="600", style="width:600px", min-width) can no longer force the layout wider. */
+.email-body :where(table, tbody, thead, tfoot, tr, td, th, div, section, article, header, footer, center, p, a, span, img, picture, video, figure, blockquote, ul, ol, li, h1, h2, h3, h4, h5, h6, form) {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+.email-body table { width: auto; table-layout: auto; border-collapse: collapse; }
+.email-body table[width="100%"], .email-body table[style*="width:100%"], .email-body table[style*="width: 100%"] { width: 100% !important; }
+.email-body img,
+.email-body video { height: auto !important; max-width: 100% !important; }
+.email-body iframe, .email-body embed, .email-body object { max-width: 100% !important; }
+.email-body pre,
+.email-body code { max-width: 100%; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+.email-body blockquote { margin-inline: 0; padding-inline-start: 0.75rem; border-inline-start: 3px solid var(--border); }
+.email-body a { overflow-wrap: anywhere; }
+.email-body hr { max-width: 100%; }
+
+/* ---------- 4. Phones ---------- */
+@media (max-width: 599px) {
+  /* Long emails get the whole width: drop the avatar, tighten the bubble. */
+  .message-row:has(.email-body) > .avatar { display: none; }
+  .message-row:has(.email-body) .message-content { max-width: 100%; }
+  .bubble:has(.email-body) { padding: 0.625rem 0.75rem; border-radius: 14px; }
+  :root[data-style="print"] .bubble:has(.email-body) { border-radius: 4px; }
+  .email-images-note { font-size: 0.8125rem; }
+  .email-images-button { min-height: 36px; }
+}
+
+/* ---------- 5. Native feel (touch devices and the installed app) ---------- */
+@media (max-width: 899px) {
+  /* respect notches / landscape insets */
+  .container {
+    padding-inline-start: max(1rem, env(safe-area-inset-left));
+    padding-inline-end: max(1rem, env(safe-area-inset-right));
+  }
+  /* the floating-dock themes hide the topbar, so give the status bar its own room */
+  :root[data-style]:not([data-style="macos"]) .container {
+    padding-top: calc(1.25rem + env(safe-area-inset-top));
+  }
+  html { scroll-padding-top: calc(env(safe-area-inset-top) + 1rem); }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  /* clean screen: no scrollbars, no hover leftovers */
+  * { scrollbar-width: none; }
+  ::-webkit-scrollbar { display: none; }
+
+  body { cursor: default; overscroll-behavior-y: none; }
+  a, button, [role="button"], label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+  /* UI chrome behaves like an app (not selectable); message text stays selectable */
+  .topbar, .bottomnav, .sidebar, .tabs, .chip, .filters, .message-meta, .conversation-head, .ticket-head, .ticket-status-panel, .card, .btn {
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .bubble, .email-body, .email-body * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+  /* 44px touch targets everywhere */
+  .btn, .back, .email-images-button, .replybox-footer .btn { min-height: 44px; }
+  .back { padding-inline: 0.5rem; }
+}
+
+/* Installed as a PWA (standalone): fill the screen, nothing that looks like a web page */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior: none; }
+  body { -webkit-user-select: none; user-select: none; }
+  .bubble, .email-body, .email-body *, input, textarea, .field { -webkit-user-select: text; user-select: text; }
+}
+
+/* iOS: keep the keyboard from resizing or zooming the layout */
+input, textarea, select, .field { font-size: max(16px, 1rem); }
+textarea { -webkit-appearance: none; appearance: none; }
