@@ -1,5 +1,6 @@
 import { postmarkInbound, type PostmarkInbound } from "../../lib/postmark";
 import { isSenderVerified, trustedSpfHeader } from "./senderAuth";
+import { sanitizeEmailHtml } from "./sanitizeHtml";
 import type { ParsedMail } from "./types";
 
 const MAX_BODY = 200_000;
@@ -75,6 +76,7 @@ export function parseInbound(body: unknown, domain: string): ParseResult {
   }
 
   const text = (p.TextBody?.trim() ? p.TextBody : htmlToText(p.HtmlBody ?? "")).slice(0, MAX_BODY);
+  const bodyHtml = p.HtmlBody?.trim() ? sanitizeEmailHtml(p.HtmlBody.slice(0, MAX_BODY)) : null;
   const previewSource = p.StrippedTextReply?.trim() ? p.StrippedTextReply : text;
   const date = p.Date ? new Date(p.Date) : null;
 
@@ -90,6 +92,7 @@ export function parseInbound(body: unknown, domain: string): ParseResult {
       recipient: recipientOf(p, domain),
       subject: oneLine(p.Subject ?? "", 300) || "(no subject)",
       bodyText: text,
+      bodyHtml,
       preview: oneLine(previewSource, 160),
       receivedAt: date && !Number.isNaN(date.getTime()) ? date.toISOString() : new Date().toISOString(),
       senderVerified: isSenderVerified(trustedSpfHeader(p.Headers), fromEmail),

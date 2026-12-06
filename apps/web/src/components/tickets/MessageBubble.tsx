@@ -1,8 +1,10 @@
+import { useState } from "react";
 import type { Msg } from "../../mocks/data";
-import { Forward } from "lucide-react";
+import { EyeOff, Forward, Image } from "lucide-react";
 import Avatar from "../ui/Avatar";
 
 export default function MessageBubble({ m, company }: { m: Msg; company: string }) {
+  const [imagesLoaded, setImagesLoaded] = useState(false);
   if (m.forwarded) {
     return (
       <div className="forwarded">
@@ -16,6 +18,9 @@ export default function MessageBubble({ m, company }: { m: Msg; company: string 
     );
   }
   const isYou = m.from === "you";
+  const remoteImageCount = m.html?.match(/data-remote-src=/g)?.length ?? 0;
+  const emailHtml = m.html ?? "";
+  const htmlToRender = imagesLoaded ? emailHtml.replace(/\sdata-remote-src=/g, " src=") : emailHtml;
   return (
     <article className={`message-row ${isYou ? "is-you" : ""}`}>
       {!isYou && <Avatar name={company} size={32} />}
@@ -26,7 +31,30 @@ export default function MessageBubble({ m, company }: { m: Msg; company: string 
           <time>{m.at}</time>
         </div>
         <div className={`bubble ${isYou ? "you" : ""}`}>
-          <p>{m.text}</p>
+          {m.html ? (
+            <div className="email-body">
+              {remoteImageCount > 0 && (
+                <div className="email-images-note" role="note">
+                  <span>
+                    <EyeOff size={16} aria-hidden />
+                    {imagesLoaded
+                      ? "Remote images are loaded directly. The sender may see your IP address and know this email was opened."
+                      : `${remoteImageCount} remote ${remoteImageCount === 1 ? "image" : "images"} blocked for privacy.`}
+                  </span>
+                  <button type="button" className="email-images-button" onClick={() => setImagesLoaded((loaded) => !loaded)}>
+                    <Image size={15} aria-hidden />
+                    {imagesLoaded ? "Hide images" : "Load images"}
+                  </button>
+                </div>
+              )}
+              <div dangerouslySetInnerHTML={{ __html: htmlToRender }} />
+            </div>
+          ) : (
+            <>
+              {m.from === "company" && <small className="email-plain-note">Only plain-text content is available for this message.</small>}
+              <p>{m.text}</p>
+            </>
+          )}
         </div>
       </div>
       {isYou && <Avatar name="You" size={32} />}

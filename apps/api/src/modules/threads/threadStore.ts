@@ -46,6 +46,7 @@ const messageRow = z.object({
   from_name: z.string().nullable(),
   subject: z.string().nullable(),
   body_text: z.string(),
+  body_html: z.string().nullable().optional(),
   attachments: z.array(z.object({ name: z.string(), contentType: z.string(), size: z.number() })).nullable(),
   read_at: z.string().nullable(),
   created_at: z.string(),
@@ -101,7 +102,7 @@ export function createSupabaseThreadStore(sb: SupabaseClient): ThreadReadStore {
     async listMessages(userId, threadId): Promise<MessageView[]> {
       const { data, error } = await sb
         .from("messages")
-        .select("id, direction, category, from_email, from_name, subject, body_text, attachments, read_at, created_at, sender_verified")
+        .select("id, direction, category, from_email, from_name, subject, body_text, body_html, attachments, read_at, created_at, sender_verified")
         .eq("user_id", userId)
         .eq("thread_id", threadId)
         .order("created_at", { ascending: true });
@@ -114,6 +115,7 @@ export function createSupabaseThreadStore(sb: SupabaseClient): ThreadReadStore {
         fromName: m.from_name,
         subject: m.subject,
         bodyText: m.body_text,
+        bodyHtml: m.body_html ?? null,
         attachments: m.attachments ?? [],
         // Outbound messages are the user's own; never "unread".
         read: m.direction === "outbound" || m.read_at !== null,

@@ -25,6 +25,7 @@ export interface MessageView {
   fromName: string | null;
   subject: string | null;
   bodyText: string;
+  bodyHtml?: string | null;
   attachments: { name: string; contentType: string; size: number }[];
   read: boolean;
   createdAt: string;

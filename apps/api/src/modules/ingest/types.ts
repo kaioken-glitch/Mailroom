@@ -13,6 +13,7 @@ export interface ParsedMail {
   recipient: { username: string; token: string | null } | null;
   subject: string;
   bodyText: string;
+  bodyHtml: string | null;
   preview: string;
   receivedAt: string;
   /**

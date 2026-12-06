@@ -60,12 +60,14 @@ export interface ApiMessage {
   bodyText: string;
   createdAt: string;
   senderVerified?: boolean | null;
+  bodyHtml?: string | null;
 }
 
 export const toMsg = (m: ApiMessage): Msg => ({
   id: m.id,
   from: m.direction === "outbound" ? "you" : "company",
   text: m.bodyText,
+  ...(m.bodyHtml ? { html: m.bodyHtml } : {}),
   at: when(m.createdAt),
   ...(m.senderVerified === false ? { unverified: true } : {}),
 });

@@ -126,6 +126,7 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
         from_name: mail.fromName,
         subject: mail.subject,
         body_text: mail.bodyText,
+        body_html: mail.bodyHtml,
         preview: mail.preview,
         provider_message_id: mail.providerMessageId,
         message_id_header: mail.messageIdHeader,

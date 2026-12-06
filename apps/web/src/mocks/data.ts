@@ -4,6 +4,7 @@ export interface Msg {
   id: string;
   from: "company" | "you";
   text: string;
+  html?: string;
   at: string;
   forwarded?: boolean;
   unverified?: boolean;

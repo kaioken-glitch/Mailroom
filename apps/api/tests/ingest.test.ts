@@ -61,6 +61,29 @@ describe("sender verification", () => {
     expect(ok.ok && ok.mail.senderVerified).toBe(true);
     expect(forged.ok && forged.mail.senderVerified).toBe(false);
   });
+  it("keeps safe email markup while stripping executable content and blocking remote images", () => {
+    const parsed = parseInbound(
+      payload({
+        HtmlBody:
+          '<div><img src="https://mail.example/logo.png" alt="Company logo" onerror="alert(1)">' +
+          '<a href="https://example.com/sign-in" style="color:#fff;background-color:#123456;padding:12px 24px">Sign in</a>' +
+          '<script>alert(1)</script><form><input value="unsafe"></form></div>',
+      }),
+      DOMAIN,
+    );
+
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.mail.bodyHtml).toContain('data-remote-src="https://mail.example/logo.png"');
+    expect(parsed.mail.bodyHtml).toContain('alt="Company logo"');
+    expect(parsed.mail.bodyHtml).toContain('href="https://example.com/sign-in"');
+    expect(parsed.mail.bodyHtml).toContain('target="_blank"');
+    expect(parsed.mail.bodyHtml).toContain("padding:12px 24px");
+    expect(parsed.mail.bodyHtml).not.toContain("onerror");
+    expect(parsed.mail.bodyHtml).not.toContain("<script");
+    expect(parsed.mail.bodyHtml).not.toContain("<form");
+    expect(parsed.mail.bodyHtml).not.toContain("<input");
+  });
 });
 
 describe("recipient parsing", () => {
