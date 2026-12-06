@@ -4,6 +4,7 @@ import All from "./pages/All";
 import Companies from "./pages/Companies";
 import SupportComplaints from "./pages/SupportComplaints";
 import UpdatesTracking from "./pages/UpdatesTracking";
+import Other from "./pages/Other";
 import TicketDetail from "./pages/TicketDetail";
 import SettingsPage from "./pages/Settings";
 import RequireAuth from "./components/auth/RequireAuth";
@@ -31,6 +32,7 @@ export default function App() {
               <Route index element={<All />} />
               <Route path="support" element={<SupportComplaints />} />
               <Route path="updates" element={<UpdatesTracking />} />
+              <Route path="other" element={<Other />} />
               <Route path="companies" element={<Companies />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="ticket/:id" element={<TicketDetail />} />

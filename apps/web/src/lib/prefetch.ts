@@ -16,7 +16,7 @@ export const prefetchThread = (id: string) => {
 // Hover on a mouse, press on touch, focus on a keyboard: any of them means "probably going there".
 const onIntent = (run: () => void) => ({ onPointerEnter: run, onPointerDown: run, onFocus: run });
 
-const LIST_ROUTES = new Set(["/", "/support", "/updates"]);
+const LIST_ROUTES = new Set(["/", "/support", "/updates", "/other"]);
 
 /** Spread onto a nav link. Only the pages that show tickets get anything. */
 export const navIntent = (to: string) => (LIST_ROUTES.has(to) ? onIntent(prefetchLists) : {});

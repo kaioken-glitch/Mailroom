@@ -59,11 +59,12 @@ export function RowListSkeleton({ count = 3 }: { count?: number }) {
 /** The conversation page while its messages load. If the list already knows the ticket, the header is real. */
 export function ThreadSkeleton({ ticket }: { ticket: Ticket | null }) {
   const isUpdate = ticket?.category === "updates";
+  const isOther = ticket?.category === "security" || ticket?.category === "promo";
   return (
     <div className="ticket" role="status" aria-label="Loading conversation">
-      <Link to={isUpdate ? "/updates" : "/support"} className="back">
+      <Link to={isOther ? "/other" : isUpdate ? "/updates" : "/support"} className="back">
         <ArrowLeft size={16} aria-hidden />
-        <span>{isUpdate ? "Updates & Tracking" : "Support & Complaints"}</span>
+        <span>{isOther ? "Security & Promotions" : isUpdate ? "Updates & Tracking" : "Support & Complaints"}</span>
       </Link>
 
       <div className="ticket-layout">

@@ -25,11 +25,20 @@ export async function processInbound(deps: ProcessDeps, received: ParsedMail): P
   const { store } = deps;
   let mail = received;
 
-  if (!mail.recipient) return { status: "dropped", reason: "no_app_address" };
+  if (!mail.recipient) {
+    logger.warn({ reason: "no_app_address" }, "inbound mail dropped");
+    return { status: "dropped", reason: "no_app_address" };
+  }
   const userId = await store.findUserIdByUsername(mail.recipient.username);
-  if (!userId) return { status: "dropped", reason: "unknown_recipient" };
+  if (!userId) {
+    logger.warn({ reason: "unknown_recipient" }, "inbound mail dropped");
+    return { status: "dropped", reason: "unknown_recipient" };
+  }
 
-  if (await store.hasMessage(userId, mail.providerMessageId)) return { status: "duplicate" };
+  if (await store.hasMessage(userId, mail.providerMessageId)) {
+    logger.info({ userId }, "inbound mail ignored: already stored");
+    return { status: "duplicate" };
+  }
 
   // Mail relayed through a bulk sender (SendGrid, Zendesk...) fails the strict SPF check even when it is genuine.
   // A sender the user marked safe is accepted instead, unless SPF explicitly failed (which points to forgery).

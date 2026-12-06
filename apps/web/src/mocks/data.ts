@@ -13,7 +13,7 @@ export interface Ticket {
   id: string;
   company: string;
   subject: string;
-  category: "support" | "updates";
+  category: "support" | "updates" | "security" | "promo";
   kind?: Kind;
   status: Status;
   awaiting: "you" | "company" | null;

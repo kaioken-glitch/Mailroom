@@ -33,9 +33,8 @@ export function when(iso: string): string {
   return age < 86_400_000 * 2 ? timeAgo(iso) : dayLabel(iso);
 }
 
-/** Support and update threads become the UI's Ticket. Promo and security get their own lanes later. */
+/** Every thread becomes a Ticket. Security and promo mail is listed on the "Other" page, not on Home. */
 export function toTicket(t: ApiThread): Ticket | null {
-  if (t.category !== "support" && t.category !== "update") return null;
   const unverified = t.senderVerified === false;
   // A display name is free text anyone can set, so an unverified sender is shown by its domain.
   const company = unverified ? t.senderDomain : t.senderName?.trim() || t.senderDomain;
@@ -44,7 +43,7 @@ export function toTicket(t: ApiThread): Ticket | null {
     id: t.id,
     company,
     subject: t.subject.trim() || "(no subject)",
-    category: t.category === "support" ? "support" : "updates",
+    category: t.category === "support" ? "support" : t.category === "update" ? "updates" : t.category,
     status: t.status,
     awaiting: t.awaiting,
     preview: t.preview,

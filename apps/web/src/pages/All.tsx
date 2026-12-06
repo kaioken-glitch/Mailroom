@@ -134,7 +134,7 @@ export default function All() {
 
       <section className="strip">
         <span><strong>Newsletters &amp; Promotions:</strong> {PROMO_COUNT} handled automatically.</span>
-        {PROMO_COUNT > 0 && <button>Review</button>}
+        {PROMO_COUNT > 0 && <Link to="/other" className="link">Review</Link>}
       </section>
     </div>
   );

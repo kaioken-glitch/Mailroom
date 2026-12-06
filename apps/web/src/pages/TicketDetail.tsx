@@ -62,6 +62,19 @@ function Thread({ id }: { id: string }) {
   const status = ticket.status;
 
   const isSupport = ticket.category === "support";
+  const isOther = ticket.category === "security" || ticket.category === "promo";
+  const back = isSupport
+    ? { to: "/support", label: "Support & Complaints" }
+    : isOther
+      ? { to: "/other", label: "Security & Promotions" }
+      : { to: "/updates", label: "Updates & Tracking" };
+  const eyebrow = isSupport
+    ? "Support conversation"
+    : ticket.category === "security"
+      ? "Security message"
+      : ticket.category === "promo"
+        ? "Promotion"
+        : "Company update";
   const real = thread.filter((m) => !m.forwarded);
   const last = real[real.length - 1];
   const ctx: ReplyContext = {
@@ -102,9 +115,9 @@ function Thread({ id }: { id: string }) {
   return (
     <LetterOpen key={ticket.id} sender={ticket.company} enabled={playIntro}>
       <div className="ticket">
-        <Link to={isSupport ? "/support" : "/updates"} className="back">
+        <Link to={back.to} className="back">
           <ArrowLeft size={16} aria-hidden />
-          <span>{isSupport ? "Support & Complaints" : "Updates & Tracking"}</span>
+          <span>{back.label}</span>
         </Link>
 
         <div className="ticket-layout">
@@ -112,7 +125,7 @@ function Thread({ id }: { id: string }) {
             <header className="ticket-head">
               <Avatar name={ticket.company} size={52} />
               <div className="ticket-title">
-                <p className="eyebrow">{isSupport ? "Support conversation" : "Company update"}</p>
+                <p className="eyebrow">{eyebrow}</p>
                 <h1>{ticket.subject}</h1>
                 <p className="muted">{ticket.company} · Last activity {ticket.at}</p>
               </div>
