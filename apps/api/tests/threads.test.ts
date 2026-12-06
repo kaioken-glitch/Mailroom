@@ -76,6 +76,12 @@ function fakeStore() {
       t.status = status;
       return Promise.resolve(t);
     },
+    trustSender: (u, id) => {
+      const t = (owned[u] ?? []).find((x) => x.id === id);
+      if (!t) return Promise.resolve(null);
+      t.senderVerified = true;
+      return Promise.resolve(t);
+    },
     counts: (u) =>
       Promise.resolve({
         support: { open: (owned[u] ?? []).filter((t) => t.category === "support").length, awaitingYou: 1 },
@@ -176,6 +182,18 @@ describe("POST /api/threads/:id/read and PATCH /api/threads/:id", () => {
     expect((await request(app).patch(`/api/threads/${T2}`).set(A).send({ status: "resolved" })).status).toBe(404);
     expect((await request(app).patch(`/api/threads/${T3}`).set(A).send({ status: "resolved" })).status).toBe(404);
     expect((await request(app).patch(`/api/threads/${T1}`).set(A).send({ status: "update" })).status).toBe(400);
+  });
+});
+
+describe("POST /api/threads/:id/trust", () => {
+  it("marks the sender safe for the owner and refuses everyone else", async () => {
+    const { app } = fakeStore();
+    const ok = await request(app).post(`/api/threads/${T1}/trust`).set(A);
+    expect(ok.status).toBe(200);
+    expect(json(ok).thread.senderVerified).toBe(true);
+    expect((await request(app).post(`/api/threads/${T3}/trust`).set(A)).status).toBe(404);
+    expect((await request(app).post(`/api/threads/not-an-id/trust`).set(A)).status).toBe(404);
+    expect((await request(app).post(`/api/threads/${T1}/trust`)).status).toBe(401);
   });
 });
 

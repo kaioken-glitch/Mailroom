@@ -1,5 +1,5 @@
 import { postmarkInbound, type PostmarkInbound } from "../../lib/postmark";
-import { isSenderVerified, trustedSpfHeader } from "./senderAuth";
+import { isSenderVerified, spfExplicitlyFailed, trustedSpfHeader } from "./senderAuth";
 import { sanitizeEmailHtml } from "./sanitizeHtml";
 import type { ParsedMail } from "./types";
 
@@ -75,6 +75,7 @@ export function parseInbound(body: unknown, domain: string): ParseResult {
     if (KEEP_HEADERS.has(name)) headers[name] = h.Value.trim();
   }
 
+  const spf = trustedSpfHeader(p.Headers);
   const text = (p.TextBody?.trim() ? p.TextBody : htmlToText(p.HtmlBody ?? "")).slice(0, MAX_BODY);
   const bodyHtml = p.HtmlBody?.trim() ? sanitizeEmailHtml(p.HtmlBody.slice(0, MAX_BODY)) : null;
   const previewSource = p.StrippedTextReply?.trim() ? p.StrippedTextReply : text;
@@ -95,7 +96,8 @@ export function parseInbound(body: unknown, domain: string): ParseResult {
       bodyHtml,
       preview: oneLine(previewSource, 160),
       receivedAt: date && !Number.isNaN(date.getTime()) ? date.toISOString() : new Date().toISOString(),
-      senderVerified: isSenderVerified(trustedSpfHeader(p.Headers), fromEmail),
+      senderVerified: isSenderVerified(spf, fromEmail),
+      spfFailed: spfExplicitlyFailed(spf),
       headers,
       attachments: p.Attachments.map((a) => ({ name: a.Name, contentType: a.ContentType, size: a.ContentLength })),
     },

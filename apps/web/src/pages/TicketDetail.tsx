@@ -28,12 +28,13 @@ function readOpened(): string[] {
 
 function Thread({ id }: { id: string }) {
   const { user } = useAuth();
-  const { ticket, messages: thread, lastMessageAt, state, setStatus: saveStatus, sendReply } = useThread(
+  const { ticket, messages: thread, lastMessageAt, state, setStatus: saveStatus, sendReply, trustSender } = useThread(
     id,
     loadSettings().undoSendSeconds,
   );
   const [sendError, setSendError] = useState<string | null>(null);
   const [pendingLink, setPendingLink] = useState<PendingLink | null>(null);
+  const [trusting, setTrusting] = useState(false);
 
   // Hooks must all run on every render, so these stay above the early returns below.
   const [playIntro] = useState(() => !readOpened().includes(id));
@@ -72,9 +73,17 @@ function Thread({ id }: { id: string }) {
     awaiting: status === "resolved" ? null : last?.from === "you" ? "company" : "you",
   };
 
+  const markSafe = () => {
+    setTrusting(true);
+    setSendError(null);
+    trustSender()
+      .catch(() => setSendError("Couldn't save that. Try again."))
+      .finally(() => setTrusting(false));
+  };
+
   const send = (text: string) => {
     setSendError(null);
-    sendReply(text).catch((e: Error) => setSendError(e.message));
+    sendReply(text).catch((e: Error) => setSendError(`Reply not sent: ${e.message}`));
   };
 
   // Catch clicks on any web link inside the messages and show the link check first.
@@ -110,10 +119,15 @@ function Thread({ id }: { id: string }) {
             </header>
 
             {ticket.unverified && (
-              <p className="unverified-note" role="note">
-                We couldn’t confirm who sent this. Don’t click links or share codes, payment details or
-                passwords unless you’re sure it’s really {ticket.company}.
-              </p>
+              <div className="unverified-note" role="note">
+                <p>
+                  We couldn’t confirm who sent this. Don’t click links or share codes, payment details or
+                  passwords unless you’re sure it’s really {ticket.company}.
+                </p>
+                <button type="button" className="btn btn-ghost unverified-action" onClick={markSafe} disabled={trusting}>
+                  {trusting ? "Saving…" : "I know this sender"}
+                </button>
+              </div>
             )}
 
             <section className="ticket-status-panel" aria-label="Ticket status">
@@ -148,7 +162,7 @@ function Thread({ id }: { id: string }) {
               </div>
             </section>
 
-            {sendError && <p className="muted" role="alert">Reply not sent: {sendError}</p>}
+            {sendError && <p className="muted" role="alert">{sendError}</p>}
             {isSupport && <ReplyBox ctx={ctx} onSend={send} />}
           </div>
 

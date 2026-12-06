@@ -81,6 +81,17 @@ export function createThreadsRouter({ authenticate, store }: ThreadsRouteDeps): 
     res.status(204).end();
   });
 
+  // "Mark as safe": trusts this sender address for future mail and clears the unverified warning.
+  router.post("/:id/trust", async (req, res) => {
+    const id = idParam.safeParse(req.params.id);
+    const thread = id.success ? await store.trustSender(currentUser(res).id, id.data) : null;
+    if (!thread) {
+      res.status(404).json({ error: "Thread not found" });
+      return;
+    }
+    res.json({ thread });
+  });
+
   router.patch("/:id", async (req, res) => {
     const id = idParam.safeParse(req.params.id);
     const body = statusBody.safeParse(req.body);

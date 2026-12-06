@@ -24,6 +24,11 @@ export function trustedSpfHeader(headers: RawHeaders): string | null {
   return null;
 }
 
+/** True only when SPF explicitly failed or softfailed. A missing or neutral result is not a failure. */
+export function spfExplicitlyFailed(spf: string | null): boolean {
+  return Boolean(spf && /^\s*(fail|softfail)\b/i.test(spf));
+}
+
 /**
  * SPF must pass AND the domain it checked (the envelope sender) must match the From domain,
  * otherwise anyone could pass SPF on their own domain and still write any From line they like.

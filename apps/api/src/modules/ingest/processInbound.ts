@@ -9,19 +9,33 @@ export type IngestResult =
   | { status: "duplicate" }
   | { status: "stored"; threadId: string; category: string; newThread: boolean };
 
+export interface ProcessDeps {
+  store: IngestStore;
+  now?: Date;
+  /** Called after a security mail (login code, reset link) is stored. Failures are logged, never thrown. */
+  onSecurityMail?: (info: { userId: string; mail: ParsedMail }) => Promise<void>;
+}
+
 /**
  * Handles one inbound mail. Permanent problems (unknown address) resolve normally so Postmark
  * stops retrying; transient ones (database down) throw, so the webhook returns 5xx and Postmark retries.
  * Logs ids and categories only, never addresses, subjects or bodies.
  */
-export async function processInbound(deps: { store: IngestStore; now?: Date }, mail: ParsedMail): Promise<IngestResult> {
+export async function processInbound(deps: ProcessDeps, received: ParsedMail): Promise<IngestResult> {
   const { store } = deps;
+  let mail = received;
 
   if (!mail.recipient) return { status: "dropped", reason: "no_app_address" };
   const userId = await store.findUserIdByUsername(mail.recipient.username);
   if (!userId) return { status: "dropped", reason: "unknown_recipient" };
 
   if (await store.hasMessage(userId, mail.providerMessageId)) return { status: "duplicate" };
+
+  // Mail relayed through a bulk sender (SendGrid, Zendesk...) fails the strict SPF check even when it is genuine.
+  // A sender the user marked safe is accepted instead, unless SPF explicitly failed (which points to forgery).
+  if (!mail.senderVerified && !mail.spfFailed && (await store.isTrustedSender(userId, mail.fromEmail))) {
+    mail = { ...mail, senderVerified: true };
+  }
 
   // An unverified From line must not borrow a saved company's name, logo or settings.
   const { company, senderDomain } = mail.senderVerified
@@ -62,5 +76,15 @@ export async function processInbound(deps: { store: IngestStore; now?: Date }, m
   }
 
   logger.info({ userId, threadId: thread.id, category, reason, newThread: !existing, senderVerified: mail.senderVerified }, "inbound mail stored");
+
+  // Codes and sign-in links are time-critical, so they are also sent to the user's personal inbox.
+  // The mail is already stored, so a send failure must not make Postmark retry the webhook.
+  if (category === "security" && deps.onSecurityMail) {
+    try {
+      await deps.onSecurityMail({ userId, mail });
+    } catch (err) {
+      logger.warn({ err, userId, threadId: thread.id }, "security mail forward failed");
+    }
+  }
   return { status: "stored", threadId: thread.id, category, newThread: !existing };
 }

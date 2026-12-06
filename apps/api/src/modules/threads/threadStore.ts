@@ -181,6 +181,41 @@ export function createSupabaseThreadStore(
       return data?.length ? one(userId, threadId) : null;
     },
 
+    async trustSender(userId, threadId) {
+      const { data, error } = await sb.from("threads").select("sender_email").eq("id", threadId).eq("user_id", userId).maybeSingle();
+      if (error) throw fail(error);
+      if (!data) return null;
+      const email = z.object({ sender_email: z.string() }).parse(data).sender_email.trim().toLowerCase();
+
+      const saved = await sb.from("trusted_senders").upsert({ user_id: userId, email }, { onConflict: "user_id,email" });
+      if (saved.error) throw fail(saved.error);
+
+      // The user vouched for this address, so its messages in this thread stop being flagged.
+      const fixed = await sb
+        .from("messages")
+        .update({ sender_verified: true })
+        .eq("user_id", userId)
+        .eq("thread_id", threadId)
+        .eq("direction", "inbound")
+        .eq("from_email", email);
+      if (fixed.error) throw fail(fixed.error);
+
+      // A different, still-unverified sender in the same thread keeps the whole thread flagged.
+      const left = await sb
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("thread_id", threadId)
+        .eq("direction", "inbound")
+        .eq("sender_verified", false);
+      if (left.error) throw fail(left.error);
+      if ((left.count ?? 0) === 0) {
+        const t = await sb.from("threads").update({ sender_verified: true }).eq("id", threadId).eq("user_id", userId);
+        if (t.error) throw fail(t.error);
+      }
+      return one(userId, threadId);
+    },
+
     async counts(userId): Promise<ThreadCounts> {
       const cat = (c: Category) => count((q) => q.eq("user_id", userId).eq("category", c));
       const [open, awaitingYou, update, promo, security, unread] = await Promise.all([

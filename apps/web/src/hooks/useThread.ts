@@ -59,6 +59,15 @@ export function useThread(id: string, undoSeconds: 0 | 5 | 10 | 30) {
     [id],
   );
 
+  /** "Mark as safe": the server trusts this sender address from now on and clears the warning. */
+  const trustSender = useCallback(async () => {
+    const res = await apiFetch<{ thread: ApiThread }>(`/api/threads/${id}/trust`, { method: "POST" });
+    queryClient.setQueryData(threadOptions(id).queryKey, (d) => (d ? { ...d, thread: res.thread } : d));
+    // Messages carry their own flag, so reload them too.
+    void queryClient.invalidateQueries({ queryKey: threadOptions(id).queryKey });
+    void refreshLists();
+  }, [id]);
+
   const sendReply = useCallback(
     async (text: string) => {
       const optimistic: Msg = { id: crypto.randomUUID(), from: "you", text, at: "Just now" };
@@ -88,5 +97,5 @@ export function useThread(id: string, undoSeconds: 0 | 5 | 10 | 30) {
   const state = query.isPending ? "loading" : query.isError ? (statusOf(query.error) === 404 ? "missing" : "failed") : "ready";
   const ticket: Ticket | null = query.data ? toTicket(query.data.thread) : null;
   const messages: Msg[] = [...server.map(toMsg), ...waiting];
-  return { ticket, messages, lastMessageAt: query.data?.thread.lastMessageAt ?? null, state, setStatus, sendReply } as const;
+  return { ticket, messages, lastMessageAt: query.data?.thread.lastMessageAt ?? null, state, setStatus, sendReply, trustSender } as const;
 }

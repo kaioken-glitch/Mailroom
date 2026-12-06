@@ -22,7 +22,9 @@
 .ticket-title > .muted { margin-top: 0.25rem; font-size: 0.8125rem; }
 
 /* ---------- Unverified notice ---------- */
-.unverified-note { padding: 0.625rem 0.875rem; border-radius: 10px; font-size: 0.875rem; line-height: 1.45; }
+.unverified-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.625rem 0.875rem; border-radius: 10px; font-size: 0.875rem; line-height: 1.45; }
+.unverified-note > p { flex: 1 1 18rem; min-width: 0; }
+.unverified-action { min-height: 34px; padding: 0 0.75rem; font-size: 0.8125rem; }
 
 /* ---------- Status: one compact strip ---------- */
 .ticket-status-panel,

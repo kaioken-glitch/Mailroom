@@ -4,16 +4,17 @@ import { logger } from "../lib/logger";
 import { verifyWebhook } from "../middleware/verifyWebhook";
 import { parseInbound } from "../modules/ingest/parse";
 import { processInbound } from "../modules/ingest/processInbound";
-import type { IngestStore } from "../modules/ingest/types";
+import type { IngestStore, ParsedMail } from "../modules/ingest/types";
 
 export interface InboundRouteDeps {
   store: IngestStore;
   domain: string;
   user: string;
   pass: string;
+  onSecurityMail?: (info: { userId: string; mail: ParsedMail }) => Promise<void>;
 }
 
-export function createInboundRouter({ store, domain, user, pass }: InboundRouteDeps): Router {
+export function createInboundRouter({ store, domain, user, pass, onSecurityMail }: InboundRouteDeps): Router {
   const router = Router();
 
   // Wrong passwords are what an attacker produces, so only failed requests count. A valid
@@ -41,7 +42,7 @@ export function createInboundRouter({ store, domain, user, pass }: InboundRouteD
       return;
     }
     // Throws on transient failures; Express turns that into a 500 and Postmark retries.
-    const result = await processInbound({ store }, parsed.mail);
+    const result = await processInbound({ store, ...(onSecurityMail ? { onSecurityMail } : {}) }, parsed.mail);
     res.status(200).json(result);
   });
 

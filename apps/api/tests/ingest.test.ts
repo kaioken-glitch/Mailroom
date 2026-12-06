@@ -5,6 +5,7 @@ import { parseInbound } from "../src/modules/ingest/parse";
 import { processInbound } from "../src/modules/ingest/processInbound";
 import { isSenderVerified, trustedSpfHeader } from "../src/modules/ingest/senderAuth";
 import { createSupabaseIngestStore } from "../src/modules/ingest/ingestStore";
+import { createSecurityForwarder } from "../src/modules/notify";
 import type { IngestStore, NewThread, ParsedMail, ThreadRef } from "../src/modules/ingest/types";
 import { createInboundRouter } from "../src/routes/webhooks.inbound";
 
@@ -121,11 +122,13 @@ describe("username lookup", () => {
 function memoryStore() {
   const threads: (ThreadRef & { userId: string; senderDomain: string; normalizedSubject: string; verified: boolean | null; companyId: string | null })[] = [];
   const inserted: NewThread[] = [];
+  const trustedEmails = new Set<string>();
   const store: IngestStore = {
     findUserIdByUsername: (u) => Promise.resolve(u === "alex" ? "user-1" : null),
     findCompaniesByDomains: (_u, domains) =>
       Promise.resolve(domains.includes("jumia.co.ke") ? [{ id: "c1", name: "Jumia", domain: "jumia.co.ke" }] : []),
     hasMessage: () => Promise.resolve(false),
+    isTrustedSender: (_u, email) => Promise.resolve(trustedEmails.has(email)),
     findThreadByToken: (u, token) => Promise.resolve(threads.find((t) => t.userId === u && t.id === `tok:${token}`) ?? null),
     findThreadByMessageIds: () => Promise.resolve(null),
     findRecentThread: ({ userId, senderDomain, normalizedSubject }) =>
@@ -143,7 +146,7 @@ function memoryStore() {
       return Promise.resolve();
     },
   };
-  return { store, threads, inserted };
+  return { store, threads, inserted, trustedEmails };
 }
 
 const mail = (over: Partial<ParsedMail> = {}): ParsedMail => {
@@ -183,6 +186,70 @@ describe("processInbound with unverified senders", () => {
     );
     expect(r).toMatchObject({ status: "stored", newThread: false });
     expect(threads[0]?.verified).toBe(false);
+  });
+});
+
+describe("trusted senders", () => {
+  it("accepts a user-trusted sender whose mail is relayed (SPF not aligned) and links it to the company", async () => {
+    const { store, inserted, trustedEmails } = memoryStore();
+    trustedEmails.add("support@jumia.co.ke");
+    await processInbound({ store }, mail({ providerMessageId: "relayed", senderVerified: false }));
+    expect(inserted[0]).toMatchObject({ companyId: "c1", senderVerified: true });
+  });
+
+  it("does not trust anyone who was not marked safe", async () => {
+    const { store, inserted } = memoryStore();
+    await processInbound({ store }, mail({ providerMessageId: "stranger", senderVerified: false }));
+    expect(inserted[0]).toMatchObject({ companyId: null, senderVerified: false });
+  });
+
+  it("ignores the trust list when SPF explicitly failed (likely forged)", async () => {
+    const { store, inserted, trustedEmails } = memoryStore();
+    trustedEmails.add("support@jumia.co.ke");
+    await processInbound({ store }, mail({ providerMessageId: "forged", senderVerified: false, spfFailed: true }));
+    expect(inserted[0]).toMatchObject({ senderVerified: false });
+  });
+
+  it("parses an explicit SPF fail as failed, and a missing result as not failed", () => {
+    const failed = parseInbound(payload({ Headers: [{ Name: "Received-SPF", Value: "Fail envelope-from=a@evil.example" }] }), DOMAIN);
+    const none = parseInbound(payload({ Headers: [] }), DOMAIN);
+    expect(failed.ok && failed.mail.spfFailed).toBe(true);
+    expect(none.ok && none.mail.spfFailed).toBe(false);
+  });
+});
+
+describe("security mail forwarding", () => {
+  const sec = () => mail({ providerMessageId: "sec", subject: "Your verification code", bodyText: "Your code is 123456" });
+
+  it("calls the forward hook for security mail only", async () => {
+    const { store } = memoryStore();
+    const seen: string[] = [];
+    const onSecurityMail = (i: { mail: ParsedMail }) => (seen.push(i.mail.subject), Promise.resolve());
+    await processInbound({ store, onSecurityMail }, sec());
+    await processInbound({ store, onSecurityMail }, mail({ providerMessageId: "other" }));
+    expect(seen).toEqual(["Your verification code"]);
+  });
+
+  it("still stores the mail when the forward fails", async () => {
+    const { store } = memoryStore();
+    const r = await processInbound({ store, onSecurityMail: () => Promise.reject(new Error("smtp down")) }, sec());
+    expect(r).toMatchObject({ status: "stored", category: "security" });
+  });
+
+  it("sends plain text to the user's address and warns when the sender is unverified", async () => {
+    const sent: { to: string; subject: string; textBody: string }[] = [];
+    const forward = createSecurityForwarder({
+      mailer: { send: (e) => (sent.push(e), Promise.resolve({ providerMessageId: "x" })) },
+      resolveEmail: (u) => Promise.resolve(u === "user-1" ? "me@gmail.com" : null),
+      from: "security@in.example.com",
+    });
+    await forward({ userId: "user-1", mail: { ...sec(), senderVerified: false } });
+    await forward({ userId: "nobody", mail: sec() });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ to: "me@gmail.com" });
+    expect(sent[0]?.subject).toContain("unverified");
+    expect(sent[0]?.textBody).toContain("Your code is 123456");
+    expect(sent[0]?.textBody).toContain("could not confirm who sent");
   });
 });
 

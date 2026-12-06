@@ -65,6 +65,8 @@ export interface ThreadReadStore {
   markRead(userId: string, threadId: string): Promise<void>;
   /** Only support threads can be resolved or reopened. Returns null if not found or not a support thread. */
   setStatus(userId: string, threadId: string, status: "open" | "resolved"): Promise<ThreadSummary | null>;
+  /** Marks the thread's sender address as safe. Returns null if the thread isn't the user's. */
+  trustSender(userId: string, threadId: string): Promise<ThreadSummary | null>;
   counts(userId: string): Promise<ThreadCounts>;
   companySummaries(userId: string): Promise<CompanySummary[]>;
 }

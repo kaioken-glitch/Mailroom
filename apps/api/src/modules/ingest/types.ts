@@ -21,6 +21,8 @@ export interface ParsedMail {
    * Anything else (no result, fail, or a different domain) is false: the From line may be forged.
    */
   senderVerified: boolean;
+  /** True when Postmark's SPF check explicitly failed or softfailed. A user-trusted sender is never accepted then. */
+  spfFailed?: boolean;
   /** Lower-cased header names. Only the ones the classifier needs. */
   headers: Record<string, string>;
   attachments: { name: string; contentType: string; size: number }[];
@@ -64,6 +66,8 @@ export interface IngestStore {
   /** The user's own companies only; companies are per-user rows. */
   findCompaniesByDomains(userId: string, domains: string[]): Promise<CompanyRow[]>;
   hasMessage(userId: string, providerMessageId: string): Promise<boolean>;
+  /** True when the user marked this exact sender address as safe. */
+  isTrustedSender(userId: string, email: string): Promise<boolean>;
   findThreadByToken(userId: string, token: string): Promise<ThreadRef | null>;
   /** Matches earlier messages by Message-ID header (full ids) or by provider id (the part before "@"). */
   findThreadByMessageIds(userId: string, ids: string[]): Promise<ThreadRef | null>;

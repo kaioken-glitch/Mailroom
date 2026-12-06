@@ -34,6 +34,17 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
       return z.array(companyRow).parse(data ?? []);
     },
 
+    async isTrustedSender(userId, email) {
+      const { data, error } = await sb
+        .from("trusted_senders")
+        .select("email")
+        .eq("user_id", userId)
+        .eq("email", email.toLowerCase())
+        .limit(1);
+      if (error) throw fail(error);
+      return (data?.length ?? 0) > 0;
+    },
+
     async hasMessage(userId, providerMessageId) {
       const { data, error } = await sb
         .from("messages")
