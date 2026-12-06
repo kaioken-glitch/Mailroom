@@ -159,7 +159,7 @@ function Thread({ id }: { id: string }) {
                 </div>
                 <span className={`ticket-status-label ${status}`}>{status === "open" ? "Open" : status === "update" ? "Update" : "Resolved"}</span>
               </div>
-              <StatusStepper status={status} onChange={(s) => { if (s !== "update") void saveStatus(s); }} />
+              {isSupport && <StatusStepper status={status} onChange={(s) => { if (s !== "update") void saveStatus(s); }} />}
             </section>
 
             <section className="conversation-panel" aria-label="Conversation messages">

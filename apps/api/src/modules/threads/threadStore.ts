@@ -65,26 +65,19 @@ export function createSupabaseThreadStore(
   sb: SupabaseClient,
   options: { lookupInboundHtml?: InboundHtmlLookup } = {},
 ): ThreadReadStore {
-  // thread_list is a view, so the verification flag is read from the threads table and merged in.
-  const withVerified = async (userId: string, rows: ThreadSummary[]): Promise<ThreadSummary[]> => {
-    if (!rows.length) return rows;
-    const { data, error } = await sb
-      .from("threads")
-      .select("id, sender_verified")
-      .eq("user_id", userId)
-      .in("id", rows.map((r) => r.id));
-    if (error) throw fail(error);
-    const flags = new Map(
-      z.array(z.object({ id: z.string(), sender_verified: z.boolean().nullable() })).parse(data ?? []).map((r) => [r.id, r.sender_verified]),
-    );
-    return rows.map((r) => ({ ...r, senderVerified: flags.get(r.id) ?? null }));
-  };
+  // thread_list is a view without the verification flag, so the flag is read from the threads table.
+  // Both reads run at the same time: one round trip of waiting instead of two.
+  const flagRow = z.object({ id: z.string(), sender_verified: z.boolean().nullable() });
 
   const one = async (userId: string, threadId: string): Promise<ThreadSummary | null> => {
-    const { data, error } = await sb.from("thread_list").select(COLUMNS).eq("user_id", userId).eq("id", threadId).maybeSingle();
-    if (error) throw fail(error);
-    if (!data) return null;
-    return (await withVerified(userId, [toSummary(listRow.parse(data))]))[0] ?? null;
+    const [view, flag] = await Promise.all([
+      sb.from("thread_list").select(COLUMNS).eq("user_id", userId).eq("id", threadId).maybeSingle(),
+      sb.from("threads").select("id, sender_verified").eq("user_id", userId).eq("id", threadId).maybeSingle(),
+    ]);
+    if (view.error) throw fail(view.error);
+    if (flag.error) throw fail(flag.error);
+    if (!view.data) return null;
+    return { ...toSummary(listRow.parse(view.data)), senderVerified: flag.data ? flagRow.parse(flag.data).sender_verified : null };
   };
 
   const count = async (build: (q: ReturnType<typeof base>) => ReturnType<typeof base>): Promise<number> => {
@@ -92,17 +85,33 @@ export function createSupabaseThreadStore(
     if (error) throw fail(error);
     return n ?? 0;
   };
+  let countsRpc = true;
   const base = () => sb.from("threads").select("id", { count: "exact", head: true });
 
   return {
     async listThreads(userId, f: ThreadFilter) {
       let q = sb.from("thread_list").select(COLUMNS).eq("user_id", userId);
-      if (f.category) q = q.eq("category", f.category);
-      if (f.status) q = q.eq("status", f.status);
-      if (f.before) q = q.lt("last_message_at", f.before);
-      const { data, error } = await q.order("last_message_at", { ascending: false }).limit(f.limit);
-      if (error) throw fail(error);
-      return withVerified(userId, z.array(listRow).parse(data ?? []).map(toSummary));
+      let flags = sb.from("threads").select("id, sender_verified").eq("user_id", userId);
+      if (f.category) {
+        q = q.eq("category", f.category);
+        flags = flags.eq("category", f.category);
+      }
+      if (f.status) {
+        q = q.eq("status", f.status);
+        flags = flags.eq("status", f.status);
+      }
+      if (f.before) {
+        q = q.lt("last_message_at", f.before);
+        flags = flags.lt("last_message_at", f.before);
+      }
+      const [list, flagRows] = await Promise.all([
+        q.order("last_message_at", { ascending: false }).limit(f.limit),
+        flags.order("last_message_at", { ascending: false }).limit(f.limit),
+      ]);
+      if (list.error) throw fail(list.error);
+      if (flagRows.error) throw fail(flagRows.error);
+      const verified = new Map(z.array(flagRow).parse(flagRows.data ?? []).map((r) => [r.id, r.sender_verified]));
+      return z.array(listRow).parse(list.data ?? []).map((r) => ({ ...toSummary(r), senderVerified: verified.get(r.id) ?? null }));
     },
 
     getThread: one,
@@ -217,6 +226,29 @@ export function createSupabaseThreadStore(
     },
 
     async counts(userId): Promise<ThreadCounts> {
+      // One database call instead of six. Falls back to the slow path until sql/008 has been run.
+      if (countsRpc) {
+        const fast = await sb.rpc("thread_counts", { p_user: userId });
+        const parsed = fast.error
+          ? null
+          : z
+              .object({
+                open: z.coerce.number(),
+                awaitingYou: z.coerce.number(),
+                update: z.coerce.number(),
+                promo: z.coerce.number(),
+                security: z.coerce.number(),
+                unread: z.coerce.number(),
+              })
+              .safeParse(fast.data);
+        if (parsed?.success) {
+          const c = parsed.data;
+          return { support: { open: c.open, awaitingYou: c.awaitingYou }, update: c.update, promo: c.promo, security: c.security, unreadMessages: c.unread };
+        }
+        countsRpc = false;
+        logger.warn({ err: fast.error }, "thread_counts() unavailable; using the slower count queries (run sql/008)");
+      }
+
       const cat = (c: Category) => count((q) => q.eq("user_id", userId).eq("category", c));
       const [open, awaitingYou, update, promo, security, unread] = await Promise.all([
         count((q) => q.eq("user_id", userId).eq("category", "support").eq("status", "open")),

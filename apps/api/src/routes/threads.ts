@@ -61,12 +61,13 @@ export function createThreadsRouter({ authenticate, store }: ThreadsRouteDeps): 
       return;
     }
     const userId = currentUser(res).id;
-    const thread = await store.getThread(userId, id.data);
+    // Both reads filter by user, so they can safely run together: one wait instead of two.
+    const [thread, messages] = await Promise.all([store.getThread(userId, id.data), store.listMessages(userId, id.data)]);
     if (!thread) {
       res.status(404).json({ error: "Thread not found" });
       return;
     }
-    res.json({ thread, messages: await store.listMessages(userId, id.data) });
+    res.json({ thread, messages });
   });
 
   // Opening a thread in the UI calls this. Kept separate so a plain GET never changes data.
