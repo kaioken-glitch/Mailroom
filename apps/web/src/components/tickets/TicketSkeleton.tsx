@@ -4,32 +4,25 @@ import type { Ticket } from "../../mocks/data";
 import Avatar from "../ui/Avatar";
 import "./skeleton.css";
 
-// Long enough to fill two lines of the narrowest card.
-const FILLER = "Loading the latest message from this conversation so the card keeps its size while it arrives here";
-
-/** Same markup as TicketCard, with see-through text, so it has exactly the same height. */
+/** Same markup as TicketCard, with see-through text, so it has the same height. */
 export function TicketCardSkeleton() {
   return (
-    <div className="card is-skeleton" aria-hidden="true">
-      <span className="sk" style={{ width: 48, height: 48, marginTop: "0.125rem" }} />
-      <div className="card-body">
-        <div className="card-top">
-          <span className="card-company sk-text">Company name</span>
-          <time className="card-time sk-text">2h ago</time>
-        </div>
-        <strong className="card-subject sk-text">Subject of the conversation</strong>
-        <p className="card-preview sk-text">{FILLER}</p>
-        <div className="card-foot">
-          <span className="sk-text">Awaiting your reply</span>
-        </div>
+    <div className="mail-row is-skeleton" aria-hidden="true">
+      <span className="mail-dot" />
+      <span className="sk" style={{ width: 40, height: 40 }} />
+      <div className="mail-main">
+        <div className="mail-line"><span className="mail-from sk-text">Company name</span></div>
+        <p className="mail-sub sk-text">Subject of the conversation and a short preview of the latest message</p>
+        <div className="mail-tags"><span className="sk-text">Reply needed</span></div>
       </div>
+      <time className="mail-time sk-text">2h ago</time>
     </div>
   );
 }
 
 export function TicketListSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="inbox" role="status" aria-label="Loading tickets">
+    <div className="mail-list" role="status" aria-label="Loading tickets">
       {Array.from({ length: count }, (_, i) => <TicketCardSkeleton key={i} />)}
     </div>
   );
@@ -38,11 +31,14 @@ export function TicketListSkeleton({ count = 3 }: { count?: number }) {
 export function TicketRowSkeleton() {
   return (
     <li aria-hidden="true">
-      <div className="row is-skeleton">
-        <span className="sk" style={{ width: 30, height: 30 }} />
-        <strong className="sk-text">Company</strong>
-        <span className="row-text sk-text">Loading the latest update from this company</span>
-        <time className="sk-text">2h ago</time>
+      <div className="mail-row compact is-skeleton">
+        <span className="mail-dot" />
+        <span className="sk" style={{ width: 36, height: 36 }} />
+        <div className="mail-main">
+          <div className="mail-line"><span className="mail-from sk-text">Company</span></div>
+          <p className="mail-sub sk-text">Loading the latest update from this company</p>
+        </div>
+        <time className="mail-time sk-text">2h ago</time>
       </div>
     </li>
   );
@@ -50,7 +46,7 @@ export function TicketRowSkeleton() {
 
 export function RowListSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <ul className="rows" role="status" aria-label="Loading updates">
+    <ul className="mail-list" role="status" aria-label="Loading updates">
       {Array.from({ length: count }, (_, i) => <TicketRowSkeleton key={i} />)}
     </ul>
   );
