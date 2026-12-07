@@ -9,12 +9,16 @@ import StatusStepper from "../components/tickets/StatusStepper";
 import { LinkCheckpoint } from "../components/tickets/LinkCheckpoint";
 import type { PendingLink } from "../components/tickets/LinkCheckpoint";
 import { useAuth } from "../hooks/useAuth";
+import { threadsOptions } from "../hooks/useThreads";
 import { useThread } from "../hooks/useThread";
+import { queryClient } from "../lib/queryClient";
 import type { ReplyContext } from "../lib/replies";
 import { loadSettings } from "../lib/settings";
-import { daysSince } from "../lib/threads";
+import { daysSince, toTicket } from "../lib/threads";
 import { displayName } from "../lib/user";
+import type { Ticket } from "../mocks/data";
 import { LetterOpen } from "../components/LetterOpen";
+import { EnvelopeLoader } from "../components/Enveloper Loader";
 
 const OPENED_KEY = "mailroom:opened-letters";
 
@@ -24,6 +28,12 @@ function readOpened(): string[] {
   } catch {
     return [];
   }
+}
+
+/** The ticket as the list already knows it, so the loader can show the sender's logo. */
+function knownTicket(id: string): Ticket | null {
+  const found = queryClient.getQueryData(threadsOptions.queryKey)?.threads.find((t) => t.id === id);
+  return found ? toTicket(found) : null;
 }
 
 function Thread({ id }: { id: string }) {
@@ -50,7 +60,7 @@ function Thread({ id }: { id: string }) {
     }
   }, [id]);
 
-  if (state === "loading") return <p className="muted">Loading conversation…</p>;
+  if (state === "loading") return <EnvelopeLoader sender={knownTicket(id)?.company} />;
   if (state === "failed") return <p>Couldn't reach the server. <Link to="/" className="link">Back to All</Link></p>;
   if (!ticket) {
     return (
