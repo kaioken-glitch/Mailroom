@@ -5,14 +5,18 @@
    Surfaces: bg < surface < surface-2.
 
    Themes (set on <html data-theme="...">; "system" = no attribute):
-     light      clean SaaS, cobalt          Inter
-     navy       DEFAULT: navy + gold        Manrope
-     dark       clean SaaS, ink blue        Manrope
-     mailroom   print style, kraft + navy   Newsreader headings
-     blueprint  print style, blue           Lexend
-     daylight   print style, black + white  Atkinson Hyperlegible
-     macos      liquid glass, cool neutral  SF system
-     windows    Fluent blue, soft surfaces  Segoe UI
+     light           clean SaaS, cobalt          Inter
+     navy            DEFAULT: navy + gold        Manrope
+     dark            clean SaaS, ink blue        Manrope
+     mailroom        print style, kraft + navy   Newsreader headings
+     blueprint       print style, blue           Lexend
+     daylight        print style, black + white  Atkinson Hyperlegible
+     macos           liquid glass, cool neutral  SF system
+     windows         Fluent blue, soft surfaces  Segoe UI
+     apple-modern    soft light, system blue     Inter
+     ocean-breeze    pale blue, deep navy        Inter
+     earthy-minimal  cream + forest green        Inter
+     midnight-neon   dark violet, cyan accent    Inter
    Print-style themes also get data-style="print" (see Themes.css). */
 
 /* ---------- Light (default, and "system" when the OS is light) ---------- */
@@ -190,4 +194,106 @@
   --radius: 10px;
   --font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ===== New palettes (from the figma.tutors series) ===== */
+
+/* Apple Modern */
+:root[data-theme="apple-modern"] {
+  color-scheme: light;
+  --bg: #F5F5F7;
+  --surface: #FFFFFF;
+  --surface-2: #EDEDF0;
+  --text: #1D1D1F;
+  --muted: #6E6E73;          /* #AAAAAA fails contrast as text, so it's used for borders only */
+  --border: #D2D2D7;
+  --primary: #007AFF;
+  --primary-strong: #0062CC;
+  --on-primary: #FFFFFF;
+  --accent: #5AC8FA;         /* my pick: Apple's system cyan, not in the slide */
+  --tile-l: 0.5;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgb(15 23 42 / .05), 0 14px 30px -12px rgb(0 0 0 / .16);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / .06), 0 22px 40px -14px rgb(0 0 0 / .22);
+  --hl: rgb(255 255 255 / .85);
+}
+
+/* Ocean Breeze */
+:root[data-theme="ocean-breeze"] {
+  color-scheme: light;
+  --bg: #E8F6FF;
+  --surface: #FFFFFF;
+  --surface-2: #DCEEFB;
+  --text: #0B2A5B;
+  --muted: #4A6FA5;
+  --border: #C5DFF2;
+  --primary: #0B3D91;
+  --primary-strong: #082E6E;
+  --on-primary: #FFFFFF;
+  --accent: #3BA7F2;         /* #7FE7D6 mint is too pale for text, so fills/badges only */
+  --tile-l: 0.5;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgb(11 61 145 / .06), 0 14px 30px -12px rgb(11 61 145 / .26);
+  --shadow-lift: 0 2px 4px rgb(11 61 145 / .08), 0 22px 40px -14px rgb(11 61 145 / .34);
+  --hl: rgb(255 255 255 / .85);
+}
+
+/* Earthy Minimal */
+:root[data-theme="earthy-minimal"] {
+  color-scheme: light;
+  --bg: #F8F6EE;
+  --surface: #FFFFFF;
+  --surface-2: #EFEADC;
+  --text: #2E3A2F;
+  --muted: #5E6B55;
+  --border: #D9C9B2;
+  --primary: #2E3A2F;
+  --primary-strong: #1F2920;
+  --on-primary: #F8F6EE;
+  --accent: #C96F4F;
+  --tile-l: 0.48;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgb(46 58 47 / .06), 0 14px 30px -12px rgb(46 58 47 / .22);
+  --shadow-lift: 0 2px 4px rgb(46 58 47 / .08), 0 22px 40px -14px rgb(46 58 47 / .3);
+  --hl: rgb(255 255 255 / .85);
+}
+
+/* Midnight Neon (dark) */
+:root[data-theme="midnight-neon"] {
+  color-scheme: dark;
+  --bg: #0F172A;
+  --surface: #19223F;        /* my addition: cards need to sit above the bg */
+  --surface-2: #232E52;
+  --text: #EDE9FE;
+  --muted: #A8B0D0;
+  --border: #2D3A63;
+  --primary: #A78BFA;        /* #7C3AED is too dark for links/text on this bg, so it's the tertiary instead */
+  --primary-strong: #BBA5FC;
+  --on-primary: #0F172A;
+  --accent: #22D3EE;
+  --tile-l: 0.56;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 14px 30px -12px rgb(124 58 237 / .4);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / .35), 0 22px 40px -14px rgb(124 58 237 / .55);
+  --hl: rgb(255 255 255 / .05);
+}
+
+/* Status colours: light palettes */
+:root:is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"]) {
+  --needs: #F59E0B;
+  --open-bg: #FFF1D6;      --open-fg: #8A5200;
+  --update-bg: #E3F0FF;    --update-fg: #0B4FB3;
+  --resolved-bg: #DDF5E5;  --resolved-fg: #1B7F3F;
+  --forwarded-bg: #EEF1F6; --forwarded-fg: #55627A;
+  --danger: #D92D20;
+}
+
+/* Status colours: dark palette */
+:root[data-theme="midnight-neon"] {
+  --needs: #FBBF24;
+  --open-bg: #3A2A0A;      --open-fg: #FFC857;
+  --update-bg: #1E2F5C;    --update-fg: #9DBBFF;
+  --resolved-bg: #0F3A26;  --resolved-fg: #5FD08A;
+  --forwarded-bg: #1E2A4A; --forwarded-fg: #A8B0D0;
+  --danger: #FF6B6B;
 }

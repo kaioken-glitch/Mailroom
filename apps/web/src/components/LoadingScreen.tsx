@@ -13,7 +13,9 @@ export function LoadingScreen({ label = "Opening your Mailroom" }: { label?: str
         </svg>
         <div className="loader__word">Mailroom</div>
         <div className="loader__dots" aria-hidden="true">
-          <span /><span /><span />
+          <span />
+          <span />
+          <span />
         </div>
         <span className="sr-only">{label}</span>
       </div>

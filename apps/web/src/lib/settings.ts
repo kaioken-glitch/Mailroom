@@ -25,7 +25,20 @@ export interface Settings {
   hiddenTemplates: string[];
   customTemplates: CustomTemplate[];
   blockRemoteImages: boolean;
-  theme: "system" | "navy" | "light" | "dark" | "mailroom" | "blueprint" | "daylight" | "macos" | "windows";
+  theme:
+    | "system"
+    | "navy"
+    | "light"
+    | "dark"
+    | "mailroom"
+    | "blueprint"
+    | "daylight"
+    | "macos"
+    | "windows"
+    | "apple-modern"
+    | "ocean-breeze"
+    | "earthy-minimal"
+    | "midnight-neon";
   density: "comfortable" | "compact";
   textSize: "normal" | "large" | "xl";
   contrast: "standard" | "more";
@@ -137,6 +150,10 @@ const STYLE_OF: Partial<Record<Settings["theme"], string>> = {
   daylight: "print",
   macos: "glass",
   windows: "fluent",
+  "apple-modern": "clean",
+  "ocean-breeze": "clean",
+  "earthy-minimal": "clean",
+  "midnight-neon": "clean",
 };
 
 export function applyAppearance(s: Pick<Settings, "theme" | "density" | "textSize" | "contrast">) {

@@ -7,7 +7,6 @@ import SecurityGate from "./components/auth/SecurityGate";
 import RequireAdmin from "./components/auth/RequireAdmin";
 import { LoadingScreen } from "./components/LoadingScreen";
 
-// Pages (lazy-loaded, each needs a default export)
 const All = lazy(() => import("./pages/All"));
 const Companies = lazy(() => import("./pages/Companies"));
 const SupportComplaints = lazy(() => import("./pages/SupportComplaints"));

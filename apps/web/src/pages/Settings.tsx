@@ -74,11 +74,11 @@ export default function SettingsPage() {
   );
 
   const copy = async () => {
-  if (!address) return;
-  await navigator.clipboard.writeText(address);
-  setCopied(true);
-  setTimeout(() => setCopied(false), 1500);
-};
+    if (!address) return;
+    await navigator.clipboard.writeText(address);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
 
   const togglePush = (on: boolean) => {
     set("pushEnabled", on);
@@ -261,9 +261,6 @@ export default function SettingsPage() {
               <button className="btn btn-ghost" onClick={() => void supabase.auth.signOut()}>
                 Sign out
               </button>
-            </SettingRow>
-            <SettingRow title="Export my data" hint="Available once the backend is connected">
-              <button className="btn btn-ghost" disabled>Export</button>
             </SettingRow>
             <SettingRow title="Delete account" hint="Removes your address and all stored messages">
               <button className="btn btn-danger" disabled>Delete account</button>
