@@ -16,6 +16,9 @@ const schema = z.object({
   APP_EMAIL_DOMAIN: z.string().default("in.yourdomain.com"),
   INBOUND_WEBHOOK_USER: z.string().optional(),
   INBOUND_WEBHOOK_PASS: z.string().optional(),
+  // Lookup Worker (whois + redirect trace). Link checks run only when both are set.
+  LOOKUP_URL: z.string().url().optional(),
+  LOOKUP_SECRET: z.string().optional(),
   // Heartbeats feed the public status page. Off outside production so local runs don't pollute it.
   STATUS_HEARTBEAT: z.enum(["true", "false"]).optional().transform((v) => (v === undefined ? undefined : v === "true")),
 });
@@ -36,6 +39,15 @@ const pass = parsed.data.INBOUND_WEBHOOK_PASS;
 if (parsed.data.NODE_ENV === "production" && pass !== undefined && pass.length < 24) {
   console.error("INBOUND_WEBHOOK_PASS must be at least 24 characters in production");
   process.exit(1);
+}
+
+const lookupSecret = parsed.data.LOOKUP_SECRET;
+if (parsed.data.NODE_ENV === "production" && lookupSecret !== undefined && lookupSecret.length < 24) {
+  console.error("LOOKUP_SECRET must be at least 24 characters in production");
+  process.exit(1);
+}
+if (Boolean(parsed.data.LOOKUP_URL) !== Boolean(lookupSecret)) {
+  console.warn("LOOKUP_URL and LOOKUP_SECRET must both be set for link checks; link checks are disabled");
 }
 
 export const env = {

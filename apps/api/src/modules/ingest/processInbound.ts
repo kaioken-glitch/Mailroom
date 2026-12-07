@@ -14,6 +14,8 @@ export interface ProcessDeps {
   now?: Date;
   /** Called after a security mail (login code, reset link) is stored. Failures are recorded, never thrown. */
   onSecurityMail?: (info: { userId: string; mail: ParsedMail; mode: ForwardMode }) => Promise<void>;
+  /** Called after a security mail is stored. Runs in the background; failures are logged, never thrown. */
+  onLinks?: (job: { userId: string; threadId: string; messageId: string; mail: ParsedMail }) => Promise<void>;
 }
 
 const MAX_FORWARDS_PER_HOUR = 10;
@@ -87,6 +89,17 @@ export async function processInbound(deps: ProcessDeps, received: ParsedMail): P
   }
 
   logger.info({ userId, threadId: thread.id, category, reason, newThread: !existing, senderVerified: mail.senderVerified }, "inbound mail stored");
+
+  // Link checks can take many seconds, so they run in the background and never delay Postmark's 200.
+  if (category === "security" && deps.onLinks) {
+    void (async () => {
+      try {
+        await deps.onLinks!({ userId, threadId: thread.id, messageId: inserted.id, mail });
+      } catch (err) {
+        logger.warn({ err, userId, threadId: thread.id }, "link checks failed");
+      }
+    })();
+  }
 
   // Codes and sign-in links are time-critical, so they are also sent to the user's personal inbox.
   // The mail is already stored, so nothing here may throw: a failed send must not make Postmark retry.

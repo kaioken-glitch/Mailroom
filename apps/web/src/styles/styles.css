@@ -413,6 +413,65 @@ textarea.field { width: 100%; min-height: 5rem; resize: vertical; }
 @media (min-width: 900px) { .toast { bottom: 1.5rem; } }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 
+.loader {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center;
+  background: var(--color-bg, #0b1b33);
+}
+.loader__stack { display: grid; justify-items: center; gap: 18px; }
+.loader__envelope { width: 110px; height: auto; overflow: visible; }
+
+.env-back   { fill: var(--color-teal, #14b8a6); }
+.env-front  { fill: var(--color-teal-dark, #0f9488); }
+.env-flap   { fill: var(--color-gold, #e0b04a);
+              transform-box: view-box; transform-origin: 48px 20px;
+              animation: flap 2.4s ease-in-out infinite; }
+.env-letter { fill: #fff; opacity: 0;
+              animation: letter 2.4s ease-in-out infinite; }
+
+@keyframes flap {
+  0%, 12%   { transform: scaleY(1); }
+  28%, 68%  { transform: scaleY(-1); }
+  84%, 100% { transform: scaleY(1); }
+}
+@keyframes letter {
+  0%, 20%  { opacity: 0; transform: translateY(8px); }
+  30%      { opacity: 1; transform: translateY(6px); }
+  52%      { opacity: 1; transform: translateY(-24px); }
+  72%      { opacity: 1; transform: translateY(6px); }
+  82%,100% { opacity: 0; transform: translateY(8px); }
+}
+
+.loader__word {
+  font-family: "Figtree", system-ui, sans-serif;
+  font-weight: 700; font-size: 1.5rem; letter-spacing: 0.02em;
+  color: var(--color-gold, #e0b04a);
+}
+.loader__dots { display: flex; gap: 6px; }
+.loader__dots span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--color-gold, #e0b04a);
+  animation: dot 1.2s ease-in-out infinite;
+}
+.loader__dots span:nth-child(2) { animation-delay: 0.15s; }
+.loader__dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40%           { opacity: 1;    transform: translateY(-4px); }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .env-flap, .env-letter, .loader__dots span { animation: none; }
+  .env-letter { opacity: 1; transform: translateY(-10px); }
+  .loader__dots span { opacity: 0.6; }
+}
+
+
 /* ---------- Density, motion, scrollbars ---------- */
 :root[data-density="compact"] .card { padding: 0.5rem 0.875rem; }
 :root[data-density="compact"] .card-preview { -webkit-line-clamp: 1; }

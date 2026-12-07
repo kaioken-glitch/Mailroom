@@ -1,32 +1,38 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
+
 import AppShell from "./components/layout/AppShell";
-import All from "./pages/All";
-import Companies from "./pages/Companies";
-import SupportComplaints from "./pages/SupportComplaints";
-import UpdatesTracking from "./pages/UpdatesTracking";
-import Other from "./pages/Other";
-import TicketDetail from "./pages/TicketDetail";
-import SettingsPage from "./pages/Settings";
 import RequireAuth from "./components/auth/RequireAuth";
 import SecurityGate from "./components/auth/SecurityGate";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import Status from "./pages/Status";
-import Admin from "./pages/Admin";
 import RequireAdmin from "./components/auth/RequireAdmin";
+import { LoadingScreen } from "./components/LoadingScreen";
+
+// Pages (lazy-loaded, each needs a default export)
+const All = lazy(() => import("./pages/All"));
+const Companies = lazy(() => import("./pages/Companies"));
+const SupportComplaints = lazy(() => import("./pages/SupportComplaints"));
+const UpdatesTracking = lazy(() => import("./pages/UpdatesTracking"));
+const Other = lazy(() => import("./pages/Other"));
+const TicketDetail = lazy(() => import("./pages/TicketDetail"));
+const SettingsPage = lazy(() => import("./pages/Settings"));
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Status = lazy(() => import("./pages/Status"));
+const Admin = lazy(() => import("./pages/Admin"));
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="login" element={<Login />} />
-      <Route path="signup" element={<Signup />} />
-      <Route path="forgot-password" element={<ForgotPassword />} />
-      <Route path="reset-password" element={<ResetPassword />} />
-      <Route path="status" element={<Status />} />
+    <Suspense fallback={<LoadingScreen />}>
+      <Routes>
+        <Route path="login" element={<Login />} />
+        <Route path="signup" element={<Signup />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="reset-password" element={<ResetPassword />} />
+        <Route path="status" element={<Status />} />
 
-      <Route element={<RequireAuth />}>
+        <Route element={<RequireAuth />}>
           <Route element={<SecurityGate />}>
             <Route element={<AppShell />}>
               <Route index element={<All />} />
@@ -41,8 +47,8 @@ export default function App() {
               </Route>
             </Route>
           </Route>
-      </Route>
-      
-    </Routes>
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }
