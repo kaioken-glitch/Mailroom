@@ -18,7 +18,7 @@ import { daysSince, toTicket } from "../lib/threads";
 import { displayName } from "../lib/user";
 import type { Ticket } from "../mocks/data";
 import { LetterOpen } from "../components/LetterOpen";
-import { EnvelopeLoader } from "../components/Enveloper Loader";
+import { EnvelopeLoader } from "../components/EnveloperLoader";
 
 const OPENED_KEY = "mailroom:opened-letters";
 
