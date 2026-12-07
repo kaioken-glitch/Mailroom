@@ -1,0 +1,10 @@
+name = "mailroom-lookup"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[observability]
+enabled = true
+
+[[kv_namespaces]]
+binding = "LOOKUP_CACHE"
+id = "e0459b0848b24b709fd4042ea31a0d22"
