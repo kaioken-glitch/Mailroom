@@ -3,7 +3,7 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { parseInbound } from "../src/modules/ingest/parse";
 import { processInbound } from "../src/modules/ingest/processInbound";
-import { isSenderVerified, trustedSpfHeader } from "../src/modules/ingest/senderAuth";
+import { dkimAuthorValid, isSenderVerified, trustedSpfHeader } from "../src/modules/ingest/senderAuth";
 import { createSupabaseIngestStore } from "../src/modules/ingest/ingestStore";
 import { createSecurityForwarder } from "../src/modules/notify";
 import type { IngestStore, NewThread, ParsedMail, ThreadRef } from "../src/modules/ingest/types";
@@ -61,6 +61,69 @@ describe("sender verification", () => {
     const forged = parseInbound(payload({ Headers: [{ Name: "Received", Value: "x" }] }), DOMAIN);
     expect(ok.ok && ok.mail.senderVerified).toBe(true);
     expect(forged.ok && forged.mail.senderVerified).toBe(false);
+  });
+  it("accepts Postmark's quoted envelope-from (real Alibaba mail)", () => {
+    const spf =
+      "pass (service.alibaba.com: Sender is authorized) receiver=p-pm-inbound; identity=mailfrom; " +
+      'envelope-from="alisourcepro@service.alibaba.com"; helo=out.aliyun.com; client-ip=47.90.197.133';
+    expect(isSenderVerified(spf, "alisourcepro@service.alibaba.com")).toBe(true);
+  });
+  it("finds the trusted headers when Postmark's own Received hop comes first", () => {
+    const headers = [
+      { Name: "Received", Value: "by p-pm-inboundg02c-aws-euwest1c.inbound.postmarkapp.com (Postfix, from userid 996) id 1C80A453CA2" },
+      { Name: "X-Spam-Tests", Value: "DKIM_SIGNED,DKIM_VALID,DKIM_VALID_AU,\n\tSPF_PASS" },
+      { Name: "Received-SPF", Value: SPF_PASS("a@x.com") },
+      { Name: "Received", Value: "from out.example.com" },
+    ];
+    expect(trustedSpfHeader(headers)).toBe(SPF_PASS("a@x.com"));
+    expect(dkimAuthorValid(headers)).toBe(true);
+  });
+  it("ignores an X-Spam-Tests line that sits below the original message's Received hops", () => {
+    const forged = [
+      { Name: "Received", Value: "from attacker" },
+      { Name: "X-Spam-Tests", Value: "DKIM_VALID_AU" },
+    ];
+    expect(dkimAuthorValid(forged)).toBe(false);
+  });
+  it("verifies relayed mail signed by the From domain even though SPF belongs to the relay", () => {
+    const parsed = parseInbound(
+      payload({
+        Headers: [
+          { Name: "X-Spam-Tests", Value: "DKIM_SIGNED,DKIM_VALID,DKIM_VALID_AU" },
+          { Name: "Received-SPF", Value: SPF_PASS("bounce@sendgrid.net") },
+          { Name: "Received", Value: "from o1.sendgrid.net" },
+        ],
+      }),
+      DOMAIN,
+    );
+    expect(parsed.ok && parsed.mail.senderVerified).toBe(true);
+  });
+  it("lets a valid author DKIM signature outweigh an SPF failure (forwarded mail)", () => {
+    const parsed = parseInbound(
+      payload({
+        Headers: [
+          { Name: "X-Spam-Tests", Value: "DKIM_VALID_AU" },
+          { Name: "Received-SPF", Value: "Fail envelope-from=a@forwarder.test" },
+          { Name: "Received", Value: "from forwarder.test" },
+        ],
+      }),
+      DOMAIN,
+    );
+    expect(parsed.ok && parsed.mail.senderVerified).toBe(true);
+    expect(parsed.ok && parsed.mail.spfFailed).toBe(false);
+  });
+  it("still blocks an SPF failure that has no valid author DKIM signature", () => {
+    const parsed = parseInbound(
+      payload({
+        Headers: [
+          { Name: "Received-SPF", Value: "Fail envelope-from=a@jumia.co.ke" },
+          { Name: "Received", Value: "from somewhere" },
+        ],
+      }),
+      DOMAIN,
+    );
+    expect(parsed.ok && parsed.mail.senderVerified).toBe(false);
+    expect(parsed.ok && parsed.mail.spfFailed).toBe(true);
   });
   it("keeps safe email markup while stripping executable content and blocking remote images", () => {
     const parsed = parseInbound(

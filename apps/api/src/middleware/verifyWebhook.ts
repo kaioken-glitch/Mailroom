@@ -13,19 +13,6 @@ export function verifyWebhook(creds: { user: string; pass: string }): RequestHan
   return (req, res, next) => {
     const header = req.header("authorization") ?? "";
 
-    // TEMP DEBUG: logs lengths only, never the secrets. Remove once the 401 is solved.
-    const decodedDebug = header.startsWith("Basic ")
-      ? Buffer.from(header.slice(6), "base64").toString("utf8")
-      : "";
-    const iDebug = decodedDebug.indexOf(":");
-    console.log("webhook auth debug", {
-      hasAuthHeader: header.length > 0,
-      expectedUserLen: creds.user.length,
-      expectedPassLen: creds.pass.length,
-      gotUserLen: iDebug === -1 ? -1 : decodedDebug.slice(0, iDebug).length,
-      gotPassLen: iDebug === -1 ? -1 : decodedDebug.slice(iDebug + 1).length,
-    });
-
     if (header.startsWith("Basic ")) {
       const decoded = Buffer.from(header.slice(6), "base64").toString("utf8");
       const i = decoded.indexOf(":");

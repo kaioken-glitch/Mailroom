@@ -1,5 +1,5 @@
 import { postmarkInbound, type PostmarkInbound } from "../../lib/postmark";
-import { isSenderVerified, spfExplicitlyFailed, trustedSpfHeader } from "./senderAuth";
+import { dkimAuthorValid, isSenderVerified, spfExplicitlyFailed, trustedSpfHeader } from "./senderAuth";
 import { sanitizeEmailHtml } from "./sanitizeHtml";
 import type { ParsedMail } from "./types";
 
@@ -76,6 +76,9 @@ export function parseInbound(body: unknown, domain: string): ParseResult {
   }
 
   const spf = trustedSpfHeader(p.Headers);
+  // A valid DKIM signature from the From domain proves the sender (and survives relays and forwards), so it
+  // verifies the mail even when SPF belongs to the relay, and it outweighs an SPF failure.
+  const dkimOk = dkimAuthorValid(p.Headers);
   const text = (p.TextBody?.trim() ? p.TextBody : htmlToText(p.HtmlBody ?? "")).slice(0, MAX_BODY);
   const bodyHtml = p.HtmlBody?.trim() ? sanitizeEmailHtml(p.HtmlBody.slice(0, MAX_BODY)) : null;
   const previewSource = p.StrippedTextReply?.trim() ? p.StrippedTextReply : text;
@@ -96,8 +99,8 @@ export function parseInbound(body: unknown, domain: string): ParseResult {
       bodyHtml,
       preview: oneLine(previewSource, 160),
       receivedAt: date && !Number.isNaN(date.getTime()) ? date.toISOString() : new Date().toISOString(),
-      senderVerified: isSenderVerified(spf, fromEmail),
-      spfFailed: spfExplicitlyFailed(spf),
+      senderVerified: isSenderVerified(spf, fromEmail) || dkimOk,
+      spfFailed: spfExplicitlyFailed(spf) && !dkimOk,
       headers,
       attachments: p.Attachments.map((a) => ({ name: a.Name, contentType: a.ContentType, size: a.ContentLength })),
     },
