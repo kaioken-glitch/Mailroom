@@ -7,6 +7,7 @@ export default function RequireAuth() {
   const location = useLocation();
 
   if (loading) return <LoadingScreen />;
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  // Visitors opening the bare address see the landing page first; deep links still go to login.
+  if (!user) return <Navigate to={location.pathname === "/" ? "/welcome" : "/login"} replace state={{ from: location.pathname }} />;
   return <Outlet />;
 }

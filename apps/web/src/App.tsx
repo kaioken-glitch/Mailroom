@@ -20,11 +20,13 @@ const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Status = lazy(() => import("./pages/Status"));
 const Admin = lazy(() => import("./pages/Admin"));
+const Landing = lazy(() => import("./pages/Landing"));
 
 export default function App() {
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
+        <Route path="welcome" element={<Landing />} />
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
