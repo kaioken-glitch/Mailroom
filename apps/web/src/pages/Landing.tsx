@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import Logo from "../assets/logo.svg";
-import "../styles/landing.css";
+import "../styles/Landing.css";
 
 const logoMask = { WebkitMaskImage: `url(${Logo})`, maskImage: `url(${Logo})` };
 
