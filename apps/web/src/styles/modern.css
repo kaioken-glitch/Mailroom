@@ -158,3 +158,318 @@
   .mail-msg { padding: 0.875rem 0.875rem 1rem; border-radius: 14px; }
   .mail-msg-head .avatar { display: grid !important; }
 }
+
+/* ============================================================
+   Pages v2: letters on a desk. Soft separate cards, one hero, quiet chrome.
+   Uses theme tokens only, so every palette keeps working.
+   ============================================================ */
+
+/* ---------- Page titles ---------- */
+.page-title h1 { font-size: clamp(1.75rem, 4.4vw, 2.375rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; }
+.page-title .muted { font-size: 1rem; }
+
+/* ---------- Home: the desk ---------- */
+.desk {
+  display: grid; gap: 1.25rem 2rem; padding: 1.5rem 1.5rem 1.375rem;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 9%, var(--surface)), var(--surface) 65%);
+  border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--shadow);
+}
+.desk-main h1 { margin: 0.25rem 0 0.375rem; font-size: clamp(1.75rem, 4.6vw, 2.5rem); font-weight: 750; letter-spacing: -0.035em; line-height: 1.08; }
+.desk-sub { margin: 0; font-size: 1rem; color: var(--muted); }
+.desk-stub { display: grid; gap: 0.5rem; justify-items: start; min-width: 0; padding-top: 1.25rem; border-top: 2px dashed var(--border); }
+.desk-stub-label { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.desk-stub-addr {
+  max-width: 100%; overflow: hidden; padding: 0.5rem 0.75rem; text-overflow: ellipsis; white-space: nowrap;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.875rem; font-weight: 600;
+}
+.desk-copy { min-height: 40px; border-radius: 999px; padding-inline: 1.125rem; }
+@media (min-width: 720px) {
+  .desk { grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem); align-items: center; padding: 1.75rem 2rem; }
+  .desk-stub { padding: 0 0 0 2rem; border-top: 0; border-left: 2px dashed var(--border); }
+}
+
+/* ---------- Home: filter tiles ---------- */
+.bins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+@media (min-width: 720px) { .bins { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.bin {
+  --tone: var(--primary);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 0.75rem; min-height: 4.25rem; padding: 0.75rem 1rem;
+  text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.bin--needs { --tone: var(--needs); }
+.bin--updates { --tone: var(--update-fg); }
+.bin-ico { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--tone) 15%, transparent); color: var(--tone); }
+.bin strong { font-family: var(--font-display); font-size: 1.5rem; font-weight: 750; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.bin-label { font-size: 0.8125rem; color: var(--muted); }
+.bin:hover { border-color: color-mix(in srgb, var(--tone) 45%, var(--border)); }
+.bin:active { transform: scale(0.98); }
+.bin[aria-selected="true"] { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 7%, var(--surface)); box-shadow: 0 0 0 1px var(--tone), var(--shadow); }
+.bin[aria-selected="true"] .bin-label { color: var(--text); }
+
+/* ---------- Mail: separate cards instead of one long table ---------- */
+.mail-group { font-size: 0.9375rem; letter-spacing: 0; text-transform: none; color: var(--text); }
+.mail-list { display: grid; gap: 0.625rem; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.mail-list > li + li, .mail-list > .mail-row + .mail-row { border-top: 0; }
+.mail-row {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow);
+  padding: 1rem 1.25rem 1rem 0.75rem; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.mail-row:hover { background: var(--surface); border-color: color-mix(in srgb, var(--primary) 38%, var(--border)); box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--primary) 40%, transparent); transform: translateY(-1px); }
+.mail-row.unread { background: color-mix(in srgb, var(--primary) 6%, var(--surface)); border-color: color-mix(in srgb, var(--primary) 26%, var(--border)); }
+.mail-row.compact { padding-block: 0.75rem; box-shadow: none; }
+.mail-row.compact:hover { box-shadow: 0 8px 20px -14px color-mix(in srgb, var(--primary) 40%, transparent); }
+.mail-from { font-size: 1rem; }
+.mail-empty { padding: 3.5rem 1rem; border-radius: 24px; }
+.mail-empty-ico { width: 56px; height: 56px; box-shadow: 0 0 0 8px color-mix(in srgb, var(--resolved-fg) 12%, transparent); }
+.mail-footnote { border-radius: 18px; }
+@media (hover: none) { .mail-row:hover { transform: none; box-shadow: var(--shadow); } }
+
+/* ---------- Ticket page ---------- */
+.mail-msg { border-radius: 20px; box-shadow: var(--shadow); }
+.ticket-head h1 { font-weight: 750; letter-spacing: -0.03em; }
+.replybox { border-radius: 22px; }
+
+/* ---------- Companies ---------- */
+.company { border-radius: 18px; box-shadow: var(--shadow); transition: border-color 0.15s, box-shadow 0.15s; }
+.company-head { min-height: 64px; }
+.add-form, .setup { border-radius: 18px; }
+
+/* ---------- Settings ---------- */
+.settings-main { gap: 2.25rem; }
+.settings-section { gap: 0.75rem; }
+.settings-section h2 { font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.015em; }
+.settings-card { border-radius: 20px; box-shadow: var(--shadow); }
+.setting { padding: 1rem 1.25rem; }
+.preset { border-radius: 16px; }
+
+/* ---------- Sign in / sign up ---------- */
+.auth-card { gap: 1.5rem; max-width: 27rem; padding: 2rem; border-radius: 26px; }
+.auth-title h1 { font-size: 1.875rem; font-weight: 750; letter-spacing: -0.03em; }
+
+/* ============================================================
+   Letter design for the print palettes (Mailroom, Blueprint, Daylight).
+   Ink frames, hard shadows, airmail stripes, stamped labels, tracking numbers.
+   ============================================================ */
+:root[data-style="print"] { --hard: 3px 3px 0 var(--ink); }
+
+/* hero = the envelope on the desk */
+:root[data-style="print"] .desk { position: relative; overflow: hidden; padding-top: 2.25rem; background: var(--surface); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); }
+:root[data-style="print"] .desk::before { content: ""; position: absolute; inset: 0 0 auto; height: 9px; background: var(--stripe); }
+:root[data-style="print"] .desk-main h1 { font-weight: 650; letter-spacing: -0.02em; }
+:root[data-style="print"] .desk-stub { border-color: var(--ink); }
+:root[data-style="print"] .desk-stub-label { font-family: var(--label-font); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+:root[data-style="print"] .desk-stub-addr { background: var(--surface-2); border: 2px solid var(--ink); border-radius: 3px; }
+
+/* filter tiles = pigeonholes */
+:root[data-style="print"] .bin { border: 2px solid var(--ink); border-radius: 4px; box-shadow: var(--hard); }
+:root[data-style="print"] .bin:hover { border-color: var(--ink); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+:root[data-style="print"] .bin-ico { margin: 3px; border-radius: 2px; outline: 2px dashed var(--ink); outline-offset: 2px; }
+:root[data-style="print"] .bin strong { font-size: 1.875rem; }
+:root[data-style="print"] .bin-label { font-family: var(--label-font); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); }
+:root[data-style="print"] .bin[aria-selected="true"] { background: var(--surface-2); border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+
+/* mail = envelopes: airmail edge, tracking number, stamped status */
+:root[data-style="print"] .mail-group { padding-bottom: 0.375rem; border-bottom: 2px solid var(--ink); font-family: var(--font-display); font-size: 1.25rem; font-weight: 650; }
+:root[data-style="print"] .mail-group span { border-radius: 2px; font-family: var(--label-font); }
+:root[data-style="print"] .mail-row { overflow: hidden; padding-top: 1.375rem; border: 2px solid var(--ink); border-radius: 6px; background: var(--surface); box-shadow: var(--hard); }
+:root[data-style="print"] .mail-row::after { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: repeating-linear-gradient(-45deg, var(--border) 0 9px, transparent 9px 18px); }
+:root[data-style="print"] .mail-row.unread { background: var(--surface); border-color: var(--ink); }
+:root[data-style="print"] .mail-row.unread::after { height: 7px; background: var(--stripe); }
+:root[data-style="print"] .mail-row.compact { padding-top: 1rem; }
+:root[data-style="print"] .mail-row.compact::after { height: 3px; }
+:root[data-style="print"] .mail-row:hover { border-color: var(--ink); background: var(--surface); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+:root[data-style="print"] .mail-dot { border-radius: 1px; }
+:root[data-style="print"] .mail-time, :root[data-style="print"] .mail-from { font-family: var(--label-font); }
+:root[data-style="print"] .mail-from { font-size: 0.9375rem; }
+:root[data-style="print"] .mail-tags { border-top: 1px dashed var(--border); padding-top: 0.5rem; }
+:root[data-style="print"] .mail-tags .ref { margin-left: auto; font-size: 0.75rem; }
+:root[data-style="print"] .mail-chip { border: 1.5px solid currentColor; border-radius: 3px; background: transparent; font-family: var(--label-font); letter-spacing: 0.05em; text-transform: uppercase; }
+:root[data-style="print"] .mail-chip.need { color: var(--accent); transform: rotate(-2deg); }
+@media (hover: none) { :root[data-style="print"] .mail-row:hover { transform: none; box-shadow: var(--hard); } }
+
+/* search, tabs, empty and footnote */
+:root[data-style="print"] .mail-search { border: 2px solid var(--ink); border-radius: 4px; }
+:root[data-style="print"] .mail-search:focus-within { border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+:root[data-style="print"] .mail-search-clear { border-radius: 2px; }
+:root[data-style="print"] .tabs.mail-tabs { gap: 4px; border-bottom: 2px solid var(--ink); }
+:root[data-style="print"] .mail-tabs .tab { border: 2px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; margin-bottom: 0; font-family: var(--label-font); }
+:root[data-style="print"] .mail-tabs .tab.active { margin-bottom: -2px; background: var(--surface); border-color: var(--ink); color: var(--ink); }
+:root[data-style="print"] .mail-tabs .tab .count { border-radius: 2px; }
+:root[data-style="print"] .mail-empty { background: var(--surface); border: 2px dashed var(--ink); border-radius: 6px; }
+:root[data-style="print"] .mail-empty-ico { border-radius: 2px; box-shadow: none; outline: 2px dashed var(--ink); outline-offset: 3px; }
+:root[data-style="print"] .mail-footnote { background: transparent; border: 2px dashed var(--ink); border-radius: 4px; }
+
+/* ticket page = a letter */
+:root[data-style="print"] :is(.ticket-status-panel, .ticket-details-card, .ticket-next-step, .mail-msg, .setup) { border: 2px solid var(--ink); border-radius: 4px; box-shadow: var(--hard); }
+:root[data-style="print"] .mail-msg.is-you { background: var(--surface-2); box-shadow: 3px 3px 0 var(--accent); }
+:root[data-style="print"] .mail-msg-head { border-bottom: 1px dashed var(--ink); }
+:root[data-style="print"] .back { border: 2px solid var(--ink); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); font-family: var(--label-font); }
+
+/* navigation stays the floating dock; the print palettes just give it an ink frame */
+:root:not(#nav)[data-style="print"] .sidebar,
+:root:not(#nav)[data-style="print"] .bottomnav { background: var(--surface); border: 2px solid var(--ink); box-shadow: var(--hard); }
+
+/* ============================================================
+   Apple Modern, Ocean Breeze, Earthy Minimal and Midnight Neon use the floating dock
+   (same rules as the dock block in Themes.css, scoped to these themes so they hold
+   whatever else is loaded). ":not(#nav)" only raises specificity.
+   ============================================================ */
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .topbar { display: none; }
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav,
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar {
+  position: fixed;
+  inset: auto auto calc(0.75rem + env(safe-area-inset-bottom)) 50%;
+  z-index: 30;
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+  margin: 0;
+  padding: 0.25rem;
+  transform: translateX(-50%);
+  gap: 0.125rem;
+  color: var(--text);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 92%, var(--text) 8%), color-mix(in srgb, var(--surface) 84%, transparent));
+  border: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface));
+  border-radius: 999px;
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--text) 18%, transparent), inset 0 1px 0 color-mix(in srgb, var(--surface) 88%, var(--text) 12%);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  backdrop-filter: blur(24px) saturate(1.35);
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar {
+  display: flex;
+  display: none;
+  flex-direction: row;
+  align-items: center;
+  height: auto;
+  min-height: 0;
+  border-right: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface));
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar::after { display: none; }
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar > .brand,
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar > .side-foot { display: none; }
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-links {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: stretch;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-links::-webkit-scrollbar { display: none; }
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link {
+  position: relative;
+  display: flex;
+  flex: 0 0 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  height: 2.75rem;
+  gap: 0;
+  padding: 0.25rem;
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 0;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link:hover,
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a:hover {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link.active {
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  color: var(--primary);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 82%, var(--text) 18%);
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link.active::before { display: none; }
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link .count-pill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.05rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.625rem;
+  line-height: 1.05rem;
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link .count-pill.hot {
+  background: var(--needs);
+  color: var(--text);
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav {
+  gap: 0.125rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface));
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a {
+  flex: 0 1 2.75rem;
+  width: 2.75rem;
+  min-width: 2.25rem;
+  max-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--muted);
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a.active { color: var(--primary); }
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a.active .bn-icon {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav .bn-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bn-dot {
+  top: 0.125rem;
+  right: 0.2rem;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bn-label,
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 900px) {
+  :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .app { display: block; }
+  :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar {
+    display: flex;
+    max-width: calc(100vw - 2rem);
+    padding: 0.25rem;
+    border-right: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface));
+  }
+  :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .container { padding: 2.5rem 2.5rem 6rem; }
+}
+
+/* ============================================================
+   Glass dock for the four new themes: frosted, soft edge, diffuse shadow.
+   ============================================================ */
+:root:is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"]) {
+  --glass-bg: rgb(255 255 255 / 0.55); --glass-edge: rgb(255 255 255 / 0.75); --glass-hi: rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 0 0 1px rgb(15 23 42 / 0.05), 0 14px 40px -14px rgb(15 23 42 / 0.28), 0 2px 10px rgb(15 23 42 / 0.05);
+}
+:root[data-theme="midnight-neon"] {
+  --glass-bg: rgb(25 34 64 / 0.55); --glass-edge: rgb(255 255 255 / 0.14); --glass-hi: rgb(255 255 255 / 0.12);
+  --glass-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 16px 44px -14px rgb(0 0 0 / 0.65), 0 2px 10px rgb(0 0 0 / 0.25);
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav, :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar {
+  background: var(--glass-bg); border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
+}
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link:hover, :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a:hover { background: color-mix(in srgb, var(--primary) 9%, transparent); }
+:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link.active, :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a.active .bn-icon {
+  background: color-mix(in srgb, var(--primary) 16%, transparent); box-shadow: inset 0 1px 0 var(--glass-hi);
+}

@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Copy, Mail, PartyPopper } from "lucide-react";
+import { Bell, Check, Copy, Inbox, LifeBuoy, Mail, PartyPopper, Reply } from "lucide-react";
 import TicketCard from "../components/tickets/TicketCard";
 import TicketRow from "../components/tickets/TicketRow";
-import FilterTabs from "../components/tickets/FilterTabs";
 import { TicketListSkeleton } from "../components/tickets/TicketSkeleton";
 import SearchBar from "../components/ui/SearchBar";
 import { useAuth } from "../hooks/useAuth";
@@ -42,11 +41,12 @@ export default function All() {
   const rest = visible.filter((t) => !needsYou(t));
   const PROMO_COUNT = counts?.promo ?? 0;
 
-  const options: { value: Filter; label: string; count?: number }[] = [
-    { value: "all", label: "Inbox" },
-    { value: "needs", label: "Needs reply", count: counts?.support.awaitingYou ?? inboxMail.filter(needsYou).length },
-    { value: "open", label: "Tickets", count: counts?.support.open },
-    { value: "updates", label: "Updates", count: counts?.update },
+  const needsCount = counts?.support.awaitingYou ?? inboxMail.filter(needsYou).length;
+  const bins: { value: Filter; label: string; count: number; icon: typeof Inbox; tone: string }[] = [
+    { value: "all", label: "Inbox", count: inboxMail.length, icon: Inbox, tone: "tickets" },
+    { value: "needs", label: "Needs reply", count: needsCount, icon: Reply, tone: "needs" },
+    { value: "open", label: "Tickets", count: counts?.support.open ?? 0, icon: LifeBuoy, tone: "tickets" },
+    { value: "updates", label: "Updates", count: counts?.update ?? 0, icon: Bell, tone: "updates" },
   ];
 
   const copy = async () => {
@@ -58,19 +58,29 @@ export default function All() {
 
   return (
     <div className="page mail-page">
-      <section className="page-head">
-        <div>
+      <section className="desk">
+        <div className="desk-main">
           <p className="eyebrow">
             {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
           </p>
           <h1>{greeting()}, {displayName(user)}</h1>
+          {!loading && (
+            <p className="desk-sub">
+              {needsCount > 0
+                ? `${needsCount} ${needsCount === 1 ? "conversation needs" : "conversations need"} your reply.`
+                : "You're all caught up. Nothing needs you right now."}
+            </p>
+          )}
         </div>
         {address ? (
-          <button className="btn btn-ghost address-btn" onClick={copy}>
-            <Mail size={16} /> <span className="btn-text">{address}</span>
-            {copied ? <Check size={16} /> : <Copy size={16} />}
-            <span className="sr-only">{copied ? "Copied" : "Copy address"}</span>
-          </button>
+          <div className="desk-stub">
+            <span className="desk-stub-label">Your Mailroom address</span>
+            <code className="desk-stub-addr">{address}</code>
+            <button className="btn btn-primary desk-copy" onClick={copy}>
+              {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+              {copied ? "Copied" : "Copy address"}
+            </button>
+          </div>
         ) : (
           !profileLoading && (
             <span className="address-empty">
@@ -80,10 +90,24 @@ export default function All() {
         )}
       </section>
 
-      <div className="mail-toolbar">
-        <SearchBar value={query} onChange={setQuery} />
-        <FilterTabs options={options} value={filter} onChange={setFilter} />
+      <div className="bins" role="tablist" aria-label="Filter mail">
+        {bins.map(({ value, label, count, icon: Icon, tone }) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={filter === value}
+            className={`bin bin--${tone}`}
+            onClick={() => setFilter(value)}
+          >
+            <span className="bin-ico"><Icon size={18} aria-hidden /></span>
+            <strong>{count}</strong>
+            <span className="bin-label">{label}</span>
+          </button>
+        ))}
       </div>
+
+      <SearchBar value={query} onChange={setQuery} />
 
       {loading ? (
         <TicketListSkeleton />

@@ -378,10 +378,11 @@
 }
 :root[data-style="macos"] .reply-compose { background: color-mix(in srgb, var(--surface) 56%, transparent); }
 
-/* Shared floating-dock layout for every non-macOS palette. */
+/* Floating-dock layout. Phones: every palette. Desktop: only the print and glass palettes;
+   clean and fluent palettes use the labelled sidebar from styles.css / platform.css. */
 :root[data-style]:not([data-style="macos"]) .topbar { display: none; }
 :root[data-style]:not([data-style="macos"]) .bottomnav,
-:root[data-style]:not([data-style="macos"]) .sidebar {
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .sidebar {
   position: fixed;
   inset: auto auto calc(0.75rem + env(safe-area-inset-bottom)) 50%;
   z-index: 30;
@@ -399,7 +400,7 @@
   -webkit-backdrop-filter: blur(24px) saturate(1.35);
   backdrop-filter: blur(24px) saturate(1.35);
 }
-:root[data-style]:not([data-style="macos"]) .sidebar {
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .sidebar {
   display: flex;
   display: none;
   flex-direction: row;
@@ -408,10 +409,10 @@
   min-height: 0;
   border-right: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface));
 }
-:root[data-style]:not([data-style="macos"]) .sidebar::after { display: none; }
-:root[data-style]:not([data-style="macos"]) .sidebar > .brand,
-:root[data-style]:not([data-style="macos"]) .sidebar > .side-foot { display: none; }
-:root[data-style]:not([data-style="macos"]) .side-links {
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .sidebar::after { display: none; }
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .sidebar > .brand,
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .sidebar > .side-foot { display: none; }
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .side-links {
   display: flex;
   flex: 0 1 auto;
   align-items: stretch;
@@ -419,8 +420,8 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
-:root[data-style]:not([data-style="macos"]) .side-links::-webkit-scrollbar { display: none; }
-:root[data-style]:not([data-style="macos"]) .side-link {
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .side-links::-webkit-scrollbar { display: none; }
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .side-link {
   position: relative;
   display: flex;
   flex: 0 0 2.75rem;
@@ -438,18 +439,18 @@
   font-size: 0;
   transition: background 0.2s, color 0.2s, transform 0.2s;
 }
-:root[data-style]:not([data-style="macos"]) .side-link:hover,
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .side-link:hover,
 :root[data-style]:not([data-style="macos"]) .bottomnav a:hover {
   background: color-mix(in srgb, var(--primary) 10%, transparent);
   color: var(--primary);
 }
-:root[data-style]:not([data-style="macos"]) .side-link.active {
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .side-link.active {
   background: color-mix(in srgb, var(--primary) 14%, var(--surface));
   color: var(--primary);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 82%, var(--text) 18%);
 }
-:root[data-style]:not([data-style="macos"]) .side-link.active::before { display: none; }
-:root[data-style]:not([data-style="macos"]) .side-link .count-pill {
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .side-link.active::before { display: none; }
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .side-link .count-pill {
   position: absolute;
   top: 0;
   right: 0;
@@ -461,7 +462,7 @@
   font-size: 0.625rem;
   line-height: 1.05rem;
 }
-:root[data-style]:not([data-style="macos"]) .side-link .count-pill.hot {
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .side-link .count-pill.hot {
   background: var(--needs);
   color: var(--text);
 }
@@ -494,7 +495,7 @@
   box-shadow: 0 0 0 2px var(--surface);
 }
 :root[data-style]:not([data-style="macos"]) .bn-label,
-:root[data-style]:not([data-style="macos"]) .side-label {
+:root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .side-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -506,14 +507,14 @@
 }
 
 @media (min-width: 900px) {
-  :root[data-style]:not([data-style="macos"]) .app { display: block; }
-  :root[data-style]:not([data-style="macos"]) .sidebar {
+  :root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .app { display: block; }
+  :root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .sidebar {
     display: flex;
     max-width: calc(100vw - 2rem);
     padding: 0.25rem;
     border-right: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface));
   }
-  :root[data-style]:not([data-style="macos"]) .container { padding: 2.5rem 2.5rem 6rem; }
+  :root[data-style]:not([data-style="clean"]):not([data-style="fluent"]) .container { padding: 2.5rem 2.5rem 6rem; }
 }
 
 /* ---------- Soft-surface polish for the four new palettes ---------- */
