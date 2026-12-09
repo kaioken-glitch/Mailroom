@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, HashRouter } from "react-router-dom";
 import App from "./App";
 import "./styles/styles.css";
 import "./styles/cards.css";
@@ -19,14 +19,18 @@ import { applyAppearance, loadSettings, watchSystemTheme } from "./lib/settings"
 applyAppearance(loadSettings());
 watchSystemTheme();
 
+// The desktop app loads from file://, where path routes like /ticket/123 don't work,
+// so it uses hash routes (#/ticket/123). The website keeps normal paths.
+const Router = import.meta.env.VITE_TARGET === "desktop" ? HashRouter : BrowserRouter;
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <Router>
         <AuthProvider>
           <App />
         </AuthProvider>
-      </BrowserRouter>
+      </Router>
     </QueryClientProvider>
   </StrictMode>,
 );

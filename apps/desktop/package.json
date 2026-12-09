@@ -1,0 +1,59 @@
+{
+  "name": "desktop",
+  "version": "1.0.0",
+  "description": "Mailroom desktop app",
+  "author": "Waka <you@example.com>",
+  "license": "ISC",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "electron .",
+    "build:web": "npm --prefix ../web run build -- --mode desktop",
+    "dist": "npm run build:web && electron-builder"
+  },
+  "build": {
+    "appId": "com.mailroom.app",
+    "productName": "Mailroom",
+    "icon": "icon.png",
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png",
+      {
+        "from": "../web/dist",
+        "to": "web-dist"
+      }
+    ],
+    "protocols": [
+      {
+        "name": "Mailroom",
+        "schemes": [
+          "mailroom"
+        ]
+      }
+    ],
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": "nsis",
+      "artifactName": "Mailroom-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.6.2",
+    "electron-builder": "26.18.0"
+  }
+}
