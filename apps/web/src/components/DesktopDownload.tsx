@@ -1,5 +1,5 @@
 // Download buttons for the desktop app. Shows the visitor's OS first, the others as small links.
-const REPO = "YOUR-USER/YOUR-REPO"; // GitHub "owner/repo". The repo must be public.
+const REPO = "https://github.com/kaioken-glitch/Mailroom"; // GitHub "owner/repo". The repo must be public.
 const BASE = `https://github.com/${REPO}/releases/latest/download`;
 
 const FILES = {
