@@ -19,6 +19,10 @@ export interface AppDeps {                                 // new, above createA
   companiesRouter?: Router;
 }
 
+// The desktop app loads from file://, so its requests send "Origin: null".
+// Auth is a bearer token (no cookies), so allowing it doesn't expose a session.
+const allowedOrigins = [env.WEB_ORIGIN, "null"];
+
 export function createApp(deps: AppDeps = {}) {
   const app = express();
   app.set("trust proxy", 1);
@@ -26,7 +30,11 @@ export function createApp(deps: AppDeps = {}) {
   app.use(pinoHttp({ logger }));
   app.use(requestFeed);
   app.use(helmet());
-  app.use(cors({ origin: env.WEB_ORIGIN }));
+  app.use(
+    cors({
+      origin: (origin, cb) => cb(null, !origin || allowedOrigins.includes(origin)),
+    }),
+  );
 
   // The inbound webhook sits above the global parser: it authenticates first and has its own
   // larger JSON limit, because emails can carry attachments.
