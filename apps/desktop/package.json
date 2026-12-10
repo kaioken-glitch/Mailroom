@@ -1,6 +1,6 @@
 {
   "name": "desktop",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Mailroom desktop app",
   "author": "Kaioken-Glitch lightningcyranus@gmail.com",
   "license": "ISC",
@@ -57,5 +57,6 @@
   "devDependencies": {
     "electron": "45.6.2",
     "electron-builder": "26.18.0"
-  }
+  },
+  "homepage": "https://mailroom.com.de"
 }
