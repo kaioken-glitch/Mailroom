@@ -12,6 +12,7 @@ import { useProfile } from "../hooks/useProfile";
 import { appAddress } from "../lib/user";
 import TemplatesEditor from "../components/settings/TemplatesEditor"
 import ThemePicker from "../components/settings/ThemePicker";
+import EmailPreferences from "../components/settings/EmailPreferences";
 import {
   applyAppearance,
   defaults,
@@ -40,6 +41,7 @@ function choice<T extends string | number>(
 const sections = [
   ["address", "Your address"],
   ["notifications", "Notifications"],
+  ["emails", "Emails from Mailroom"],
   ["tickets", "Tickets"],
   ["promotions", "Newsletters & Promotions"],
   ["security", "Security safety net"],
@@ -168,6 +170,8 @@ export default function SettingsPage() {
             </SettingRow>
             {flag("hideContentInNotifications", "Hide message content", "Notifications show only the company name")}
           </SettingsSection>
+
+          <EmailPreferences />
 
           <SettingsSection id="tickets" title="Tickets">
             {choice(s.nudgeAfterDays, (v) => set("nudgeAfterDays", v), "Remind me when a company is quiet", "Get a nudge if there's no reply", [

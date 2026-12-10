@@ -6,6 +6,7 @@ import { buildAdminRouter } from "./adminModule";
 import { buildInboundRouter } from "./inboundModule";
 import { buildFeedbackRouter } from "./feedbackModule";
 import { buildThreadsRouters } from "./threadsModule";
+import { buildEmailPreferencesRouter } from "./emailPreferencesModule";
 import { getSupabase, supabaseConfigured } from "./lib/supabase";
 import { createHeartbeat } from "./modules/status/heartbeat";
 import { createSupabaseStatusStore } from "./modules/status/statusStore";
@@ -13,7 +14,7 @@ import { createSupabaseStatusStore } from "./modules/status/statusStore";
 const reply = buildReplyModule();
 const { threadsRouter, companiesRouter } = buildThreadsRouters();
 
-const server = createApp({ replyRouter: reply.router, composeRouter: reply.composeRouter, feedbackRouter: buildFeedbackRouter(), adminRouter: buildAdminRouter(), inboundRouter: buildInboundRouter(), threadsRouter, companiesRouter }).listen(env.PORT, "0.0.0.0", () => {
+const server = createApp({ replyRouter: reply.router, composeRouter: reply.composeRouter, feedbackRouter: buildFeedbackRouter(), emailPreferencesRouter: buildEmailPreferencesRouter(), adminRouter: buildAdminRouter(), inboundRouter: buildInboundRouter(), threadsRouter, companiesRouter }).listen(env.PORT, "0.0.0.0", () => {
   logger.info(`API listening on port ${env.PORT}`);
 });
 

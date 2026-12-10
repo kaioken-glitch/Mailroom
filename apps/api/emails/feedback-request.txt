@@ -1,0 +1,22 @@
+Hi {{name}},
+
+You've been using Mailroom for a little while now, and we'd love to hear how it's going.
+
+What's working well? What's getting in your way? Even a one-line answer helps.
+
+You can reply to this email, or use the feedback button in the banner at the top of the app.
+
+Thanks for being one of our early users.
+
+The Mailroom team
+
+--
+Open Mailroom: {{appUrl}}
+Instagram: {{instagramUrl}}
+X: {{xUrl}}
+LinkedIn: {{linkedinUrl}}
+GitHub: {{githubUrl}}
+
+Email settings: {{appUrl}}/settings#notifications
+Privacy: {{privacyUrl}}
+You're getting this because you're in the Mailroom early access program. {{companyAddress}}

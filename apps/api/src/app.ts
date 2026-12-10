@@ -15,6 +15,7 @@ export interface AppDeps {                                 // new, above createA
   replyRouter?: Router;
   composeRouter?: Router;
   feedbackRouter?: Router;
+  emailPreferencesRouter?: Router;
   adminRouter?: Router;
   inboundRouter?: Router;
   threadsRouter?: Router;
@@ -49,6 +50,7 @@ export function createApp(deps: AppDeps = {}) {
   app.use("/api", apiLimiter);
   app.use("/api/emails/reply", deps.replyRouter ?? unconfiguredRouter("Replies are not configured on this server"));
   app.use("/api/feedback", deps.feedbackRouter ?? unconfiguredRouter("Feedback is not configured on this server"));
+  app.use("/api/email-preferences", deps.emailPreferencesRouter ?? unconfiguredRouter("Email settings are not configured on this server"));
   app.use("/api/emails/compose", deps.composeRouter ?? unconfiguredRouter("Sending is not configured on this server"));
 
   app.use("/api/threads", deps.threadsRouter ?? unconfiguredRouter("Threads are not configured on this server"));
