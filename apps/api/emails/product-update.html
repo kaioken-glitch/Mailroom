@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>What's new in Mailroom</title>
+<style>
+  @media (prefers-color-scheme: dark) {
+    .bg { background: #1c2023 !important; }
+    .card { background: #262b2f !important; border-color: #343a3f !important; }
+    .text { color: #e6e9eb !important; }
+    .muted, .muted a { color: #9aa3a9 !important; }
+    .rule { border-color: #343a3f !important; }
+  }
+  @media (max-width: 600px) { .pad { padding: 28px 22px !important; } }
+</style>
+</head>
+<body style="margin:0;padding:0;">
+<div style="display:none;max-height:0;overflow:hidden;">Follow-up reminders, in-app feedback and new email settings.</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:#eef2f4;">
+<tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+
+  <tr><td style="padding:0 4px 16px 4px;font-size:20px;font-weight:700;color:#1f8fbf;">Mailroom</td></tr>
+
+  <tr><td class="card pad" style="background:#ffffff;border:1px solid #dde3e7;border-radius:14px;padding:36px;">
+    <p class="text" style="margin:0 0 18px 0;font-size:16px;line-height:1.6;color:#1d2427;">Hi {{name}},</p>
+    <p class="text" style="margin:0 0 18px 0;font-size:16px;line-height:1.6;color:#1d2427;">Here's what's new in Mailroom.</p>
+    <p class="text" style="margin:0 0 18px 0;font-size:16px;line-height:1.6;color:#1d2427;"><strong>Follow-up reminders.</strong> See when a company has gone quiet on a ticket and send a nudge.</p>
+    <p class="text" style="margin:0 0 18px 0;font-size:16px;line-height:1.6;color:#1d2427;"><strong>Help and feedback.</strong> Report a bug or share an idea from inside the app.</p>
+    <p class="text" style="margin:0 0 26px 0;font-size:16px;line-height:1.6;color:#1d2427;"><strong>Email settings.</strong> Choose whether you get update and feedback emails.</p>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 26px 0;">
+      <tr><td style="border-radius:10px;background:#1f8fbf;">
+        <a href="{{appUrl}}" style="display:inline-block;padding:13px 24px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;">Open Mailroom</a>
+      </td></tr>
+    </table>
+
+    <p class="text" style="margin:0 0 4px 0;font-size:16px;line-height:1.6;color:#1d2427;">Thanks for using Mailroom.</p>
+    <p class="text" style="margin:0;font-size:16px;line-height:1.6;color:#1d2427;">The Mailroom team</p>
+  </td></tr>
+
+  <!-- Footer -->
+  <tr><td class="muted" style="padding:24px 4px 0 4px;font-size:13px;line-height:1.7;color:#5b666d;">
+    <p style="margin:0 0 10px 0;">
+      Follow Mailroom:
+      <a href="{{instagramUrl}}" style="color:#1f8fbf;font-weight:600;text-decoration:none;">Instagram</a>
+      &nbsp;&nbsp;<a href="{{xUrl}}" style="color:#1f8fbf;font-weight:600;text-decoration:none;">X</a>
+      &nbsp;&nbsp;<a href="{{linkedinUrl}}" style="color:#1f8fbf;font-weight:600;text-decoration:none;">LinkedIn</a>
+      &nbsp;&nbsp;<a href="{{githubUrl}}" style="color:#1f8fbf;font-weight:600;text-decoration:none;">GitHub</a>
+    </p>
+    <div class="rule" style="border-top:1px solid #d5dce0;margin:0 0 12px 0;"></div>
+    <p style="margin:0 0 6px 0;font-size:12px;color:#7b868c;">
+      <a href="{{appUrl}}" style="color:#7b868c;">mailroom.com.de</a>
+      &nbsp;&nbsp;<a href="{{appUrl}}/settings#emails" style="color:#7b868c;">Email settings</a>
+      &nbsp;&nbsp;<a href="{{privacyUrl}}" style="color:#7b868c;">Privacy</a>
+    </p>
+    <p style="margin:0;font-size:12px;color:#7b868c;">You're getting this because you're in the Mailroom early access program. {{companyAddress}}</p>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

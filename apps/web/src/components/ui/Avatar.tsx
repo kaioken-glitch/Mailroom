@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { useCompanyAvatar } from "../../lib/companyAvatars";
 import { domainFor, logoUrl } from "../../lib/logo";
 
 // A fixed set of hues so every company keeps the same colour everywhere it appears.
@@ -17,11 +18,21 @@ interface Props {
   domain?: string | null;
 }
 
-/** Shows the company's logo when it loads, and the coloured letter tile otherwise. */
+/** Shows the picture the user uploaded, else the company's logo when it loads, else the coloured letter tile. */
 export default function Avatar({ name, size = 36, domain }: Props) {
+  const custom = useCompanyAvatar(name, domain);
   const src = logoUrl(domain ?? domainFor(name));
   const [state, setState] = useState<"loading" | "ok" | "failed">("loading");
   const style = { width: size, height: size, "--hue": hueOf(name), fontSize: size * 0.42 } as CSSProperties;
+
+  if (custom) {
+    return (
+      <span className="avatar has-logo" style={style} aria-hidden>
+        {name[0]}
+        <img className="avatar-img avatar-custom" src={custom} alt="" decoding="async" />
+      </span>
+    );
+  }
 
   return (
     <span className={`avatar ${state === "ok" ? "has-logo" : ""}`} style={style} aria-hidden>

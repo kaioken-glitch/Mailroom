@@ -17,6 +17,6 @@ X: {{xUrl}}
 LinkedIn: {{linkedinUrl}}
 GitHub: {{githubUrl}}
 
-Email settings: {{appUrl}}/settings#notifications
+Email settings: {{appUrl}}/settings#emails
 Privacy: {{privacyUrl}}
 You're getting this because you're in the Mailroom early access program. {{companyAddress}}

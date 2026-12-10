@@ -52,3 +52,8 @@
 .theme-name strong { font-size: 0.875rem; }
 .theme-name span { font-size: 1.25rem; line-height: 1; }
 .theme-note { font-size: 0.75rem; color: var(--muted); }
+
+/* Typing fields show focus with a themed cursor, not an outline. Buttons and links keep their ring.
+   :root:root outweighs the per-platform :focus-visible rules. */
+:root:root :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="color"]), textarea) { caret-color: var(--primary); }
+:root:root :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="color"]), textarea):focus-visible { outline: none; }

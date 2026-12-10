@@ -1,0 +1,22 @@
+Hi {{name}},
+
+Here's what's new in Mailroom.
+
+- Follow-up reminders: see when a company has gone quiet on a ticket and send a nudge.
+- Help and feedback: report a bug or share an idea from inside the app.
+- Email settings: choose whether you get update and feedback emails.
+
+Thanks for using Mailroom.
+
+The Mailroom team
+
+--
+Open Mailroom: {{appUrl}}
+Instagram: {{instagramUrl}}
+X: {{xUrl}}
+LinkedIn: {{linkedinUrl}}
+GitHub: {{githubUrl}}
+
+Email settings: {{appUrl}}/settings#emails
+Privacy: {{privacyUrl}}
+You're getting this because you're in the Mailroom early access program. {{companyAddress}}

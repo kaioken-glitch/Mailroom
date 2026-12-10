@@ -2,7 +2,7 @@
   "name": "desktop",
   "version": "1.2.1",
   "description": "Mailroom desktop app",
-  "author": "Kaioken-Glitch lightningcyranus@gmail.com",
+  "author": "Kaioken-Glitch <lightningcyranus@gmail.com>",
   "license": "ISC",
   "main": "main.js",
   "type": "commonjs",

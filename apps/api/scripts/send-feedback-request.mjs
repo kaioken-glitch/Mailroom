@@ -10,9 +10,13 @@ import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import { ServerClient } from "postmark";
 
-const SUBJECT = "How is Mailroom working for you?"; // change to your subject
+// Add --update to send the product update instead of the feedback request.
+const EMAIL = process.argv.includes("--update")
+  ? { file: "product-update", subject: "What's new in Mailroom" }
+  : { file: "feedback-request", subject: "How is Mailroom working for you?" };
+const SUBJECT = EMAIL.subject;
 
-// Fill these in. For an account you don't have, delete its link from both templates.
+// Fill these in. A link left blank is left out of the email.
 const LINKS = {
   appUrl: "https://mailroom.com.de",
   instagramUrl: "",
@@ -25,7 +29,7 @@ const COMPANY_ADDRESS = ""; // may stay blank for one-off messages
 
 const args = process.argv.slice(2);
 const send = args.includes("--send");
-const [file] = args.filter((a) => a !== "--send");
+const [file] = args.filter((a) => !a.startsWith("--"));
 if (!file) throw new Error("Usage: node scripts/send-feedback-request.mjs <recipients.csv> [--send]");
 
 const seen = new Set();
@@ -44,8 +48,16 @@ if (!recipients.length) throw new Error("No recipients in the file");
 
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const read = (name) => readFile(new URL(`../emails/${name}`, import.meta.url), "utf8");
-const htmlTemplate = await read("feedback-request.html");
-const textTemplate = await read("feedback-request.txt");
+// Drop each line that holds a blank link, and the "Follow Mailroom" block if no social link is left.
+const blank = Object.keys(LINKS).filter((key) => !LINKS[key]);
+const strip = (template) =>
+  template
+    .split(/\r?\n/)
+    .filter((line) => !blank.some((key) => line.includes(`{{${key}}}`)))
+    .join("\n")
+    .replace(/<p[^>]*>\s*Follow Mailroom:\s*<\/p>/, "");
+const htmlTemplate = strip(await read(`${EMAIL.file}.html`));
+const textTemplate = strip(await read(`${EMAIL.file}.txt`));
 
 function render(template, values, escape = (s) => s) {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
