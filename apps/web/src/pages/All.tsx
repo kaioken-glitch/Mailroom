@@ -4,6 +4,7 @@ import { Bell, Check, Copy, Inbox, LifeBuoy, Mail, PartyPopper, Reply } from "lu
 import TicketCard from "../components/tickets/TicketCard";
 import TicketRow from "../components/tickets/TicketRow";
 import { TicketListSkeleton } from "../components/tickets/TicketSkeleton";
+import SupportSheet from "../components/support/SupportSheet";
 import ComposeLink from "../components/tickets/ComposeLink";
 import SearchBar from "../components/ui/SearchBar";
 import { useAuth } from "../hooks/useAuth";
@@ -19,6 +20,7 @@ export default function All() {
   const { username, loading: profileLoading } = useProfile();
   const address = appAddress(username);
   const [copied, setCopied] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const { tickets, loading } = useThreads();
@@ -60,6 +62,9 @@ export default function All() {
   return (
     <div className="page mail-page">
       <section className="desk">
+        <button type="button" className="desk-help" aria-label="Help and feedback" title="Help and feedback" onClick={() => setSupportOpen(true)}>
+          <LifeBuoy size={20} aria-hidden />
+        </button>
         <div className="desk-main">
           <p className="eyebrow">
             {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
@@ -91,6 +96,8 @@ export default function All() {
           )
         )}
       </section>
+
+      <SupportSheet open={supportOpen} onClose={() => setSupportOpen(false)} />
 
       <div className="bins" role="tablist" aria-label="Filter mail">
         {bins.map(({ value, label, count, icon: Icon, tone }) => (

@@ -14,6 +14,7 @@ import { unconfiguredRouter } from "./replyModule";
 export interface AppDeps {                                 // new, above createApp
   replyRouter?: Router;
   composeRouter?: Router;
+  feedbackRouter?: Router;
   adminRouter?: Router;
   inboundRouter?: Router;
   threadsRouter?: Router;
@@ -47,6 +48,7 @@ export function createApp(deps: AppDeps = {}) {
   app.use("/health", health);
   app.use("/api", apiLimiter);
   app.use("/api/emails/reply", deps.replyRouter ?? unconfiguredRouter("Replies are not configured on this server"));
+  app.use("/api/feedback", deps.feedbackRouter ?? unconfiguredRouter("Feedback is not configured on this server"));
   app.use("/api/emails/compose", deps.composeRouter ?? unconfiguredRouter("Sending is not configured on this server"));
 
   app.use("/api/threads", deps.threadsRouter ?? unconfiguredRouter("Threads are not configured on this server"));

@@ -53,6 +53,7 @@ function fakeStore(username: string | null) {
       recorded.push(m);
       return Promise.resolve();
     },
+    countOutboundSince: () => Promise.resolve(0),
   };
   return { store, rows, recorded };
 }
