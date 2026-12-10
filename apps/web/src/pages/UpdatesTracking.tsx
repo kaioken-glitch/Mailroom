@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ComposeLink from "../components/tickets/ComposeLink";
 import FilterTabs from "../components/tickets/FilterTabs";
 import TicketRow from "../components/tickets/TicketRow";
 import { RowListSkeleton } from "../components/tickets/TicketSkeleton";
@@ -28,6 +29,7 @@ export default function UpdatesTracking() {
       <header className="page-title">
         <h1>Updates &amp; Tracking</h1>
         <p className="muted">Orders, billing and notices from your companies</p>
+        <ComposeLink />
       </header>
       <div className="mail-toolbar">
         <SearchBar value={query} onChange={setQuery} />

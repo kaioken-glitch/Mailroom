@@ -17,6 +17,8 @@ export interface ApiThread {
   preview: string;
   unreadCount: number;
   senderVerified?: boolean | null;
+  canReply?: boolean;
+  replyBlockedReason?: "no_reply" | "own_domain" | "invalid";
 }
 
 /** GET /api/threads/counts */
@@ -49,6 +51,7 @@ export function toTicket(t: ApiThread): Ticket | null {
     preview: t.preview,
     at: when(t.lastMessageAt),
     ...(unverified ? { unverified } : {}),
+    ...(t.canReply === false ? { canReply: false, replyBlockedReason: t.replyBlockedReason ?? "no_reply" } : {}),
   };
 }
 

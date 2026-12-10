@@ -32,6 +32,8 @@ export function createPostmarkMailer(token: string, stream = "outbound"): Mailer
           Subject: email.subject,
           TextBody: email.textBody,
           ReplyTo: email.replyTo,
+          ...(email.cc?.length ? { Cc: email.cc.join(",") } : {}),
+          ...(email.bcc?.length ? { Bcc: email.bcc.join(",") } : {}),
           MessageStream: stream,
           Headers: [
             ...(email.inReplyTo ? [{ Name: "In-Reply-To", Value: email.inReplyTo }] : []),

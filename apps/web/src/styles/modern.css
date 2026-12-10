@@ -104,6 +104,45 @@
 .replybox { position: sticky; bottom: 1rem; z-index: 5; gap: 0.625rem; padding: 0.875rem; border-radius: 20px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); }
 .reply-to { margin: 0; font-size: 0.8125rem; color: var(--muted); }
 .reply-to strong { color: var(--text); }
+.reply-to { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.replybox-blocked { position: static; box-shadow: none; }
+.desk-compose { margin-top: 0.75rem; }
+
+/* ---------- Composer: new email page, and the Cc/Bcc rows inside a reply ---------- */
+.compose-page { max-width: 46rem; }
+.composer { position: static; display: block; padding: 0; overflow: hidden; }
+.composer-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 0.75rem; padding: 0.875rem 1.125rem; border-bottom: 1px solid var(--mail-line); }
+.composer-title { margin: 0; font-size: 1.125rem; font-weight: 750; letter-spacing: -0.02em; }
+.composer-from { display: inline-flex; align-items: center; gap: 0.375rem; max-width: 100%; padding: 0.25rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 0.8125rem; }
+.composer-from code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: 0.8125rem; }
+.composer-row { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding: 0 1.125rem; border-bottom: 1px solid var(--mail-line); transition: background 0.15s; cursor: text; }
+.composer-row:focus-within { background: var(--mail-hover); }
+.composer-row > span { flex: 0 0 3.5rem; color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
+.composer-row input { flex: 1; min-width: 0; height: 3rem; padding: 0; border: 0; outline: 0; background: transparent; box-shadow: none; color: var(--text); font: inherit; }
+.composer-row input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.composer-row--subject input { font-weight: 600; }
+.composer-toggle { flex-shrink: 0; padding: 0.25rem 0.5rem; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.composer-toggle:hover { background: var(--surface-2); color: var(--primary); }
+.composer-body { display: block; width: 100%; min-height: 40vh; padding: 1rem 1.125rem; border: 0; outline: 0; resize: vertical; background: transparent; box-shadow: none; color: var(--text); font: inherit; line-height: 1.65; }
+.composer-body::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.composer-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.75rem 1.125rem; border-top: 1px solid var(--mail-line); background: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
+.composer-foot .btn { min-height: 40px; padding-inline: 1.375rem; border-radius: 999px; }
+.composer-hint { color: var(--muted); font-size: 0.8125rem; }
+.composer-error { color: var(--open-fg); font-size: 0.8125rem; }
+.composer-done { display: grid; justify-items: center; gap: 0.5rem; padding: 2.5rem 1.5rem; text-align: center; }
+.composer-done h1 { margin: 0.25rem 0 0; font-size: 1.375rem; letter-spacing: -0.02em; }
+.composer-done p { margin: 0; max-width: 32rem; }
+.composer-done-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+.composer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
+:root[data-style] .reply-compose textarea.field.reply-text { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.reply-compose .composer-row { min-height: 2.5rem; padding: 0 0.75rem; }
+.reply-compose .composer-row input { height: 2.5rem; }
+.reply-compose .composer-row > span { flex-basis: 2.5rem; }
+.reply-compose .composer-row-note { margin: 0; padding: 0.375rem 0.75rem; border-bottom: 1px solid var(--mail-line); }
+@media (max-width: 899px) {
+  .composer-body { min-height: 34vh; }
+  .composer-foot .btn { flex: 1 1 100%; }
+}
 .replybox .reply-text { min-height: 5.5rem; resize: vertical; border-radius: 14px; }
 .reply-quick { display: inline-flex; align-items: center; gap: 0.25rem; margin-bottom: 0.375rem; font-size: 0.75rem; font-weight: 650; color: var(--muted); }
 .replybox-footer { border-top: 0; padding: 0; }
@@ -472,4 +511,253 @@
 :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link:hover, :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a:hover { background: color-mix(in srgb, var(--primary) 9%, transparent); }
 :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link.active, :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a.active .bn-icon {
   background: color-mix(in srgb, var(--primary) 16%, transparent); box-shadow: inset 0 1px 0 var(--glass-hi);
+}/* Premium reply composer. Import LAST in main.tsx (after modern.css).
+   Uses only theme variables, so every theme keeps its own colours. Themed shells (print, glass,
+   fluent) keep their own border and radius because their selectors are more specific than .replybox.rb. */
+
+.replybox.rb {
+  --rb-ring: color-mix(in srgb, var(--primary) 55%, var(--border));
+  position: sticky;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.875rem 0.875rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 5%, var(--surface)) 0, var(--surface) 4.5rem),
+    var(--surface);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 40%, transparent) inset,
+    0 18px 40px -22px rgb(0 0 0 / 0.38),
+    0 2px 6px rgb(0 0 0 / 0.06);
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
+/* A thin accent line along the top edge: the one flourish. */
+.replybox.rb::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--accent) 70%, var(--primary)));
+  opacity: 0.85;
+}
+.replybox.rb:focus-within {
+  border-color: var(--rb-ring);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent),
+    0 22px 46px -22px color-mix(in srgb, var(--primary) 45%, transparent),
+    0 2px 6px rgb(0 0 0 / 0.06);
+}
+
+/* Header ------------------------------------------------------------------ */
+.rb-head { display: flex; align-items: center; gap: 0.625rem; min-width: 0; padding-top: 0.125rem; }
+.rb-head .avatar { flex-shrink: 0; border-radius: 10px; }
+.rb-head-text { flex: 1; min-width: 0; display: grid; gap: 0.0625rem; }
+.rb-title { margin: 0; font-size: 0.875rem; color: var(--muted); line-height: 1.25; }
+.rb-title strong { color: var(--text); font-weight: 700; letter-spacing: -0.01em; }
+.rb-to { display: flex; align-items: center; gap: 0.25rem; margin: 0; min-width: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.2; }
+.rb-to span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-pill {
+  display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0;
+  min-height: 30px; padding: 0 0.7rem;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: transparent; color: var(--muted);
+  font: inherit; font-size: 0.75rem; font-weight: 650; cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.rb-pill:hover { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: color-mix(in srgb, var(--primary) 7%, transparent); }
+.rb-pill.on { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+
+/* Writing surface --------------------------------------------------------- */
+.rb-surface {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.04);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.rb-surface:focus-within {
+  border-color: var(--rb-ring);
+  background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.04), 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.rb-copies { border-bottom: 1px solid var(--mail-line, var(--border)); animation: rb-in 0.18s ease-out; }
+.rb-copies .composer-row { min-height: 2.5rem; padding: 0 0.875rem; }
+.rb-copies .composer-row input { height: 2.5rem; }
+textarea.rb-text.field {
+  display: block; width: 100%;
+  min-height: 5.25rem; max-height: 320px;
+  padding: 0.875rem 1rem;
+  border: 0; border-radius: 0; outline: 0;
+  background: transparent; box-shadow: none;
+  resize: none; overflow-y: auto;
+  font: inherit; font-size: 0.9688rem; line-height: 1.6; color: var(--text);
+}
+textarea.rb-text.field::placeholder { color: color-mix(in srgb, var(--muted) 72%, transparent); }
+
+/* Quick replies: one tidy rail on a phone, wrapping on wide screens ------- */
+.rb-quick { display: grid; gap: 0.375rem; min-width: 0; }
+.rb-quick .reply-quick { margin: 0; font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.rb-rail { gap: 0.4375rem; }
+.chip.rb-chip {
+  min-height: 32px; padding: 0 0.8125rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  color: var(--text);
+  font-size: 0.8125rem; font-weight: 600; letter-spacing: -0.005em;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.chip.rb-chip:hover {
+  transform: translateY(-1px);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+.chip.rb-chip:active { transform: translateY(0) scale(0.98); }
+.chip.rb-chip-more { border-style: dashed; background: transparent; color: var(--muted); }
+.rb-more { animation: rb-in 0.18s ease-out; }
+@media (max-width: 640px) {
+  .rb-rail { flex-wrap: nowrap; overflow-x: auto; margin-inline: -0.875rem; padding: 0.125rem 0.875rem 0.375rem; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .rb-rail::-webkit-scrollbar { display: none; }
+  .rb-rail .chip { flex: 0 0 auto; scroll-snap-align: start; }
+}
+
+/* Footer ------------------------------------------------------------------ */
+.replybox-footer.rb-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.125rem 0 0; border: 0; }
+.rb-hint { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--muted); font-size: 0.75rem; }
+.rb-hint kbd {
+  min-width: 1.35rem; padding: 0.0625rem 0.35rem;
+  border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px;
+  background: var(--surface-2); color: var(--muted);
+  font: inherit; font-size: 0.6875rem; font-weight: 650; text-align: center;
+}
+.rb-hint kbd + kbd { margin-right: 0.25rem; }
+.rb-note { margin: 0; font-size: 0.8125rem; }
+.btn.rb-send {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 42px; padding: 0 1.25rem 0 1.375rem;
+  border: 0; border-radius: 999px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+  color: var(--on-primary);
+  font-weight: 700; letter-spacing: -0.005em;
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--primary) 85%, transparent), 0 1px 0 rgb(255 255 255 / 0.22) inset;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s, opacity 0.15s;
+}
+.btn.rb-send svg { transition: transform 0.18s; }
+.btn.rb-send:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 14px 26px -12px color-mix(in srgb, var(--primary) 90%, transparent), 0 1px 0 rgb(255 255 255 / 0.22) inset; }
+.btn.rb-send:hover:not(:disabled) svg { transform: translate(2px, -2px); }
+.btn.rb-send:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.btn.rb-send:disabled { opacity: 0.45; box-shadow: none; filter: saturate(0.6); cursor: not-allowed; }
+@media (max-width: 640px) {
+  .rb-hint { display: none; }
+  .replybox-footer.rb-foot { justify-content: stretch; }
+  .btn.rb-send { flex: 1; justify-content: center; min-height: 46px; }
+}
+
+/* Can't reply -------------------------------------------------------------- */
+.replybox.rb.rb-blocked {
+  position: static; display: flex; align-items: flex-start; gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+  box-shadow: none;
+}
+.replybox.rb.rb-blocked::before { background: color-mix(in srgb, var(--muted) 45%, transparent); opacity: 0.6; }
+.rb-blocked-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted); }
+.rb-blocked-title { margin: 0; font-size: 0.9375rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+.rb-blocked-hint { margin: 0.1875rem 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
+
+@keyframes rb-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .replybox.rb, .rb-surface, .chip.rb-chip, .btn.rb-send, .btn.rb-send svg { transition: none; }
+  .rb-copies, .rb-more { animation: none; }
+  .chip.rb-chip:hover, .btn.rb-send:hover:not(:disabled) { transform: none; }
+}
+
+/* =====================================================================
+   Premium compose page (/compose). Overrides the older .composer rules above and
+   softens the print theme's hard border and offset shadow for this card only.
+   ===================================================================== */
+:root:root .replybox.composer {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 color-mix(in srgb, #fff 45%, transparent) inset, 0 28px 60px -32px rgb(0 0 0 / 0.4), 0 2px 8px rgb(0 0 0 / 0.06);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+:root:root .replybox.composer::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; z-index: 1;
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--accent) 70%, var(--primary)));
+  opacity: 0.85;
+}
+:root:root form.replybox.composer:focus-within {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 11%, transparent), 0 30px 64px -32px color-mix(in srgb, var(--primary) 40%, transparent), 0 2px 8px rgb(0 0 0 / 0.06);
+}
+:root:root .compose-page .back { box-shadow: none; }
+
+.composer-head { gap: 0.875rem; padding: 1.25rem 1.375rem 1.125rem; border-bottom: 1px solid var(--mail-line, var(--border)); background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, var(--surface)), var(--surface)); }
+.composer-badge { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 13px; color: var(--on-primary); background: linear-gradient(135deg, var(--primary), var(--primary-strong)); box-shadow: 0 10px 20px -12px color-mix(in srgb, var(--primary) 85%, transparent); }
+.composer-heading { flex: 1 1 12rem; min-width: 0; display: grid; gap: 0.125rem; }
+.composer-title { font-size: 1.25rem; font-weight: 780; letter-spacing: -0.03em; line-height: 1.15; }
+.composer-sub { margin: 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.35; }
+.composer-from { padding: 0.3125rem 0.75rem; background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); }
+.composer-from code { font-size: 0.78125rem; }
+
+/* Rows: label column, borderless input, quiet focus tint */
+.composer-row { min-height: 3.25rem; padding: 0 1.375rem; gap: 0.875rem; }
+.composer-row > span { flex-basis: 4rem; font-size: 0.6875rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.composer-row input { height: 3.25rem; font-size: 0.96875rem; }
+.composer-row:focus-within { background: color-mix(in srgb, var(--primary) 5%, var(--surface)); }
+.composer-row:focus-within > span { color: var(--primary); }
+.composer-row--subject input { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; }
+.composer-toggle { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 30px; padding: 0 0.7rem; border: 1px solid var(--border); border-radius: 999px; }
+.composer-toggle:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: color-mix(in srgb, var(--primary) 8%, transparent); }
+
+.composer-body { min-height: 42vh; padding: 1.25rem 1.375rem; font-size: 1rem; line-height: 1.7; }
+.composer-body::placeholder { font-style: normal; }
+
+/* Footer: status on the left, count, then the Send button */
+.composer-foot { justify-content: flex-start; gap: 0.75rem 1rem; padding: 0.875rem 1.375rem; background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); }
+.composer-foot .composer-hint, .composer-foot .composer-error { flex: 1 1 14rem; min-width: 0; order: 0; line-height: 1.4; }
+.composer-count { order: 1; color: color-mix(in srgb, var(--muted) 85%, transparent); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.btn.composer-send { order: 2; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.375rem 0 1.5rem; border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--primary), var(--primary-strong)); color: var(--on-primary); font-weight: 700; letter-spacing: -0.005em; box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--primary) 85%, transparent), 0 1px 0 rgb(255 255 255 / 0.22) inset; transition: transform 0.15s, box-shadow 0.15s, filter 0.15s, opacity 0.15s; }
+.btn.composer-send svg { transition: transform 0.18s; }
+.btn.composer-send:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+.btn.composer-send:hover:not(:disabled) svg { transform: translate(2px, -2px); }
+.btn.composer-send:active:not(:disabled) { transform: scale(0.98); }
+.btn.composer-send:disabled { opacity: 0.45; box-shadow: none; filter: saturate(0.6); cursor: not-allowed; }
+
+/* Sent / cancelled screens */
+.composer-done { padding: 3rem 1.5rem 2.5rem; gap: 0.625rem; }
+.composer-done-icon { width: 60px; height: 60px; box-shadow: 0 0 0 9px color-mix(in srgb, var(--primary) 9%, transparent); }
+.composer-done h1 { font-size: 1.5rem; font-weight: 780; letter-spacing: -0.03em; }
+.composer-actions .btn { min-height: 42px; border-radius: 999px; padding-inline: 1.25rem; }
+
+@media (max-width: 640px) {
+  .composer-head { padding: 1rem; }
+  .composer-from { order: 3; flex: 1 1 100%; }
+  .composer-row { padding: 0 1rem; }
+  .composer-row > span { flex-basis: 3.25rem; }
+  .composer-body { min-height: 36vh; padding: 1rem; }
+  .composer-foot { padding: 0.75rem 1rem; }
+  .composer-count { display: none; }
+  .btn.composer-send { flex: 1 1 100%; justify-content: center; min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.composer-send, .btn.composer-send svg { transition: none; }
+  .btn.composer-send:hover:not(:disabled) { transform: none; }
+}
+
+/* The print theme gives every .btn a hard offset shadow; the two Send buttons keep the soft premium look. */
+:root:root .btn.composer-send,
+:root:root .btn.rb-send { border: 0; border-radius: 999px; box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--primary) 85%, transparent), 0 1px 0 rgb(255 255 255 / 0.22) inset; }
+:root:root .btn.composer-send:disabled,
+:root:root .btn.rb-send:disabled { box-shadow: none; }

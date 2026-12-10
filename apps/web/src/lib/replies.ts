@@ -9,10 +9,13 @@ export interface ReplyContext {
   daysWaiting: number;
   status: Status;
   awaiting: "you" | "company" | null;
+  /** Which kind of conversation this is, so a support nudge is not offered on a delivery update. */
+  category?: "support" | "updates";
 }
 
 export interface When {
   awaiting?: "you" | "company";
+  category?: "support" | "updates";
   status?: Status[];
   minDays?: number;
 }
@@ -77,6 +80,7 @@ export function allTemplates(s: Pick<Settings, "hiddenTemplates" | "customTempla
 export function fits(t: ReplyTemplate, ctx: ReplyContext): boolean {
   const w = t.when;
   if (!w) return !!t.custom;
+  if (w.category && ctx.category && w.category !== ctx.category) return false;
   if (w.awaiting && ctx.awaiting !== w.awaiting) return false;
   if (w.status && !w.status.includes(ctx.status)) return false;
   if (w.minDays !== undefined && ctx.daysWaiting < w.minDays) return false;

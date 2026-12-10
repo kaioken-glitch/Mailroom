@@ -1,6 +1,7 @@
 import { postmarkInbound, type PostmarkInbound } from "../../lib/postmark";
 import { dkimAuthorValid, isSenderVerified, spfExplicitlyFailed, trustedSpfHeader } from "./senderAuth";
 import { sanitizeEmailHtml } from "./sanitizeHtml";
+import { extractEmail } from "../outbound/recipient";
 import type { ParsedMail } from "./types";
 
 const MAX_BODY = 200_000;
@@ -8,6 +9,7 @@ const KEEP_HEADERS = new Set([
   "message-id",
   "in-reply-to",
   "references",
+  "reply-to",
   "list-unsubscribe",
   "list-id",
   "precedence",
@@ -93,6 +95,7 @@ export function parseInbound(body: unknown, domain: string): ParseResult {
       references: headers["references"] ?? null,
       fromEmail,
       fromName: p.FromFull?.Name?.trim() || null,
+      replyTo: extractEmail(p.ReplyTo) ?? extractEmail(headers["reply-to"]),
       recipient: recipientOf(p, domain),
       subject: oneLine(p.Subject ?? "", 300) || "(no subject)",
       bodyText: text,

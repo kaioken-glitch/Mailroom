@@ -12,6 +12,7 @@ const Companies = lazy(() => import("./pages/Companies"));
 const SupportComplaints = lazy(() => import("./pages/SupportComplaints"));
 const UpdatesTracking = lazy(() => import("./pages/UpdatesTracking"));
 const Other = lazy(() => import("./pages/Other"));
+const Compose = lazy(() => import("./pages/Compose"));
 const TicketDetail = lazy(() => import("./pages/TicketDetail"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
 const Login = lazy(() => import("./pages/Login"));
@@ -40,6 +41,7 @@ export default function App() {
               <Route path="support" element={<SupportComplaints />} />
               <Route path="updates" element={<UpdatesTracking />} />
               <Route path="other" element={<Other />} />
+              <Route path="compose" element={<Compose />} />
               <Route path="companies" element={<Companies />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="ticket/:id" element={<TicketDetail />} />

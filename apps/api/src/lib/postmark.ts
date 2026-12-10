@@ -11,6 +11,8 @@ export const postmarkInbound = z.object({
   MessageID: z.string().min(1),
   FromFull: address.nullish(),
   From: z.string().nullish(),
+  /** The Reply-To address, when the sender set one. */
+  ReplyTo: z.string().nullish(),
   OriginalRecipient: z.string().nullish(),
   ToFull: z.array(address).default([]),
   MailboxHash: z.string().nullish(),

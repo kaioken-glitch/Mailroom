@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import type { OutboundRow, OutboundStatus, ReplyContext, ReplyStore } from "./types";
+import type { ComposeStore, OutboundRow, OutboundStatus, ReplyContext } from "./types";
 
 const statuses = ["pending", "sent", "failed", "unknown", "cancelled", "duplicate"] as const;
 
@@ -10,6 +10,7 @@ const threadRow = z.object({
   sender_email: z.string(),
   sender_name: z.string().nullable(),
   reply_token: z.string(),
+  reply_address: z.string().nullable().optional(),
 });
 const profileRow = z.object({ username: z.string().nullable() });
 const lastRow = z.object({
@@ -33,7 +34,7 @@ const toRow = (r: z.infer<typeof outboundRow>): OutboundRow => ({
   providerMessageId: r.provider_message_id ?? undefined,
 });
 
-export function createSupabaseReplyStore(sb: SupabaseClient): ReplyStore {
+export function createSupabaseReplyStore(sb: SupabaseClient): ComposeStore {
   const find = async (userId: string, idempotencyKey: string): Promise<OutboundRow | null> => {
     const { data, error } = await sb
       .from("outbound_requests")
@@ -49,7 +50,7 @@ export function createSupabaseReplyStore(sb: SupabaseClient): ReplyStore {
     async getReplyContext(userId, threadId): Promise<ReplyContext | null> {
       const t = await sb
         .from("threads")
-        .select("id, subject, sender_email, sender_name, reply_token")
+        .select("id, subject, sender_email, sender_name, reply_token, reply_address")
         .eq("id", threadId)
         .eq("user_id", userId)
         .maybeSingle();
@@ -79,16 +80,23 @@ export function createSupabaseReplyStore(sb: SupabaseClient): ReplyStore {
         senderEmail: thread.sender_email,
         senderName: thread.sender_name ?? undefined,
         replyToken: thread.reply_token,
+        replyAddress: thread.reply_address ?? null,
         username: p.data ? profileRow.parse(p.data).username : null,
         lastMessageId: last?.message_id_header,
         lastReferences: last?.references_header,
       };
     },
 
-    async createOutbound({ userId, threadId, idempotencyKey, bodyHash }) {
+    async createOutbound({ userId, threadId, idempotencyKey, bodyHash, kind }) {
       const ins = await sb
         .from("outbound_requests")
-        .insert({ user_id: userId, thread_id: threadId, idempotency_key: idempotencyKey, body_hash: bodyHash })
+        .insert({
+          user_id: userId,
+          thread_id: threadId,
+          idempotency_key: idempotencyKey,
+          body_hash: bodyHash,
+          kind: kind ?? "reply",
+        })
         .select(COLUMNS)
         .single();
       if (!ins.error) return { row: toRow(outboundRow.parse(ins.data)), created: true };
@@ -100,6 +108,61 @@ export function createSupabaseReplyStore(sb: SupabaseClient): ReplyStore {
     },
 
     findOutbound: find,
+
+    async countOutboundSince(userId, since, kind) {
+      const { count, error } = await sb
+        .from("outbound_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("kind", kind)
+        .in("status", ["pending", "sent", "unknown"])
+        .gte("created_at", since.toISOString());
+      if (error) throw new Error(error.message);
+      return count ?? 0;
+    },
+
+    async getUsername(userId) {
+      const { data, error } = await sb.from("profiles").select("username").eq("id", userId).maybeSingle();
+      if (error) throw new Error(error.message);
+      return data ? profileRow.parse(data).username : null;
+    },
+
+    async createComposeThread({ userId, to, subject }) {
+      const domain = to.slice(to.lastIndexOf("@") + 1);
+      const now = new Date().toISOString();
+      const { data, error } = await sb
+        .from("threads")
+        .insert({
+          user_id: userId,
+          subject,
+          normalized_subject: subject.trim().toLowerCase(),
+          sender_email: to,
+          sender_domain: domain,
+          reply_address: to,
+          category: "update",
+          status: "update",
+          awaiting: null,
+          last_message_at: now,
+        })
+        .select("id, reply_token")
+        .single();
+      if (error) throw new Error(error.message);
+      const row = z.object({ id: z.string(), reply_token: z.string() }).parse(data);
+      return { threadId: row.id, replyToken: row.reply_token };
+    },
+
+    async discardThread(userId, threadId) {
+      // Only a thread with no messages is removed, so this can never delete a real conversation.
+      const { count, error } = await sb
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("thread_id", threadId);
+      if (error) throw new Error(error.message);
+      if ((count ?? 0) > 0) return;
+      const del = await sb.from("threads").delete().eq("id", threadId).eq("user_id", userId);
+      if (del.error) throw new Error(del.error.message);
+    },
 
     async getOutboundStatus(requestId): Promise<OutboundStatus | null> {
       const { data, error } = await sb.from("outbound_requests").select("status").eq("id", requestId).maybeSingle();

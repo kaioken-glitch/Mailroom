@@ -1,4 +1,5 @@
 import type { Awaiting, Category, ThreadStatus } from "../ingest/types";
+import type { ReplyBlockReason } from "../outbound/recipient";
 
 export interface ThreadSummary {
   id: string;
@@ -15,6 +16,9 @@ export interface ThreadSummary {
   unreadCount: number;
   /** false = the From line was not verified. null or missing = older mail, nothing known. */
   senderVerified?: boolean | null;
+  /** false when nobody can answer there (a no-reply sender). Missing means the API did not check. */
+  canReply?: boolean;
+  replyBlockedReason?: ReplyBlockReason;
 }
 
 export interface MessageView {

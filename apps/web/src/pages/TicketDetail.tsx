@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Avatar from "../components/ui/Avatar";
 import MessageBubble from "../components/tickets/MessageBubble";
-import ReplyBox from "../components/tickets/ReplyBox";
+import ReplyBox, { type ReplyExtras } from "../components/tickets/ReplyBox";
 import StatusStepper from "../components/tickets/StatusStepper";
 import { LinkCheckpoint } from "../components/tickets/LinkCheckpoint";
 import type { PendingLink } from "../components/tickets/LinkCheckpoint";
@@ -94,6 +94,7 @@ function Thread({ id }: { id: string }) {
     daysWaiting: last?.at === "Just now" || !lastMessageAt ? 0 : daysSince(lastMessageAt),
     status,
     awaiting: status === "resolved" ? null : last?.from === "you" ? "company" : "you",
+    category: isSupport ? "support" : "updates",
   };
 
   const markSafe = () => {
@@ -104,9 +105,9 @@ function Thread({ id }: { id: string }) {
       .finally(() => setTrusting(false));
   };
 
-  const send = (text: string) => {
+  const send = (text: string, extras: ReplyExtras) => {
     setSendError(null);
-    sendReply(text).catch((e: Error) => setSendError(`Reply not sent: ${e.message}`));
+    sendReply(text, { ...extras, fromName: ctx.userName }).catch((e: Error) => setSendError(`Reply not sent: ${e.message}`));
   };
 
   // Catch clicks on any web link inside the messages and show the link check first.
@@ -186,7 +187,9 @@ function Thread({ id }: { id: string }) {
             </section>
 
             {sendError && <p className="muted" role="alert">{sendError}</p>}
-            {isSupport && <ReplyBox ctx={ctx} onSend={send} />}
+            {(isSupport || ticket.category === "updates") && (
+              <ReplyBox ctx={ctx} onSend={send} {...(ticket.canReply === false ? { blocked: ticket.replyBlockedReason ?? "no_reply" } : {})} />
+            )}
           </div>
 
           <aside className="ticket-aside" aria-label="Ticket details">

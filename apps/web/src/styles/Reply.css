@@ -1,0 +1,165 @@
+/* Premium reply composer. Import LAST in main.tsx (after modern.css).
+   Uses only theme variables, so every theme keeps its own colours. Themed shells (print, glass,
+   fluent) keep their own border and radius because their selectors are more specific than .replybox.rb. */
+
+.replybox.rb {
+  --rb-ring: color-mix(in srgb, var(--primary) 55%, var(--border));
+  position: sticky;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.875rem 0.875rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 5%, var(--surface)) 0, var(--surface) 4.5rem),
+    var(--surface);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 40%, transparent) inset,
+    0 18px 40px -22px rgb(0 0 0 / 0.38),
+    0 2px 6px rgb(0 0 0 / 0.06);
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+/* A thin accent line along the top edge: the one flourish. */
+.replybox.rb::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--accent) 70%, var(--primary)));
+  opacity: 0.85;
+}
+.replybox.rb:focus-within {
+  border-color: var(--rb-ring);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent),
+    0 22px 46px -22px color-mix(in srgb, var(--primary) 45%, transparent),
+    0 2px 6px rgb(0 0 0 / 0.06);
+}
+
+/* Header ------------------------------------------------------------------ */
+.rb-head { display: flex; align-items: center; gap: 0.625rem; min-width: 0; padding-top: 0.125rem; }
+.rb-head .avatar { flex-shrink: 0; border-radius: 10px; }
+.rb-head-text { flex: 1; min-width: 0; display: grid; gap: 0.0625rem; }
+.rb-title { margin: 0; font-size: 0.875rem; color: var(--muted); line-height: 1.25; }
+.rb-title strong { color: var(--text); font-weight: 700; letter-spacing: -0.01em; }
+.rb-to { display: flex; align-items: center; gap: 0.25rem; margin: 0; min-width: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.2; }
+.rb-to span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-pill {
+  display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0;
+  min-height: 30px; padding: 0 0.7rem;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: transparent; color: var(--muted);
+  font: inherit; font-size: 0.75rem; font-weight: 650; cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.rb-pill:hover { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: color-mix(in srgb, var(--primary) 7%, transparent); }
+.rb-pill.on { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+
+/* Writing surface --------------------------------------------------------- */
+.rb-surface {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.04);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.rb-surface:focus-within {
+  border-color: var(--rb-ring);
+  background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.04), 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.rb-copies { border-bottom: 1px solid var(--mail-line, var(--border)); animation: rb-in 0.18s ease-out; }
+.rb-copies .composer-row { min-height: 2.5rem; padding: 0 0.875rem; }
+.rb-copies .composer-row input { height: 2.5rem; }
+textarea.rb-text.field {
+  display: block; width: 100%;
+  min-height: 5.25rem; max-height: 320px;
+  padding: 0.875rem 1rem;
+  border: 0; border-radius: 0; outline: 0;
+  background: transparent; box-shadow: none;
+  resize: none; overflow-y: auto;
+  font: inherit; font-size: 0.9688rem; line-height: 1.6; color: var(--text);
+}
+textarea.rb-text.field::placeholder { color: color-mix(in srgb, var(--muted) 72%, transparent); }
+
+/* Quick replies: one tidy rail on a phone, wrapping on wide screens ------- */
+.rb-quick { display: grid; gap: 0.375rem; min-width: 0; }
+.rb-quick .reply-quick { margin: 0; font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.rb-rail { gap: 0.4375rem; }
+.chip.rb-chip {
+  min-height: 32px; padding: 0 0.8125rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  color: var(--text);
+  font-size: 0.8125rem; font-weight: 600; letter-spacing: -0.005em;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.chip.rb-chip:hover {
+  transform: translateY(-1px);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+.chip.rb-chip:active { transform: translateY(0) scale(0.98); }
+.chip.rb-chip-more { border-style: dashed; background: transparent; color: var(--muted); }
+.rb-more { animation: rb-in 0.18s ease-out; }
+@media (max-width: 640px) {
+  .rb-rail { flex-wrap: nowrap; overflow-x: auto; margin-inline: -0.875rem; padding: 0.125rem 0.875rem 0.375rem; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .rb-rail::-webkit-scrollbar { display: none; }
+  .rb-rail .chip { flex: 0 0 auto; scroll-snap-align: start; }
+}
+
+/* Footer ------------------------------------------------------------------ */
+.replybox-footer.rb-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.125rem 0 0; border: 0; }
+.rb-hint { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--muted); font-size: 0.75rem; }
+.rb-hint kbd {
+  min-width: 1.35rem; padding: 0.0625rem 0.35rem;
+  border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px;
+  background: var(--surface-2); color: var(--muted);
+  font: inherit; font-size: 0.6875rem; font-weight: 650; text-align: center;
+}
+.rb-hint kbd + kbd { margin-right: 0.25rem; }
+.rb-note { margin: 0; font-size: 0.8125rem; }
+.btn.rb-send {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 42px; padding: 0 1.25rem 0 1.375rem;
+  border: 0; border-radius: 999px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+  color: var(--on-primary);
+  font-weight: 700; letter-spacing: -0.005em;
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--primary) 85%, transparent), 0 1px 0 rgb(255 255 255 / 0.22) inset;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s, opacity 0.15s;
+}
+.btn.rb-send svg { transition: transform 0.18s; }
+.btn.rb-send:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 14px 26px -12px color-mix(in srgb, var(--primary) 90%, transparent), 0 1px 0 rgb(255 255 255 / 0.22) inset; }
+.btn.rb-send:hover:not(:disabled) svg { transform: translate(2px, -2px); }
+.btn.rb-send:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.btn.rb-send:disabled { opacity: 0.45; box-shadow: none; filter: saturate(0.6); cursor: not-allowed; }
+@media (max-width: 640px) {
+  .rb-hint { display: none; }
+  .replybox-footer.rb-foot { justify-content: stretch; }
+  .btn.rb-send { flex: 1; justify-content: center; min-height: 46px; }
+}
+
+/* Can't reply -------------------------------------------------------------- */
+.replybox.rb.rb-blocked {
+  position: static; display: flex; align-items: flex-start; gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+  box-shadow: none;
+}
+.replybox.rb.rb-blocked::before { background: color-mix(in srgb, var(--muted) 45%, transparent); opacity: 0.6; }
+.rb-blocked-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted); }
+.rb-blocked-title { margin: 0; font-size: 0.9375rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+.rb-blocked-hint { margin: 0.1875rem 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
+
+@keyframes rb-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .replybox.rb, .rb-surface, .chip.rb-chip, .btn.rb-send, .btn.rb-send svg { transition: none; }
+  .rb-copies, .rb-more { animation: none; }
+  .chip.rb-chip:hover, .btn.rb-send:hover:not(:disabled) { transform: none; }
+}

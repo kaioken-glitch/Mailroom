@@ -120,6 +120,7 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
           awaiting: t.awaiting,
           last_message_at: t.lastMessageAt,
           sender_verified: t.senderVerified,
+          reply_address: t.replyAddress ?? null,
         })
         .select("id, category")
         .single();
@@ -137,6 +138,7 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
           category,
           from_email: mail.fromEmail,
           from_name: mail.fromName,
+          reply_to: mail.replyTo ?? null,
           subject: mail.subject,
           body_text: mail.bodyText,
           body_html: mail.bodyHtml,
@@ -167,6 +169,7 @@ export function createSupabaseIngestStore(sb: SupabaseClient): IngestStore {
           ...(patch.awaiting !== undefined ? { awaiting: patch.awaiting } : {}),
           ...(patch.companyId ? { company_id: patch.companyId } : {}),
           ...(patch.senderVerified === false ? { sender_verified: false } : {}),
+          ...(patch.replyAddress ? { reply_address: patch.replyAddress } : {}),
         })
         .eq("id", threadId)
         .eq("user_id", userId);

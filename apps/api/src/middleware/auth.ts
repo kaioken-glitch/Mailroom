@@ -5,6 +5,10 @@ import { getSupabase, supabaseConfigured } from "../lib/supabase";
 export interface AuthUser {
   id: string;
   email?: string;
+  /** True once the signup email address was confirmed (Google sign-in counts). */
+  emailVerified?: boolean;
+  /** ISO time the account was created. */
+  createdAt?: string;
 }
 
 export type Authenticator = (token: string) => Promise<AuthUser | null>;
@@ -12,7 +16,12 @@ export type Authenticator = (token: string) => Promise<AuthUser | null>;
 const lookupUser: Authenticator = async (token) => {
   const { data, error } = await getSupabase().auth.getUser(token);
   if (error || !data.user) return null;
-  return { id: data.user.id, email: data.user.email };
+  return {
+    id: data.user.id,
+    email: data.user.email,
+    emailVerified: Boolean(data.user.email_confirmed_at),
+    createdAt: data.user.created_at,
+  };
 };
 
 /**

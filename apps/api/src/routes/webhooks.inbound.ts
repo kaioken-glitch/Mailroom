@@ -3,7 +3,7 @@ import { rateLimit } from "express-rate-limit";
 import { logger } from "../lib/logger";
 import { verifyWebhook } from "../middleware/verifyWebhook";
 import { parseInbound } from "../modules/ingest/parse";
-import { processInbound } from "../modules/ingest/processInbound";
+import { processInbound, type ProcessDeps } from "../modules/ingest/processInbound";
 import type { ForwardMode, IngestStore, ParsedMail } from "../modules/ingest/types";
 
 export interface InboundRouteDeps {
@@ -12,9 +12,11 @@ export interface InboundRouteDeps {
   user: string;
   pass: string;
   onSecurityMail?: (info: { userId: string; mail: ParsedMail; mode: ForwardMode }) => Promise<void>;
+  /** Runs the link checks for stored security mail. Was built in inboundModule but never reached processInbound. */
+  onLinks?: ProcessDeps["onLinks"];
 }
 
-export function createInboundRouter({ store, domain, user, pass, onSecurityMail }: InboundRouteDeps): Router {
+export function createInboundRouter({ store, domain, user, pass, onSecurityMail, onLinks }: InboundRouteDeps): Router {
   const router = Router();
 
   // Wrong passwords are what an attacker produces, so only failed requests count. A valid
@@ -42,7 +44,10 @@ export function createInboundRouter({ store, domain, user, pass, onSecurityMail 
       return;
     }
     // Throws on transient failures; Express turns that into a 500 and Postmark retries.
-    const result = await processInbound({ store, ...(onSecurityMail ? { onSecurityMail } : {}) }, parsed.mail);
+    const result = await processInbound(
+      { store, ...(onSecurityMail ? { onSecurityMail } : {}), ...(onLinks ? { onLinks } : {}) },
+      parsed.mail,
+    );
     res.status(200).json(result);
   });
 

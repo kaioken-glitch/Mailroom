@@ -69,13 +69,21 @@ export function useThread(id: string, undoSeconds: 0 | 5 | 10 | 30) {
   }, [id]);
 
   const sendReply = useCallback(
-    async (text: string) => {
+    async (text: string, extras: { cc?: string[]; bcc?: string[]; fromName?: string } = {}) => {
       const optimistic: Msg = { id: crypto.randomUUID(), from: "you", text, at: "Just now" };
       setPending((p) => [...p, optimistic]);
       try {
         await apiFetch("/api/emails/reply", {
           method: "POST",
-          body: JSON.stringify({ threadId: id, body: text, undoSeconds, idempotencyKey: optimistic.id }),
+          body: JSON.stringify({
+            threadId: id,
+            body: text,
+            undoSeconds,
+            idempotencyKey: optimistic.id,
+            ...(extras.cc?.length ? { cc: extras.cc } : {}),
+            ...(extras.bcc?.length ? { bcc: extras.bcc } : {}),
+            ...(extras.fromName ? { fromName: extras.fromName } : {}),
+          }),
         });
         // The reply is held for the undo window, then sent; check back once it should have landed.
         window.setTimeout(() => {

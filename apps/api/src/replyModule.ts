@@ -4,10 +4,13 @@ import { createLogMailer, createPostmarkMailer } from "./modules/outbound/sendRe
 import { getSupabase, supabaseConfigured } from "./lib/supabase";
 import { createReplyQueue } from "./modules/outbound/replyQueue";
 import { createSupabaseReplyStore } from "./modules/outbound/replyStore";
+import { createComposeRouter } from "./routes/emails.compose";
 import { createReplyRouter } from "./routes/emails.reply";
 
 export interface ReplyModule {
   router: Router;
+  /** POST /api/emails/compose: starts a new conversation. */
+  composeRouter: Router;
   /** Sends everything still inside its undo window. Call on shutdown. */
   drain: () => Promise<void>;
 }
@@ -30,6 +33,7 @@ export function buildReplyModule(): ReplyModule {
   if (!supabaseConfigured() || !mailer) {
     return {
       router: unconfiguredRouter("Replies are not configured on this server"),
+      composeRouter: unconfiguredRouter("Sending is not configured on this server"),
       drain: () => Promise.resolve(),
     };
   }
@@ -37,6 +41,7 @@ export function buildReplyModule(): ReplyModule {
   const queue = createReplyQueue({ store, mailer });
   return {
     router: createReplyRouter({ store, queue, domain: env.APP_EMAIL_DOMAIN }),
+    composeRouter: createComposeRouter({ store, queue, domain: env.APP_EMAIL_DOMAIN }),
     drain: () => queue.drain(),
   };
 }

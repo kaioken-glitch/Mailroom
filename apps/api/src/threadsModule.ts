@@ -16,6 +16,7 @@ export function buildThreadsRouters(): { threadsRouter: Router; companiesRouter:
     };
   }
   const store = createSupabaseThreadStore(getSupabase(), {
+    appDomain: env.APP_EMAIL_DOMAIN,
     ...(env.POSTMARK_SERVER_TOKEN ? { lookupInboundHtml: createInboundHtmlLookup(env.POSTMARK_SERVER_TOKEN) } : {}),
   });
   return {

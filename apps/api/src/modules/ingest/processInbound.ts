@@ -2,6 +2,7 @@ import { logger } from "../../lib/logger";
 import { fallbackDomain, matchCompany } from "./matchCompany";
 import { matchThread, normalizeSubject } from "./matchThread";
 import { classify } from "./safetyNet";
+import { chooseReplyAddress } from "../outbound/recipient";
 import type { AlertStatus, ForwardMode, IngestStore, ParsedMail } from "./types";
 
 export type IngestResult =
@@ -58,6 +59,7 @@ export async function processInbound(deps: ProcessDeps, received: ParsedMail): P
   const { category, reason } = classify(mail, { inSupportThread: existing?.category === "support" });
 
   const isSupport = category === "support";
+  const replyAddress = chooseReplyAddress(mail.replyTo, mail.fromEmail);
   const thread =
     existing ??
     (await store.insertThread({
@@ -73,6 +75,7 @@ export async function processInbound(deps: ProcessDeps, received: ParsedMail): P
       awaiting: isSupport ? "you" : null,
       lastMessageAt: mail.receivedAt,
       senderVerified: mail.senderVerified,
+      replyAddress,
     }));
 
   const inserted = await store.insertMessage({ userId, threadId: thread.id, category, mail });
@@ -85,6 +88,8 @@ export async function processInbound(deps: ProcessDeps, received: ParsedMail): P
       ...(existing.category === "support" ? { status: "open" as const, awaiting: "you" as const } : {}),
       ...(company ? { companyId: company.id } : {}),
       ...(mail.senderVerified ? {} : { senderVerified: false as const }),
+      // Only verified mail may change where replies go: a forged Reply-To must not redirect a real conversation.
+      ...(mail.senderVerified && replyAddress ? { replyAddress } : {}),
     });
   }
 

@@ -21,6 +21,9 @@ export interface Ticket {
   at: string;
   /** True when the server could not verify the sender. Undefined for older mail. */
   unverified?: boolean;
+  /** false when the server says nobody can answer this sender (a no-reply address). */
+  canReply?: boolean;
+  replyBlockedReason?: "no_reply" | "own_domain" | "invalid";
 }
 export const USER = { name: "Alex", appEmail: "alex94@yourdomain.com", personalEmail: "alex@gmail.com" };
 export const PROMO_COUNT = 14;

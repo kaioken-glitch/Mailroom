@@ -12,7 +12,7 @@ import { createSupabaseStatusStore } from "./modules/status/statusStore";
 const reply = buildReplyModule();
 const { threadsRouter, companiesRouter } = buildThreadsRouters();
 
-const server = createApp({ replyRouter: reply.router, adminRouter: buildAdminRouter(), inboundRouter: buildInboundRouter(), threadsRouter, companiesRouter }).listen(env.PORT, "0.0.0.0", () => {
+const server = createApp({ replyRouter: reply.router, composeRouter: reply.composeRouter, adminRouter: buildAdminRouter(), inboundRouter: buildInboundRouter(), threadsRouter, companiesRouter }).listen(env.PORT, "0.0.0.0", () => {
   logger.info(`API listening on port ${env.PORT}`);
 });
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ComposeLink from "../components/tickets/ComposeLink";
 import FilterTabs from "../components/tickets/FilterTabs";
 import TicketCard from "../components/tickets/TicketCard";
 import { TicketListSkeleton } from "../components/tickets/TicketSkeleton";
@@ -27,6 +28,7 @@ export default function SupportComplaints() {
       <header className="page-title">
         <h1>Support &amp; Complaints</h1>
         <p className="muted">Your tickets with companies</p>
+        <ComposeLink />
       </header>
       <div className="mail-toolbar">
         <SearchBar value={query} onChange={setQuery} />

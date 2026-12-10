@@ -3,6 +3,7 @@ import { z } from "zod";
 import { logger } from "../../lib/logger";
 import { sanitizeEmailHtml } from "../ingest/sanitizeHtml";
 import type { Category, ThreadStatus } from "../ingest/types";
+import { checkRecipient } from "../outbound/recipient";
 import type { CompanySummary, MessageView, ThreadCounts, ThreadFilter, ThreadReadStore, ThreadSummary } from "./types";
 
 type InboundHtmlLookup = (messageId: string) => Promise<string | null>;
@@ -63,21 +64,34 @@ const fail = (e: { message: string }) => new Error(e.message);
 /** The secret key bypasses RLS, so every query here filters by user_id. */
 export function createSupabaseThreadStore(
   sb: SupabaseClient,
-  options: { lookupInboundHtml?: InboundHtmlLookup } = {},
+  options: { lookupInboundHtml?: InboundHtmlLookup; /** The app's mail domain: replying to an address on it is refused. */ appDomain?: string } = {},
 ): ThreadReadStore {
   // thread_list is a view without the verification flag, so the flag is read from the threads table.
   // Both reads run at the same time: one round trip of waiting instead of two.
-  const flagRow = z.object({ id: z.string(), sender_verified: z.boolean().nullable() });
+  const flagRow = z.object({
+    id: z.string(),
+    sender_verified: z.boolean().nullable(),
+    reply_address: z.string().nullable().optional(),
+  });
+  const FLAG_COLUMNS = "id, sender_verified, reply_address";
+
+  /** Can a reply to this thread reach anyone? Older threads have no reply_address and fall back to the sender. */
+  const replyState = (summary: ThreadSummary, replyAddress: string | null | undefined) => {
+    const check = checkRecipient(replyAddress ?? summary.senderEmail, options.appDomain ?? "");
+    return check.ok ? { canReply: true } : { canReply: false, replyBlockedReason: check.reason };
+  };
 
   const one = async (userId: string, threadId: string): Promise<ThreadSummary | null> => {
     const [view, flag] = await Promise.all([
       sb.from("thread_list").select(COLUMNS).eq("user_id", userId).eq("id", threadId).maybeSingle(),
-      sb.from("threads").select("id, sender_verified").eq("user_id", userId).eq("id", threadId).maybeSingle(),
+      sb.from("threads").select(FLAG_COLUMNS).eq("user_id", userId).eq("id", threadId).maybeSingle(),
     ]);
     if (view.error) throw fail(view.error);
     if (flag.error) throw fail(flag.error);
     if (!view.data) return null;
-    return { ...toSummary(listRow.parse(view.data)), senderVerified: flag.data ? flagRow.parse(flag.data).sender_verified : null };
+    const summary = toSummary(listRow.parse(view.data));
+    const flags = flag.data ? flagRow.parse(flag.data) : null;
+    return { ...summary, senderVerified: flags ? flags.sender_verified : null, ...replyState(summary, flags?.reply_address) };
   };
 
   const count = async (build: (q: ReturnType<typeof base>) => ReturnType<typeof base>): Promise<number> => {
@@ -91,7 +105,7 @@ export function createSupabaseThreadStore(
   return {
     async listThreads(userId, f: ThreadFilter) {
       let q = sb.from("thread_list").select(COLUMNS).eq("user_id", userId);
-      let flags = sb.from("threads").select("id, sender_verified").eq("user_id", userId);
+      let flags = sb.from("threads").select(FLAG_COLUMNS).eq("user_id", userId);
       if (f.category) {
         q = q.eq("category", f.category);
         flags = flags.eq("category", f.category);
@@ -110,8 +124,15 @@ export function createSupabaseThreadStore(
       ]);
       if (list.error) throw fail(list.error);
       if (flagRows.error) throw fail(flagRows.error);
-      const verified = new Map(z.array(flagRow).parse(flagRows.data ?? []).map((r) => [r.id, r.sender_verified]));
-      return z.array(listRow).parse(list.data ?? []).map((r) => ({ ...toSummary(r), senderVerified: verified.get(r.id) ?? null }));
+      const flagsById = new Map(z.array(flagRow).parse(flagRows.data ?? []).map((r) => [r.id, r]));
+      return z
+        .array(listRow)
+        .parse(list.data ?? [])
+        .map((r) => {
+          const summary = toSummary(r);
+          const flags = flagsById.get(r.id);
+          return { ...summary, senderVerified: flags?.sender_verified ?? null, ...replyState(summary, flags?.reply_address) };
+        });
     },
 
     getThread: one,

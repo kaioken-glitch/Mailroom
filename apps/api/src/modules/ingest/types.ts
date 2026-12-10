@@ -13,6 +13,8 @@ export interface ParsedMail {
   references: string | null;
   fromEmail: string;
   fromName: string | null;
+  /** Where the sender wants answers (Reply-To), when it is a usable address. */
+  replyTo?: string | null;
   /** The app address the mail was sent to: username, plus the reply token if the address carried one. */
   recipient: { username: string; token: string | null } | null;
   subject: string;
@@ -56,6 +58,8 @@ export interface NewThread {
   awaiting: Awaiting;
   lastMessageAt: string;
   senderVerified: boolean;
+  /** Where a reply should go: the mail's Reply-To when it is a real mailbox, else its From address. */
+  replyAddress?: string | null;
 }
 
 export interface NewInboundMessage {
@@ -94,6 +98,8 @@ export interface IngestStore {
       companyId?: string;
       /** Only ever set to false: one unverified message taints the thread. */
       senderVerified?: false;
+      /** Set only from verified mail, so a forged Reply-To can never redirect an existing conversation. */
+      replyAddress?: string;
     },
   ): Promise<void>;
   /** Records what happened to the personal-inbox copy of a security mail. */

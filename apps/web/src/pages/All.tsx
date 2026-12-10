@@ -4,6 +4,7 @@ import { Bell, Check, Copy, Inbox, LifeBuoy, Mail, PartyPopper, Reply } from "lu
 import TicketCard from "../components/tickets/TicketCard";
 import TicketRow from "../components/tickets/TicketRow";
 import { TicketListSkeleton } from "../components/tickets/TicketSkeleton";
+import ComposeLink from "../components/tickets/ComposeLink";
 import SearchBar from "../components/ui/SearchBar";
 import { useAuth } from "../hooks/useAuth";
 import { useProfile } from "../hooks/useProfile";
@@ -71,6 +72,7 @@ export default function All() {
                 : "You're all caught up. Nothing needs you right now."}
             </p>
           )}
+          <ComposeLink />
         </div>
         {address ? (
           <div className="desk-stub">
