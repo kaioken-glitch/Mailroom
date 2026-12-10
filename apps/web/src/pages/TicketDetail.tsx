@@ -12,7 +12,9 @@ import { useAuth } from "../hooks/useAuth";
 import { threadsOptions } from "../hooks/useThreads";
 import { useThread } from "../hooks/useThread";
 import { queryClient } from "../lib/queryClient";
+import { compose } from "../lib/replies";
 import type { ReplyContext } from "../lib/replies";
+import { defaultTemplates } from "../lib/replyDefaults";
 import { loadSettings } from "../lib/settings";
 import { daysSince, toTicket } from "../lib/threads";
 import { displayName } from "../lib/user";
@@ -45,6 +47,8 @@ function Thread({ id }: { id: string }) {
   const [sendError, setSendError] = useState<string | null>(null);
   const [pendingLink, setPendingLink] = useState<PendingLink | null>(null);
   const [trusting, setTrusting] = useState(false);
+  // A new object each time "Send a nudge" is pressed, so the reply box refills even if the text is the same.
+  const [seed, setSeed] = useState<{ text: string; n: number } | null>(null);
 
   // Hooks must all run on every render, so these stay above the early returns below.
   const [playIntro] = useState(() => !readOpened().includes(id));
@@ -95,6 +99,19 @@ function Thread({ id }: { id: string }) {
     status,
     awaiting: status === "resolved" ? null : last?.from === "you" ? "company" : "you",
     category: isSupport ? "support" : "updates",
+  };
+
+  // The company has gone quiet: it is their turn, and it has been at least as long as the user's setting.
+  const nudgeAfter = loadSettings().nudgeAfterDays;
+  const quiet =
+    isSupport && status === "open" && ctx.awaiting === "company" && nudgeAfter > 0 && ctx.daysWaiting >= nudgeAfter;
+
+  const sendNudge = () => {
+    const s = loadSettings();
+    const body =
+      defaultTemplates.find((t) => t.id === "nudge")?.body ??
+      "Just checking in on {{subject}}. Any update on this?\n\nThank you.";
+    setSeed((prev) => ({ text: compose(body, ctx, s.replyFrame, s.signature), n: (prev?.n ?? 0) + 1 }));
   };
 
   const markSafe = () => {
@@ -187,8 +204,23 @@ function Thread({ id }: { id: string }) {
             </section>
 
             {sendError && <p className="muted" role="alert">{sendError}</p>}
+            {quiet && (
+              <div className="followup-note" role="note">
+                <p>
+                  No reply from {ticket.company} in {ctx.daysWaiting} {ctx.daysWaiting === 1 ? "day" : "days"}.
+                </p>
+                <button type="button" className="btn btn-ghost unverified-action" onClick={sendNudge}>
+                  Send a nudge
+                </button>
+              </div>
+            )}
             {(isSupport || ticket.category === "updates") && (
-              <ReplyBox ctx={ctx} onSend={send} {...(ticket.canReply === false ? { blocked: ticket.replyBlockedReason ?? "no_reply" } : {})} />
+              <ReplyBox
+                ctx={ctx}
+                seed={seed}
+                onSend={send}
+                {...(ticket.canReply === false ? { blocked: ticket.replyBlockedReason ?? "no_reply" } : {})}
+              />
             )}
           </div>
 
