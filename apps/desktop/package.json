@@ -15,6 +15,9 @@
     "appId": "com.mailroom.app",
     "productName": "Mailroom",
     "icon": "icon.png",
+    "electronLanguages": [
+      "en-US"
+    ],
     "files": [
       "main.js",
       "preload.js",

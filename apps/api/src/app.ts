@@ -24,7 +24,7 @@ export interface AppDeps {                                 // new, above createA
 
 // The desktop app loads from file://, so its requests send "Origin: null".
 // Auth is a bearer token (no cookies), so allowing it doesn't expose a session.
-const allowedOrigins = [env.WEB_ORIGIN, "null"];
+const allowedOrigins = [env.WEB_ORIGIN, "app://mailroom"];
 
 export function createApp(deps: AppDeps = {}) {
   const app = express();

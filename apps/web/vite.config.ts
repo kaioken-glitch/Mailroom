@@ -2,11 +2,11 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
+// The desktop app serves the bundle from app://mailroom/, so the base stays "/" in every mode.
+// `--mode desktop` still selects .env.desktop.
+export default defineConfig({
   plugins: [react()],
-  // "./" makes asset paths relative so the bundle works from file:// in the desktop app
-  base: mode === 'desktop' ? './' : '/',
   build: {
     sourcemap: true,
   },
-}))
+})

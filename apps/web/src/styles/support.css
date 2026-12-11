@@ -151,3 +151,22 @@
   .desk-help, .desk-help svg, .support-kind, .support-close { transition: none; }
   .desk-help:hover, .desk-help:hover svg { transform: none; }
 }
+
+/* ---------- Support desk: the reply box for support-team handles ---------- */
+.rb-desk-tag {
+  display: inline-block; margin-left: 0.5rem; padding: 0.0625rem 0.5rem; border-radius: 999px; vertical-align: 1px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary);
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.02em;
+}
+.rb-desk { display: grid; gap: 0.5rem; }
+.rb-groups { display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; overflow-x: auto; scrollbar-width: none;
+  background: color-mix(in srgb, var(--text) 6%, transparent); }
+.rb-group {
+  flex: 1 0 auto; min-height: 36px; padding: 0 0.875rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.rb-group:hover { color: var(--text); }
+.rb-group[aria-selected="true"] { background: var(--primary); color: var(--on-primary); box-shadow: 0 8px 16px -12px color-mix(in srgb, var(--primary) 90%, transparent); }
+.rb-desk-chips { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .rb-group { transition: none; } }

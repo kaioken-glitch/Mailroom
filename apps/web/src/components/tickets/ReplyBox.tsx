@@ -3,6 +3,8 @@ import { AtSign, ChevronDown, CornerDownRight, MailX, Send, Sparkles } from "luc
 import Avatar from "../ui/Avatar";
 import { allTemplates, compose, placeholders, split, type ReplyContext, type ReplyTemplate } from "../../lib/replies";
 import { loadSettings } from "../../lib/settings";
+import { SUPPORT_GROUPS, supportTemplates, type SupportGroup } from "../../lib/supportDesk";
+import { useSupportDesk } from "../../hooks/useSupportDesk";
 import { MAX_COPIES, parseAddresses } from "../../lib/addresses";
 
 export interface ReplyExtras {
@@ -42,6 +44,10 @@ const isMac = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(naviga
 export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
   const settings = useMemo(() => loadSettings(), []);
   const { suggested, more } = split(allTemplates(settings), ctx);
+  // Support-team handles get their own view: replies to the people who wrote in, grouped by kind.
+  const { isSupport } = useSupportDesk();
+  const [chosenGroup, setChosenGroup] = useState<SupportGroup | null>(null);
+  const group: SupportGroup = chosenGroup ?? (ctx.status === "resolved" ? "resolved" : "bug");
   const [text, setText] = useState("");
   const [showMore, setShowMore] = useState(false);
   const [showCopies, setShowCopies] = useState(false);
@@ -106,7 +112,7 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
   }
 
   const pick = (t: ReplyTemplate) => {
-    const out = compose(t.body, ctx, settings.replyFrame, settings.signature);
+    const out = compose(t.body, ctx, isSupport ? false : settings.replyFrame, settings.signature);
     setText(out);
     focusAtFirstBlank(out);
   };
@@ -132,6 +138,7 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
         <div className="rb-head-text">
           <p className="rb-title">
             Reply to <strong>{ctx.company}</strong>
+            {isSupport && <span className="rb-desk-tag">Support desk</span>}
           </p>
           {to && (
             <p className="rb-to" title={to}>
@@ -181,6 +188,27 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
         />
       </div>
 
+      {isSupport ? (
+        <div className="reply-suggestions rb-quick rb-desk">
+          <div className="rb-groups" role="tablist" aria-label="Kind of reply">
+            {SUPPORT_GROUPS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                role="tab"
+                aria-selected={group === g.id}
+                className="rb-group"
+                onClick={() => setChosenGroup(g.id)}
+              >
+                {g.label}
+              </button>
+            ))}
+          </div>
+          <div className="chips rb-rail rb-desk-chips" role="tabpanel">
+            {supportTemplates.filter((t) => t.group === group).map(chip)}
+          </div>
+        </div>
+      ) : (
       <div className="reply-suggestions rb-quick">
         <span className="reply-quick">
           <Sparkles size={13} aria-hidden /> Quick replies
@@ -195,6 +223,7 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
         </div>
         {showMore && <div className="chips reply-more rb-more">{more.map(chip)}</div>}
       </div>
+      )}
 
       <footer className="replybox-footer rb-foot">
         {blanks.length > 0 ? (
