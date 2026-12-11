@@ -1,0 +1,153 @@
+/* =====================================================================
+   Help and feedback: the round help button on Home and the support sheet.
+   Everything here is built from theme tokens (--primary, --surface, --surface-2,
+   --text, --muted, --on-primary), so it follows all themes.
+   States use fills, not outlines. Buttons and links keep their keyboard focus ring.
+   ===================================================================== */
+
+/* ---------- Home banner: soft light and the round help button ---------- */
+.desk { position: relative; isolation: isolate; }
+.desk::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+    radial-gradient(55% 80% at 0% 100%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%);
+}
+:root[data-style="print"] .desk::after { display: none; }
+.desk-main { padding-right: 3.25rem; }
+@media (min-width: 720px) { .desk-main { padding-right: 0; } }
+
+.desk-help {
+  position: absolute; top: 1rem; right: 1rem; z-index: 2;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; cursor: pointer;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 55%, transparent) inset,
+    0 8px 18px -10px color-mix(in srgb, var(--primary) 60%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--border) 45%, transparent);
+  transition: transform 0.18s, background 0.18s, box-shadow 0.18s, color 0.18s;
+}
+.desk-help svg { transition: transform 0.3s; }
+.desk-help:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+.desk-help:hover svg { transform: rotate(24deg); }
+.desk-help:active { transform: scale(0.94); }
+@media (min-width: 720px) { .desk-help { top: 1.25rem; right: 1.25rem; } }
+
+/* ---------- Sheet ---------- */
+.vibe-backdrop.support-backdrop {
+  background: color-mix(in srgb, var(--text) 38%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.support-sheet {
+  position: relative; display: flex; flex-direction: column; width: min(34rem, 100%);
+  max-height: min(92dvh, 46rem); overflow: hidden;
+  border: 0; border-radius: 28px; color: var(--text);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 9%, var(--surface)), var(--surface) 11rem);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--border) 50%, transparent),
+    0 44px 90px -34px rgb(0 0 0 / 0.55);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: support-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes support-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+.support-head { display: flex; align-items: center; gap: 0.875rem; padding: 1.25rem 1.25rem 0.75rem; }
+.support-badge {
+  display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
+  color: var(--on-primary);
+  background: linear-gradient(145deg, var(--primary), color-mix(in srgb, var(--accent) 55%, var(--primary)));
+  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--primary) 80%, transparent);
+}
+.support-heading { flex: 1; min-width: 0; display: grid; gap: 0.125rem; }
+.support-heading h2 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 750; letter-spacing: -0.025em; line-height: 1.15; }
+.support-heading p { margin: 0; color: var(--muted); font-size: 0.875rem; line-height: 1.35; }
+.support-close {
+  display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 50%; cursor: pointer; color: var(--muted);
+  background: color-mix(in srgb, var(--text) 6%, transparent); transition: background 0.15s, color 0.15s;
+}
+.support-close:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
+
+.support-form { display: grid; gap: 1rem; padding: 0.5rem 1.25rem 1.25rem; overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---------- Topic tiles ---------- */
+.support-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 0.625rem; }
+.support-kind {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.125rem 0.75rem;
+  padding: 0.75rem 0.875rem; text-align: left; cursor: pointer;
+  border: 0; border-radius: 18px; color: var(--text);
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+  transition: background 0.15s, transform 0.15s;
+}
+.support-kind:hover { background: color-mix(in srgb, var(--primary) 8%, var(--surface-2)); }
+.support-kind:active { transform: scale(0.985); }
+.support-kind-ico {
+  grid-row: 1 / span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  color: var(--muted); background: color-mix(in srgb, var(--text) 7%, transparent);
+  transition: background 0.15s, color 0.15s;
+}
+.support-kind strong { font-size: 0.9375rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; }
+.support-kind-hint { color: var(--muted); font-size: 0.78125rem; line-height: 1.35; }
+/* Selected: a tinted tile and a filled check, so it reads without an outline or relying on colour alone. */
+.support-kind[aria-checked="true"] { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+.support-kind[aria-checked="true"] .support-kind-ico { color: var(--on-primary); background: var(--primary); }
+
+/* ---------- Text field: a soft fill, no border. Focus brightens it and adds a gentle glow. ---------- */
+.support-sheet .support-text {
+  display: block; width: 100%; min-height: 8.5rem; padding: 0.875rem 1rem; resize: vertical;
+  border: 0; outline: 0; border-radius: 18px; box-shadow: none;
+  color: var(--text); font: inherit; line-height: 1.55; caret-color: var(--primary);
+  background: color-mix(in srgb, var(--surface-2) 65%, var(--surface));
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.support-sheet .support-text::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); }
+.support-sheet .support-text:focus,
+.support-sheet .support-text:focus-visible {
+  outline: 0; background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+/* ---------- Include details ---------- */
+.support-details { display: flex; align-items: flex-start; gap: 0.625rem; padding: 0 0.25rem; font-size: 0.84375rem; line-height: 1.45; cursor: pointer; }
+.support-details input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; position: relative; flex-shrink: 0; width: 20px; height: 20px; margin: 0.0625rem 0 0;
+  border: 0; border-radius: 7px; cursor: pointer;
+  background: color-mix(in srgb, var(--text) 11%, transparent); transition: background 0.15s;
+}
+.support-details input[type="checkbox"]:checked { background: var(--primary); }
+.support-details input[type="checkbox"]:checked::after {
+  content: ""; position: absolute; left: 6.5px; top: 3px; width: 5px; height: 9px;
+  border: solid var(--on-primary); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.support-details input[type="checkbox"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ---------- Footer ---------- */
+.support-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem 1rem; padding-top: 0.25rem; }
+.support-note { flex: 1 1 12rem; min-width: 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
+.support-note--error { color: var(--danger); }
+.btn.support-send {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 46px; padding: 0 1.5rem; border-radius: 999px;
+  box-shadow: 0 14px 24px -14px color-mix(in srgb, var(--primary) 85%, transparent);
+}
+.btn.support-send:disabled { box-shadow: none; }
+
+/* ---------- Sent ---------- */
+.support-done { display: grid; justify-items: center; gap: 0.5rem; padding: 0.5rem 1.5rem 1.75rem; text-align: center; }
+.support-done p { margin: 0; max-width: 26rem; }
+.support-done code { padding: 0.1rem 0.45rem; border-radius: 8px; background: color-mix(in srgb, var(--text) 8%, transparent); font-size: 0.875em; }
+.support-done .btn { margin-top: 0.75rem; }
+
+@media (max-width: 479px) {
+  .support-head { padding: 1rem 1rem 0.5rem; }
+  .support-form { padding: 0.5rem 1rem 1rem; }
+  .support-kinds { grid-template-columns: 1fr; }
+  .btn.support-send { flex: 1 1 100%; min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .support-sheet { animation: none; }
+  .desk-help, .desk-help svg, .support-kind, .support-close { transition: none; }
+  .desk-help:hover, .desk-help:hover svg { transform: none; }
+}

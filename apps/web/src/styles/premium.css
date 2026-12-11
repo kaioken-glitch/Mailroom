@@ -1,0 +1,139 @@
+/* =====================================================================
+   Premium layer (Lading-inspired): soft canvas, floating glass panels, pill controls.
+   Loaded last. Applies to every theme with data-style="clean" (Navy & Gold, Light, Dark,
+   Apple Modern, Ocean Breeze, Earthy Minimal, Midnight Neon, Mint Glass, System).
+   macOS (glass), Windows (fluent) and the print themes keep their own structure.
+   Everything is built from theme tokens, so each theme keeps its own colours.
+   ===================================================================== */
+
+/* ---------- Mint Glass: the Lading look ---------- */
+:root[data-theme="mint"] {
+  color-scheme: light;
+  --bg: #e8f3ef; --surface: #ffffff; --surface-2: #e0eee8; --border: #c9ddd4;
+  --text: #10201b; --muted: #4f645c;
+  --primary: #2f6f5e; --primary-strong: #245a4c; --on-primary: #ffffff;
+  --accent: #d9915f; --danger: #b8372c;
+  --open-fg: #8a4b00; --open-bg: #ffecc7; --needs: #c27400;
+  --update-fg: #0e6f8a; --update-bg: #d9f1f7;
+  --resolved-fg: #1b7a45; --resolved-bg: #d8f2e2;
+  --forwarded-fg: #8a2f7a; --forwarded-bg: #fbe4f6;
+  --tile-l: 0.5;
+  --radius: 22px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --blob-a: rgb(112 190 168 / 0.5); --blob-b: rgb(248 205 184 / 0.6); --blob-c: rgb(226 205 160 / 0.55);
+}
+
+/* ---------- Shared tokens ---------- */
+:root {
+  --panel: color-mix(in srgb, var(--surface) 74%, transparent);
+  --panel-edge: color-mix(in srgb, var(--border) 38%, transparent);
+  --lift: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 18px 40px -28px rgb(16 32 27 / 0.38);
+  --blob-a: color-mix(in srgb, var(--primary) 20%, transparent);
+  --blob-b: color-mix(in srgb, var(--accent) 16%, transparent);
+  --blob-c: color-mix(in srgb, var(--needs) 12%, transparent);
+}
+:root:is([data-theme="dark"], [data-theme="navy"], [data-theme="midnight-neon"]) {
+  --lift: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 22px 46px -28px rgb(0 0 0 / 0.75);
+  --panel-edge: color-mix(in srgb, var(--border) 60%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) { :root { --panel: var(--surface); } }
+:root[data-contrast="more"] { --panel: var(--surface); --panel-edge: var(--border); }
+
+/* ---------- Canvas ---------- */
+:root:root[data-style="clean"] body { background: transparent; }
+:root[data-style="clean"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46rem 34rem at 6% -6%, var(--blob-a), transparent 70%),
+    radial-gradient(40rem 30rem at 100% 0%, var(--blob-b), transparent 70%),
+    radial-gradient(44rem 30rem at 52% 110%, var(--blob-c), transparent 70%),
+    radial-gradient(30rem 24rem at 100% 100%, var(--blob-a), transparent 72%);
+}
+
+:root:root[data-style="clean"] {
+  /* ---------- Panels ---------- */
+  & :is(.card, .stat, .rows, .settings-card, .company, .add-form, .empty-state, .auth-card, .picker-list,
+        .focus-main, .mail-row, .bin, .mail-empty, .ticket-status-panel, .theme-opt, .desk) {
+    background: var(--panel); border-color: var(--panel-edge); border-radius: 22px; box-shadow: var(--lift);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  }
+  & .desk { border-radius: 28px; }
+  & .mail-empty { border-style: solid; }
+  & :is(.card, .mail-row):hover, & .bin:hover {
+    border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+    box-shadow: var(--lift), 0 0 0 4px color-mix(in srgb, var(--primary) 9%, transparent);
+  }
+  & .mail-row.unread { background: color-mix(in srgb, var(--primary) 8%, var(--panel)); }
+  & .bin[aria-selected="true"] {
+    border-color: transparent; background: color-mix(in srgb, var(--tone) 14%, var(--panel)); box-shadow: var(--lift);
+  }
+  & .bin[aria-selected="true"] strong { color: var(--tone); }
+  & .bin-ico { border-radius: 50%; }
+
+  /* ---------- Buttons ---------- */
+  & .btn { border-radius: 999px; }
+  & .btn-primary {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 90%, #fff), var(--primary));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24), 0 14px 24px -16px color-mix(in srgb, var(--primary) 85%, transparent);
+    transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+  }
+  & .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, color-mix(in srgb, var(--primary-strong) 90%, #fff), var(--primary-strong)); transform: translateY(-1px); }
+  & .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+  & .btn-ghost { background: var(--panel); border-color: transparent; box-shadow: 0 0 0 1px var(--panel-edge); }
+  & .btn-ghost:hover { background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
+  & .chip { border-color: transparent; background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); }
+  & .tabs { border-radius: 999px; }
+  & .tabs > * { border-radius: 999px; }
+
+  /* ---------- Inputs: soft fills, a glow instead of an outline ---------- */
+  & .field {
+    border-color: transparent; border-radius: 16px;
+    background: color-mix(in srgb, var(--surface-2) 62%, var(--surface));
+  }
+  & .field:focus, & .field:focus-visible {
+    border-color: transparent; background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent);
+  }
+  & .mail-search {
+    border-color: transparent; border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-2) 62%, var(--surface));
+  }
+  & .mail-search:focus-within {
+    border-color: transparent; background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent);
+  }
+  & .toggle { background: color-mix(in srgb, var(--text) 16%, transparent); }
+  & .toggle.on { background: var(--primary); }
+
+  /* ---------- Desktop: floating sidebar ---------- */
+  @media (min-width: 900px) {
+    & .app { grid-template-columns: 17.5rem minmax(0, 1fr); }
+    & .sidebar {
+      top: 12px; height: calc(100dvh - 24px); margin: 12px 0 12px 12px; padding: 1.25rem 0.75rem 0.75rem;
+      background: var(--panel); border-color: var(--panel-edge); border-radius: 28px; box-shadow: var(--lift);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+    }
+  }
+  & .side-link { min-height: 44px; border-radius: 14px; font-weight: 600; }
+  & .side-link:hover { background: color-mix(in srgb, var(--primary) 9%, transparent); }
+  & .side-link.active {
+    background: var(--primary); color: var(--on-primary);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 12px 22px -14px color-mix(in srgb, var(--primary) 90%, transparent);
+  }
+  & .side-link.active .count-pill { background: color-mix(in srgb, var(--on-primary) 22%, transparent); color: var(--on-primary); }
+  & .side-foot { border-top-color: var(--panel-edge); }
+  & .side-user:hover { background: color-mix(in srgb, var(--primary) 9%, transparent); border-radius: 14px; }
+
+  /* ---------- Mobile: the existing round bottom bar, with a solid active circle ---------- */
+  & .bottomnav a.active { background: var(--primary); color: var(--on-primary); box-shadow: 0 10px 18px -12px color-mix(in srgb, var(--primary) 90%, transparent); }
+  & .bottomnav a.active .bn-icon { background: none; }
+  & .bn-dot { box-shadow: 0 0 0 2px var(--surface); }
+
+  /* ---------- Sheets and dialogs ---------- */
+  & .vibe-sheet { background: var(--surface); border-color: var(--panel-edge); border-radius: 28px; box-shadow: var(--lift); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="clean"] .btn-primary { transition: none; }
+}

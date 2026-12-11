@@ -38,6 +38,7 @@ export interface Settings {
     | "apple-modern"
     | "ocean-breeze"
     | "earthy-minimal"
+    | "mint"
     | "midnight-neon";
   density: "comfortable" | "compact";
   textSize: "normal" | "large" | "xl";
@@ -153,6 +154,7 @@ const STYLE_OF: Partial<Record<Settings["theme"], string>> = {
   "apple-modern": "clean",
   "ocean-breeze": "clean",
   "earthy-minimal": "clean",
+  mint: "clean",
   "midnight-neon": "clean",
 };
 

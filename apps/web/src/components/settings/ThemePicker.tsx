@@ -4,6 +4,7 @@ type Theme = Settings["theme"];
 
 const THEMES: { id: Theme; label: string; swatches: [string, string, string] }[] = [
   { id: "system",         label: "System",         swatches: ["#f4f6fb", "#0a0f1f", "#2b4fd8"] },
+  { id: "mint",           label: "Mint Glass",     swatches: ["#e8f3ef", "#2f6f5e", "#d9915f"] },
   { id: "navy",           label: "Navy & Gold",    swatches: ["#0b1226", "#e6b84d", "#8fb0ff"] },
   { id: "light",          label: "Light",          swatches: ["#f4f6fb", "#2b4fd8", "#7c4dff"] },
   { id: "dark",           label: "Dark",           swatches: ["#0a0f1f", "#7c9bff", "#b69cff"] },
