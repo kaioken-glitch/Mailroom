@@ -18,6 +18,9 @@
     "electronLanguages": [
       "en-US"
     ],
+    "directories": {
+      "buildResources": "build"
+    },
     "files": [
       "main.js",
       "preload.js",
@@ -42,10 +45,27 @@
     },
     "win": {
       "target": "nsis",
-      "artifactName": "Mailroom-Setup.exe"
+      "artifactName": "Mailroom-Setup.exe",
+      "icon": "build/icon.ico"
     },
     "nsis": {
-      "oneClick": true,
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp",
+      "license": "build/license.txt",
+      "include": "build/installer.nsh",
+      "uninstallDisplayName": "Mailroom",
+      "shortcutName": "Mailroom",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
     },
     "linux": {

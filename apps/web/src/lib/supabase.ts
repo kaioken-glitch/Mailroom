@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { authStorage } from "./authStorage";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key =
@@ -11,4 +12,11 @@ if (!url || !key) {
   );
 }
 
-export const supabase = createClient(url, key);
+export const supabase = createClient(url, key, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    // Desktop app: encrypted file in the main process. Browser: localStorage, as before.
+    storage: authStorage,
+  },
+});

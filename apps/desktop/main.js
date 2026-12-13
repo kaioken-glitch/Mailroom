@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, protocol, net, session } = require("electron");
+const { app, BrowserWindow, Menu, shell, protocol, net, session, ipcMain, safeStorage } = require("electron");
 const { pathToFileURL } = require("url");
 const path = require("path");
 const fs = require("fs");
@@ -28,6 +28,64 @@ if (process.defaultApp) {
 } else {
   app.setAsDefaultProtocolClient("mailroom");
 }
+
+// ---- durable auth store -------------------------------------------------------------------
+// The Supabase session lives in a file written by the main process (encrypted with the OS keychain
+// when available) instead of the renderer's localStorage. Every write hits the disk immediately, so
+// a quit, crash or update can't lose a rotated refresh token and sign you out.
+
+const STORE_KEY = /^[\w.\-]{1,200}$/;
+const STORE_MAX = 64 * 1024; // per value
+const storeFile = () => path.join(app.getPath("userData"), "auth-store.bin");
+
+function readStore() {
+  try {
+    const buf = fs.readFileSync(storeFile());
+    const kind = String.fromCharCode(buf[0]);
+    const body = buf.subarray(1);
+    if (kind === "E") {
+      if (!safeStorage.isEncryptionAvailable()) return {};
+      return JSON.parse(safeStorage.decryptString(body));
+    }
+    return JSON.parse(body.toString("utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function writeStore(obj) {
+  const json = JSON.stringify(obj);
+  const enc = safeStorage.isEncryptionAvailable();
+  const data = Buffer.concat([Buffer.from(enc ? "E" : "P"), enc ? safeStorage.encryptString(json) : Buffer.from(json)]);
+  const tmp = storeFile() + ".tmp";
+  fs.writeFileSync(tmp, data);
+  fs.renameSync(tmp, storeFile()); // atomic: never a half-written file
+}
+
+// Only our own pages may touch the store.
+function trusted(e) {
+  const url = e.senderFrame ? e.senderFrame.url : "";
+  return url.startsWith("app://mailroom") || (USE_LIVE_SITE && url.startsWith("https://mailroom.com.de"));
+}
+
+ipcMain.handle("store:get", (e, key) => {
+  if (!trusted(e) || !STORE_KEY.test(key)) return null;
+  return readStore()[key] ?? null;
+});
+ipcMain.handle("store:set", (e, key, value) => {
+  if (!trusted(e) || !STORE_KEY.test(key) || typeof value !== "string" || value.length > STORE_MAX) return;
+  const s = readStore();
+  s[key] = value;
+  writeStore(s);
+});
+ipcMain.handle("store:remove", (e, key) => {
+  if (!trusted(e) || !STORE_KEY.test(key)) return;
+  const s = readStore();
+  delete s[key];
+  writeStore(s);
+});
+
+// ---- deep links -----------------------------------------------------------------------------
 
 function handleUrl(url) {
   if (!url || !url.startsWith("mailroom://")) return;
@@ -140,7 +198,7 @@ if (!app.requestSingleInstanceLock()) {
     handleUrl(url);
   });
 
-  // Write session storage + cookies to disk before exiting so the login survives
+  // Write session storage + cookies to disk before exiting
   app.on("before-quit", (e) => {
     if (flushed) return;
     e.preventDefault();

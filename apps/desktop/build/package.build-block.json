@@ -1,0 +1,36 @@
+{
+  "_comment": "Merge these keys into the existing \"build\" object in apps/desktop/package.json. Keep your appId, productName, files, extraResources etc.",
+
+  "directories": {
+    "buildResources": "build"
+  },
+
+  "win": {
+    "target": ["nsis"],
+    "icon": "build/icon.ico"
+  },
+
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "allowElevation": true,
+
+    "installerIcon": "build/icon.ico",
+    "uninstallerIcon": "build/icon.ico",
+    "installerHeaderIcon": "build/icon.ico",
+    "installerSidebar": "build/installerSidebar.bmp",
+    "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+    "installerHeader": "build/installerHeader.bmp",
+
+    "license": "build/license.txt",
+    "include": "build/installer.nsh",
+
+    "uninstallDisplayName": "Mailroom",
+    "shortcutName": "Mailroom",
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "runAfterFinish": true,
+    "deleteAppDataOnUninstall": false
+  }
+}

@@ -1,0 +1,84 @@
+MAILROOM - END USER LICENSE AGREEMENT AND TERMS OF SERVICE
+Last updated: December 2026
+
+Please read this agreement carefully. By installing or using Mailroom (the "Software") you agree to be bound by it. If you do not agree, click Cancel and do not install the Software.
+
+In this agreement, "we", "us" and "our" mean [YOUR NAME OR COMPANY NAME]. "You" means the person installing or using the Software.
+
+
+1. LICENSE
+
+We grant you a personal, non-exclusive, non-transferable, revocable license to install and use the Software on devices you own or control, for your own personal or internal business use. The Software is licensed, not sold. We keep all rights not expressly granted to you.
+
+
+2. WHAT YOU MAY NOT DO
+
+You may not:
+  a) copy, modify, translate or create derivative works of the Software, except as the law allows despite this restriction;
+  b) reverse engineer, decompile or disassemble the Software, except as the law allows despite this restriction;
+  c) rent, lease, sell, sublicense or distribute the Software to anyone else;
+  d) remove or hide any copyright, trademark or other notice in the Software;
+  e) use the Software to send spam, phishing, malware or any unlawful, harassing or deceptive message;
+  f) attempt to disrupt, overload, probe or gain unauthorised access to the Mailroom service or to other users' data.
+
+
+3. YOUR ACCOUNT
+
+The Software needs a Mailroom account. You are responsible for keeping your sign-in details secure and for everything done through your account. Tell us promptly if you think your account has been used without your permission.
+
+
+4. YOUR EMAIL AND YOUR DATA
+
+Mailroom receives, stores and displays email sent to your Mailroom address, and sends email you write from it. You keep ownership of your content. You give us only the permission needed to store, process and deliver it in order to run the service.
+
+We do not sell your email content. We use trusted service providers (for example hosting, authentication and email delivery) to run Mailroom, and they handle your data only on our behalf. Your sign-in session is stored on your computer, encrypted with your operating system's secure storage where available.
+
+You can ask us to delete your account and data at any time. How we handle personal data is described in more detail in our Privacy Policy, available at https://mailroom.com.de.
+
+
+5. THIRD-PARTY MESSAGES AND LINKS
+
+Messages in your inbox come from third parties. We do not control or endorse their content, links or attachments. Remote images and content are blocked by default to protect your privacy. Open links and attachments at your own risk.
+
+
+6. UPDATES
+
+The Software may download updates automatically. Updates may change or remove features. Some updates may be needed to keep using the service.
+
+
+7. AVAILABILITY
+
+We work to keep Mailroom running, but we do not promise that it will always be available, uninterrupted or error-free. We may change, suspend or discontinue any part of the service.
+
+
+8. DISCLAIMER OF WARRANTY
+
+TO THE FULLEST EXTENT ALLOWED BY LAW, THE SOFTWARE AND SERVICE ARE PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. Do not rely on Mailroom as your only copy of important messages.
+
+
+9. LIMITATION OF LIABILITY
+
+TO THE FULLEST EXTENT ALLOWED BY LAW, WE ARE NOT LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR LOSS OF DATA, PROFITS OR GOODWILL, ARISING FROM YOUR USE OF OR INABILITY TO USE THE SOFTWARE OR SERVICE. OUR TOTAL LIABILITY FOR ANY CLAIM IS LIMITED TO THE GREATER OF THE AMOUNT YOU PAID US IN THE 12 MONTHS BEFORE THE CLAIM AND USD 50. Nothing in this agreement limits liability that cannot be limited by law.
+
+
+10. TERMINATION
+
+You may stop using the Software at any time by uninstalling it. We may suspend or end your access if you break this agreement or misuse the service. When this agreement ends, you must stop using the Software and delete your copies. Sections 4, 8, 9, 11 and 12 survive termination.
+
+
+11. CHANGES TO THIS AGREEMENT
+
+We may update this agreement. If a change is significant we will tell you in the app or by email. Continuing to use the Software after a change means you accept the updated agreement.
+
+
+12. GOVERNING LAW
+
+This agreement is governed by the laws of [COUNTRY / STATE], and its courts have exclusive jurisdiction, except where your local consumer law gives you the right to bring a claim elsewhere.
+
+
+13. CONTACT
+
+Questions about this agreement: [YOUR SUPPORT EMAIL ADDRESS]
+
+
+By clicking "I Agree" you confirm that you have read, understood and accept this agreement.
