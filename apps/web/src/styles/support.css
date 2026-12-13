@@ -170,3 +170,7 @@
 .rb-group[aria-selected="true"] { background: var(--primary); color: var(--on-primary); box-shadow: 0 8px 16px -12px color-mix(in srgb, var(--primary) 90%, transparent); }
 .rb-desk-chips { flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .rb-group { transition: none; } }
+
+/* Always a full-screen overlay, whatever the page behind it does. */
+.vibe-backdrop.support-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: end center; padding: 1rem; }
+@media (min-width: 640px) { .vibe-backdrop.support-backdrop { place-items: center; } }

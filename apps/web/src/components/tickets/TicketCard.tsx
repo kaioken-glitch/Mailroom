@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ShieldAlert } from "lucide-react";
 import type { Ticket } from "../../mocks/data";
 import { domainFor } from "../../lib/logo";
 import Avatar from "../ui/Avatar";
@@ -16,7 +17,7 @@ export default function TicketCard({ t }: { t: Ticket }) {
       <div className="mail-main">
         <div className="mail-line">
           <span className="mail-from">{t.company}</span>
-          {t.unverified && <span className="badge unverified" title="We could not confirm who sent this">Unverified</span>}
+          {t.unverified && <span className="badge unverified" title="We could not confirm who sent this"><ShieldAlert size={13} aria-hidden /> Unverified</span>}
         </div>
         <p className="mail-sub">
           <strong>{t.subject}</strong>

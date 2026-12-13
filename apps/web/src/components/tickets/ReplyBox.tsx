@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AtSign, ChevronDown, CornerDownRight, MailX, Send, Sparkles } from "lucide-react";
-import Avatar from "../ui/Avatar";
+import { AtSign, MailX, Send, Slash } from "lucide-react";
 import { allTemplates, compose, placeholders, split, type ReplyContext, type ReplyTemplate } from "../../lib/replies";
 import { loadSettings } from "../../lib/settings";
-import { SUPPORT_GROUPS, supportTemplates, type SupportGroup } from "../../lib/supportDesk";
+import { SUPPORT_GROUPS, supportTemplates } from "../../lib/supportDesk";
 import { useSupportDesk } from "../../hooks/useSupportDesk";
 import { MAX_COPIES, parseAddresses } from "../../lib/addresses";
 
@@ -46,10 +45,9 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
   const { suggested, more } = split(allTemplates(settings), ctx);
   // Support-team handles get their own view: replies to the people who wrote in, grouped by kind.
   const { isSupport } = useSupportDesk();
-  const [chosenGroup, setChosenGroup] = useState<SupportGroup | null>(null);
-  const group: SupportGroup = chosenGroup ?? (ctx.status === "resolved" ? "resolved" : "bug");
   const [text, setText] = useState("");
-  const [showMore, setShowMore] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [active, setActive] = useState(0);
   const [showCopies, setShowCopies] = useState(false);
   const [cc, setCc] = useState("");
   const [bcc, setBcc] = useState("");
@@ -70,7 +68,7 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
     const el = box.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 320)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   }, [text, blocked]);
 
   const focusAtFirstBlank = useCallback((out: string) => {
@@ -117,7 +115,7 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
     focusAtFirstBlank(out);
   };
 
-  const canSend = !!text.trim() && blanks.length === 0 && !copyProblem;
+  const canSend = !!text.trim() && !text.startsWith("/") && blanks.length === 0 && !copyProblem;
 
   const submit = () => {
     if (!canSend) return;
@@ -125,27 +123,50 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
     setText("");
   };
 
-  const chip = (t: ReplyTemplate) => (
-    <button key={t.id} type="button" className="chip rb-chip" onClick={() => pick(t)}>
-      {t.label}
-    </button>
-  );
+  // Typing "/" lists the templates, filtered by whatever follows it
+  const slash = text.startsWith("/") && !text.includes("\n");
+  const query = slash ? text.slice(1).toLowerCase() : "";
+  const commands = (
+    isSupport
+      ? SUPPORT_GROUPS.flatMap((g) => supportTemplates.filter((t) => t.group === g.id).map((t) => ({ t: t as ReplyTemplate, group: g.label })))
+          // Resolved tickets list the "Resolved" replies first
+          .sort((x, y) => (ctx.status === "resolved" ? Number(y.group === "Resolved") - Number(x.group === "Resolved") : 0))
+      : [...suggested.map((t) => ({ t, group: "Suggested" })), ...more.map((t) => ({ t, group: "More" }))]
+  ).filter((c) => `${c.group} ${c.t.label}`.toLowerCase().includes(query));
+  const open = (menu || slash) && commands.length > 0;
+  const current = Math.min(active, commands.length - 1);
+
+  const choose = (t: ReplyTemplate) => {
+    setMenu(false);
+    setActive(0);
+    pick(t);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") return submit();
+    if (!open) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next = (current + (e.key === "ArrowDown" ? 1 : -1) + commands.length) % commands.length;
+      setActive(next);
+      document.getElementById(`mc-cmd-${next}`)?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" || e.key === "Tab") {
+      e.preventDefault();
+      choose(commands[current].t);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      setMenu(false);
+      if (slash) setText("");
+    }
+  };
 
   return (
-    <section className="replybox rb" aria-label="Write a reply">
+    <section className="replybox rb mc" aria-label="Write a reply">
       <header className="rb-head">
-        <Avatar name={ctx.company} size={30} />
-        <div className="rb-head-text">
-          <p className="rb-title">
-            Reply to <strong>{ctx.company}</strong>
-            {isSupport && <span className="rb-desk-tag">Support desk</span>}
-          </p>
-          {to && (
-            <p className="rb-to" title={to}>
-              <CornerDownRight size={12} aria-hidden /> <span>{to}</span>
-            </p>
-          )}
-        </div>
+        <p className="rb-title" title={to ?? undefined}>
+          Reply to <strong>{ctx.company}</strong>
+          {isSupport && <span className="rb-desk-tag">Support desk</span>}
+        </p>
         <button
           type="button"
           className={`rb-pill ${showCopies ? "on" : ""}`}
@@ -156,91 +177,74 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
         </button>
       </header>
 
-      <div className="reply-compose rb-surface">
+      <div className="mc-surface">
         {showCopies && (
-          <div className="rb-copies">
-            <label className="composer-row">
+          <div className="mc-copies">
+            <label className="mc-row">
               <span>Cc</span>
               <input type="text" inputMode="email" autoComplete="off" value={cc} onChange={(e) => setCc(e.target.value)} placeholder="name@example.com" />
             </label>
-            <label className="composer-row">
+            <label className="mc-row">
               <span>Bcc</span>
               <input type="text" inputMode="email" autoComplete="off" value={bcc} onChange={(e) => setBcc(e.target.value)} />
             </label>
             {copyProblem && (
-              <p className="form-hint composer-row-note" role="status">
+              <p className="form-hint mc-row-note" role="status">
                 {copyProblem}
               </p>
             )}
           </div>
         )}
-        <textarea
-          ref={box}
-          className="field reply-text rb-text"
-          rows={3}
-          value={text}
-          placeholder={`Write a reply to ${ctx.company}…`}
-          aria-label="Write a reply"
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") submit();
-          }}
-        />
-      </div>
-
-      {isSupport ? (
-        <div className="reply-suggestions rb-quick rb-desk">
-          <div className="rb-groups" role="tablist" aria-label="Kind of reply">
-            {SUPPORT_GROUPS.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                role="tab"
-                aria-selected={group === g.id}
-                className="rb-group"
-                onClick={() => setChosenGroup(g.id)}
-              >
-                {g.label}
-              </button>
-            ))}
-          </div>
-          <div className="chips rb-rail rb-desk-chips" role="tabpanel">
-            {supportTemplates.filter((t) => t.group === group).map(chip)}
-          </div>
-        </div>
-      ) : (
-      <div className="reply-suggestions rb-quick">
-        <span className="reply-quick">
-          <Sparkles size={13} aria-hidden /> Quick replies
-        </span>
-        <div className="chips rb-rail">
-          {suggested.map(chip)}
-          {more.length > 0 && (
-            <button type="button" className="chip chip-more rb-chip rb-chip-more" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
-              More <ChevronDown size={13} aria-hidden />
-            </button>
+        <div className="mc-bar">
+          {open && (
+            <ul className="mc-menu" role="listbox" id="mc-menu" aria-label="Reply templates">
+              {commands.map((c, i) => (
+                <li key={c.t.id} role="presentation">
+                  {c.group !== commands[i - 1]?.group && <p className="mc-group">{c.group}</p>}
+                  <button
+                    type="button"
+                    role="option"
+                    id={`mc-cmd-${i}`}
+                    tabIndex={-1}
+                    aria-selected={i === current}
+                    onMouseEnter={() => setActive(i)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => choose(c.t)}
+                  >
+                    <b>{c.t.label}</b>
+                    <span>{c.t.body}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
+          <button type="button" className="mc-btn" aria-label="Reply templates" aria-expanded={open} onClick={() => { setMenu(!open); box.current?.focus(); }}>
+            <Slash size={16} aria-hidden />
+          </button>
+          <textarea
+            ref={box}
+            className="mc-text"
+            rows={1}
+            value={text}
+            placeholder={`Message ${ctx.company}, or type / for templates`}
+            aria-label="Write a reply"
+            aria-controls="mc-menu"
+            aria-activedescendant={open ? `mc-cmd-${current}` : undefined}
+            onChange={(e) => { setText(e.target.value); setActive(0); setMenu(false); }}
+            onKeyDown={onKeyDown}
+            onBlur={() => setMenu(false)}
+          />
+          <button type="button" className="mc-btn mc-send" onClick={submit} disabled={!canSend} aria-label="Send" title={`Send (${isMac ? "⌘" : "Ctrl"} + Enter)`}>
+            <Send size={16} aria-hidden />
+          </button>
         </div>
-        {showMore && <div className="chips reply-more rb-more">{more.map(chip)}</div>}
       </div>
-      )}
 
-      <footer className="replybox-footer rb-foot">
-        {blanks.length > 0 ? (
-          <p className="form-hint rb-note" role="status">
-            Fill in {blanks.join(", ")} before sending.
-          </p>
-        ) : (
-          <span className="reply-footer-hint rb-hint">
-            <kbd>{isMac ? "⌘" : "Ctrl"}</kbd>
-            <kbd>↵</kbd> to send
-          </span>
-        )}
-        <button type="button" className="btn btn-primary rb-send" onClick={submit} disabled={!canSend}>
-          <span>Send</span>
-          <Send size={15} aria-hidden />
-        </button>
-      </footer>
+      {blanks.length > 0 && (
+        <p className="form-hint rb-note" role="status">
+          Fill in {blanks.join(", ")} before sending.
+        </p>
+      )}
     </section>
   );
 }

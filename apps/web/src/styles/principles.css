@@ -1,0 +1,322 @@
+/* =====================================================================
+   principles.css: twelve rules from two reference posts, applied app-wide.
+   Loaded LAST (after premium.css) and built only from theme tokens, so every
+   theme keeps its own colours and fonts.
+
+   Six iPhone details
+     1  Frosted glass       Blur, don't block. 30px blur behind bars and sheets.
+     2  Concentric corners  Inner radius = outer radius - padding.
+     3  Optical centre      Centre by eye, not by box. Lopsided icons get nudged.
+     4  Tight big type      Bigger text, tighter spacing. Small caps stay open.
+     5  Matched icons       Icon stroke follows the weight of the text beside it.
+     6  The island          Morph, don't pop. Alerts grow out of a pill.
+
+   Six UX laws
+     7  Closure             Let the next card peek (about a third visible).
+     8  Figure-ground       Dim what is behind the focus. Quiet the rest.
+     9  Banner blindness    Important things must not look like ads.
+    10  Parkinson's law     Fill in what the app already knows.
+    11  Connectedness       Join the steps of a flow with a line.
+    12  Choice overload     Show fewer options up front.
+
+   Specificity: `:root:root:root` lifts these rules above the older layers
+   without !important. Print, macOS and Windows themes keep their own structure
+   wherever a rule is scoped to data-style="clean".
+   ===================================================================== */
+
+:root {
+  /* 1 */ --glass-blur: 30px; --glass-sat: 1.7; --glass-fill: 72%;
+  /* 4 */ --trk: 1;                       /* 1 = full tightening; the serif print themes dial it down */
+  --trk-hero: calc(-0.05em * var(--trk));  /* 36px and up   */
+  --trk-title: calc(-0.035em * var(--trk)); /* 24 to 36px    */
+  --trk-head: calc(-0.02em * var(--trk));   /* 17 to 24px    */
+  /* 5 */ --icon-regular: 2; --icon-strong: 2.4;
+  /* 6 */ --island-bg: #09090d; --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.12);
+}
+:root[data-style="print"] { --trk: 0.3; }
+
+/* ---------------------------------------------------------------------
+   1  Frosted glass: blur, don't block
+   --------------------------------------------------------------------- */
+:root:root:root:not([data-style="print"]) {
+  & :is(.topbar, .bottomnav, .sidebar, .replybox) {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  }
+  & :is(.vibe-sheet, .support-sheet) {
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  }
+}
+:root:root:root[data-style="clean"] {
+  & .topbar {
+    background: color-mix(in srgb, var(--bg) var(--glass-fill), transparent);
+    border-bottom-color: color-mix(in srgb, var(--border) 45%, transparent);
+  }
+  /* the sticky reply box lets the thread blur through it instead of hiding it */
+  & .replybox:not(.composer):not(.replybox-blocked) { background: color-mix(in srgb, var(--surface) 78%, transparent); }
+}
+
+/* ---------------------------------------------------------------------
+   2  Concentric corners: inner radius = outer radius - padding
+   Each block names its outer radius (--r) and padding (--p) once;
+   the children take calc(var(--r) - var(--p)).
+   --------------------------------------------------------------------- */
+:root:root:root[data-style="clean"] {
+  /* filter tiles on Home: 22 - 10 = 12 */
+  & .bin { --r: 22px; --p: 10px; border-radius: var(--r); padding: var(--p) 1rem var(--p) var(--p); }
+  & .bin-ico { width: 44px; height: 44px; border-radius: calc(var(--r) - var(--p)); }
+
+  /* floating sidebar: 28 - 12 = 16 */
+  & .sidebar { --r: 28px; --p: 12px; border-radius: var(--r); }
+  & :is(.side-link, .side-user, .side-status) { border-radius: calc(var(--r) - var(--p)); }
+  & .sidebar .side-link { border-radius: calc(28px - 12px); }
+
+  /* reply box: 26 - 12 = 14 (the text area already uses 14) */
+  & .replybox:not(.composer) { --r: 26px; --p: 12px; border-radius: var(--r); padding: var(--p); }
+  & .replybox .reply-text { border-radius: calc(var(--r, 26px) - var(--p, 12px)); }
+
+  /* sheets: 28 - 16 = 12 */
+  & :is(.vibe-sheet, .support-sheet) { --r: 28px; --p: 1rem; border-radius: var(--r); }
+  & .vibe-sheet { padding: var(--p); padding-bottom: calc(var(--p) + env(safe-area-inset-bottom, 0px)); }
+  & .vibe-sheet .theme-opt { border-radius: calc(var(--r) - var(--p)); }
+  & .support-head { padding-inline: var(--p); }
+  & .support-form { padding-inline: var(--p); }
+  & .support-kind, & .support-sheet .support-text { border-radius: calc(var(--r) - var(--p)); }
+
+  /* settings theme cards: 18 - 10 = 8 */
+  & .theme-card { --r: 18px; --p: 10px; border-radius: var(--r); padding: var(--p); }
+  & .theme-card__swatches { border-radius: calc(var(--r) - var(--p)); }
+}
+/* a pill with a pill inside needs no sums: both ends are fully round */
+
+/* ---------------------------------------------------------------------
+   3  Optical centre: centre by eye, not by box
+   The play triangle's weight sits left of its box, the paper plane's sits
+   low and left. Percentages are of the icon's own size, so this holds at any size.
+   --------------------------------------------------------------------- */
+svg.lucide-play { translate: 5% 0; }
+:is(svg.lucide-send, svg.lucide-send-horizontal) { translate: 4% -4%; }
+svg.lucide-party-popper { translate: 5% -5%; }
+@supports (text-box: trim-both cap alphabetic) {
+  /* caps and digits centred on their own height, not on the font's line box */
+  .avatar { text-box: trim-both cap alphabetic; }
+  .count-pill, .mail-group span {
+    display: inline-grid; place-items: center; min-height: 1.5rem; line-height: 1; text-box: trim-both cap alphabetic;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   4  Tight big type: bigger text, tighter spacing
+   Tracking tightens as the size grows. Small labels stay open.
+   --------------------------------------------------------------------- */
+:root:root:root {
+  & .desk-main h1 { font-size: clamp(2.375rem, 9vw, 3.5rem); font-weight: 750; line-height: 1.02; letter-spacing: var(--trk-hero); }
+  & :is(.page-title h1, .page-head h1) { font-size: clamp(2rem, 7vw, 2.875rem); line-height: 1.04; letter-spacing: var(--trk-title); }
+  & .ticket-head h1 { letter-spacing: var(--trk-title); }
+  & :is(.bin strong, .stat strong) { font-size: 1.875rem; font-weight: 750; letter-spacing: var(--trk-title); font-variant-numeric: tabular-nums; }
+  & :is(.section-head h2, .support-heading h2, .composer-title, .conversation-head h2, .vibe-sheet h2, .composer-done h1) { letter-spacing: var(--trk-head); }
+  & .eyebrow { letter-spacing: 0.08em; }   /* small caps open up as big type tightens */
+}
+
+/* ---------------------------------------------------------------------
+   5  Matched icons: the stroke follows the text weight
+   regular text 2.0, semibold and bold text 2.4, active state a touch heavier.
+   --------------------------------------------------------------------- */
+:is(svg.lucide, svg[stroke-linecap="round"]) { stroke-width: var(--icon-regular); flex-shrink: 0; }
+:is(.btn, .tab, .chip, .back, .mail-chip, .badge, .composer-toggle, .support-kind, .bin, .desk-help, .flow-dot, .island) :is(svg.lucide, svg[stroke-linecap="round"]) {
+  stroke-width: var(--icon-strong);
+}
+:is(.side-link, .bottomnav a) :is(svg.lucide, svg[stroke-linecap="round"]) { stroke-width: 2.2; }
+:is(.side-link, .bottomnav a).active :is(svg.lucide, svg[stroke-linecap="round"]) { stroke-width: 2.5; }
+
+/* ---------------------------------------------------------------------
+   6  The island: morph, don't pop
+   An alert is a dark pill that grows from a small capsule and shrinks back.
+   The shadow lives on the outer box so the clip doesn't cut it off.
+   --------------------------------------------------------------------- */
+.island {
+  position: fixed; z-index: 70; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px);
+  width: max-content; max-width: min(26rem, calc(100vw - 1.5rem));   /* left:50% would otherwise cap the width at half the screen */
+  transform: translateX(-50%);
+  filter: drop-shadow(0 16px 24px rgb(0 0 0 / 0.32));
+  animation: island-in 0.5s var(--ease-spring) both;
+}
+.island[data-state="closing"] { pointer-events: none; animation: island-out 0.32s cubic-bezier(0.4, 0, 0.6, 1) both; }
+.island-body {
+  --r: 24px; --p: 6px;                                    /* 24 - 6 = 18: icon and button share the curve */
+  display: flex; align-items: center; gap: 0.625rem; min-height: calc(var(--r) * 2); padding: var(--p);
+  color: #fff; background: var(--island-bg); border-radius: var(--r);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25;
+  animation: island-grow 0.5s var(--ease-spring) both;
+}
+.island[data-state="closing"] .island-body { animation: island-shrink 0.32s cubic-bezier(0.4, 0, 0.6, 1) both; }
+.island-body > * { animation: island-content 0.28s 0.14s both; }
+.island[data-state="closing"] .island-body > * { animation: island-content-out 0.12s both; }
+.island-ico { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: calc(var(--r) - var(--p)); background: rgb(255 255 255 / 0.14); }
+.island-text { min-width: 0; padding-inline-end: 1rem; overflow-wrap: anywhere; }
+.island-body:has(.island-action) .island-text { padding-inline-end: 0.25rem; }
+.island-action {
+  position: relative; flex-shrink: 0; min-height: 36px; padding: 0 1rem; border: 0; border-radius: calc(var(--r) - var(--p));
+  background: #fff; color: #09090d; font: inherit; font-weight: 700; cursor: pointer; transition: background 0.15s, transform 0.1s;
+}
+.island-action::after { content: ""; position: absolute; inset: -6px; }   /* 48px tap target */
+.island-action:hover { background: #e6e9f2; }
+.island-action:active { transform: scale(0.96); }
+.island-action:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+@keyframes island-grow {
+  from { clip-path: inset(0 calc(50% - 18px) round 24px); }
+  to   { clip-path: inset(0 0 round 24px); }
+}
+@keyframes island-shrink {
+  from { clip-path: inset(0 0 round 24px); }
+  to   { clip-path: inset(0 calc(50% - 18px) round 24px); }
+}
+@keyframes island-in  { from { opacity: 0; translate: 0 -6px; } 20% { opacity: 1; } }
+@keyframes island-out { 65% { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -6px; } }
+@keyframes island-content     { from { opacity: 0; scale: 0.85; } }
+@keyframes island-content-out { to { opacity: 0; } }
+
+/* ---------------------------------------------------------------------
+   7  Closure: let the next card peek
+   On phones the Home filter tiles become a rail that bleeds to the screen
+   edge, showing two tiles and about a third of the next, so it's clear there is more.
+   --------------------------------------------------------------------- */
+@media (max-width: 719px) {
+  :root:root:root .bins {
+    --pad: max(1rem, env(safe-area-inset-left));
+    display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 0.75rem) / 2.32);
+    margin-inline: calc(var(--pad) * -1); padding: 0.5rem var(--pad) 1rem; margin-block: -0.5rem -0.5rem; scroll-padding-inline: var(--pad);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+  }
+  :root:root:root .bins::-webkit-scrollbar { display: none; }
+  :root:root:root .bins > .bin {
+    scroll-snap-align: start; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; justify-items: start;
+    align-content: space-between; gap: 0.5rem 0; min-height: 7rem; padding-right: var(--p, 10px);
+  }
+  :root:root:root .bins > .bin .bin-ico { grid-row: auto; }
+  :root:root:root .bins > .bin strong, :root:root:root .bins > .bin .bin-label { padding-inline: 0.25rem; }
+}
+
+/* ---------------------------------------------------------------------
+   8  Figure-ground: dim what is behind the focus
+   Sheets pull the page back with a dim and a blur. In the inbox, mail that needs
+   you is lifted; everything else sits flat on the canvas.
+   --------------------------------------------------------------------- */
+:root:root:root .vibe-backdrop {
+  background: color-mix(in srgb, #04050a 54%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(0.8); backdrop-filter: blur(14px) saturate(0.8);
+}
+:root:root:root .mail-page section[aria-label="Everything else"] {
+  & .mail-row:not(.unread) {
+    background: color-mix(in srgb, var(--surface) 52%, transparent);
+    border-color: color-mix(in srgb, var(--border) 45%, transparent); box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  & > .mail-group { color: var(--muted); font-weight: 600; }
+}
+
+/* ---------------------------------------------------------------------
+   9  Banner blindness: important things must not look like ads
+   No gradient banner, no glow, no sticker badges. The greeting is plain big type
+   on the canvas, the address is a field you can copy, and warnings look like part
+   of the app (a shield and a rule), not like a promotion.
+   --------------------------------------------------------------------- */
+.desk::after { display: none; }
+:root:root:root .desk {
+  grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.25rem; padding: 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root:root:root .desk-main { padding-right: 3.25rem; }
+:root:root:root .desk-help { top: 0; right: 0; }
+:root:root:root .desk-stub { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; padding: 0; border: 0; }
+.desk-stub-label { flex-basis: 100%; }
+.desk-address {
+  display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; min-width: 0; padding: 4px 4px 4px 1rem;
+  border-radius: 999px; background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+}
+.desk-address .desk-stub-addr { min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.desk-address .desk-copy { flex-shrink: 0; min-height: 40px; border-radius: 999px; }
+:root[data-style="print"] .desk-address { border: 2px solid var(--ink); border-radius: 4px; background: var(--surface); }
+:root[data-style="print"] .desk-address .desk-copy { border-radius: 2px; }
+
+.desk-sub-link {
+  padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 650; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--needs); text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+.desk-sub-link:hover { text-decoration-color: currentColor; }
+
+.badge.unverified {
+  display: inline-flex; align-items: center; gap: 0.25rem; background: transparent; color: var(--text); font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--needs) 60%, transparent);
+}
+.badge.unverified svg { color: var(--needs); }
+.unverified-note {
+  padding: 0.25rem 0 0.25rem 0.875rem; border: 0; border-inline-start: 3px solid var(--needs);
+  border-radius: 4px 14px 14px 4px; background: transparent; font-size: 0.9375rem;
+}
+
+/* ---------------------------------------------------------------------
+   10  Parkinson's law: fill in what you already know
+   The support sheet attaches the page, theme and screen it can already see and
+   says so (see SupportSheet). Companies keeps "Add in one tap". Nothing to style here
+   beyond keeping that line quiet.
+   --------------------------------------------------------------------- */
+.support-details .muted { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------------
+   11  Connectedness: join the steps of a flow
+   --------------------------------------------------------------------- */
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin: 0; padding: 0; list-style: none; }
+.flow-step { position: relative; display: grid; justify-items: center; }
+.flow-step + .flow-step::before {       /* the line runs from the middle of the previous dot to the middle of this one */
+  content: ""; position: absolute; top: 19px; right: 50%; width: 100%; height: 3px; border-radius: 3px; transform: translateY(-50%);
+  background: color-mix(in srgb, var(--text) 12%, transparent); transition: background 0.3s;
+}
+.flow-step.is-done::before, .flow-step.is-current::before { background: color-mix(in srgb, var(--step) 75%, transparent); }
+.flow-btn {
+  position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.375rem; width: 100%; min-height: 44px; padding: 0.25rem 0.125rem;
+  border: 0; background: none; color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer;
+}
+.flow-dot {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--surface-2); color: var(--muted); font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.flow-step.is-done .flow-dot { background: var(--step-bg); color: var(--step); }
+.flow-step.is-current .flow-dot { background: var(--step-bg); color: var(--step); box-shadow: 0 0 0 2px var(--step); }
+.flow-step.is-current .flow-btn { color: var(--text); font-weight: 700; }
+.flow-btn:hover .flow-dot { background: color-mix(in srgb, var(--step-bg) 70%, var(--surface-2)); }
+.flow-btn:active .flow-dot { transform: scale(0.94); }
+:root[data-style="print"] .flow-dot { border-radius: 4px; }
+
+/* ---------------------------------------------------------------------
+   12  Choice overload: fewer options up front
+   Settings shows four looks and tucks the other ten behind one button.
+   --------------------------------------------------------------------- */
+.theme-picker { display: grid; gap: 0.75rem; width: 100%; }
+.theme-more {
+  justify-self: start; min-height: 44px; padding: 0 1rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); font-weight: 650;
+}
+.theme-more:hover { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+:root[data-style="print"] .theme-more { border-radius: 4px; }
+
+/* ---------------------------------------------------------------------
+   Accessibility fallbacks
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-blur: 0px; --glass-fill: 100%; }
+  :root:root:root .vibe-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, #04050a 70%, transparent); }
+}
+:root[data-contrast="more"] { --glass-blur: 0px; --glass-fill: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .island, .island-body, .island-body > * { animation: island-fade 0.15s both; }
+  .island[data-state="closing"], .island[data-state="closing"] .island-body, .island[data-state="closing"] .island-body > * { animation: island-fade-out 0.12s both; }
+  .flow-dot, .flow-step + .flow-step::before { transition: none; }
+}
+@keyframes island-fade { from { opacity: 0; } }
+@keyframes island-fade-out { to { opacity: 0; } }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { Bug, Check, Lightbulb, MessageCircle, Palette, Send, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -78,7 +79,7 @@ export default function SupportSheet({ open, onClose }: Props) {
     onClose();
   };
 
-  return (
+  return createPortal(
     <div
       className="vibe-backdrop support-backdrop"
       role="presentation"
@@ -157,6 +158,7 @@ export default function SupportSheet({ open, onClose }: Props) {
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

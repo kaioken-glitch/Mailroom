@@ -105,7 +105,16 @@ export default function SettingsPage() {
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Settings sections">
           {sections.map(([id, label]) => (
-            <a key={id} href={`#${id}`}>{label}</a>
+            <a
+              key={id}
+              href={`#${id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById(id)?.scrollIntoView({ block: "start" });
+              }}
+            >
+              {label}
+            </a>
           ))}
         </nav>
 

@@ -6,6 +6,7 @@ import TicketRow from "../components/tickets/TicketRow";
 import { TicketListSkeleton } from "../components/tickets/TicketSkeleton";
 import SupportSheet from "../components/support/SupportSheet";
 import ComposeLink from "../components/tickets/ComposeLink";
+import Island from "../components/ui/Island";
 import SearchBar from "../components/ui/SearchBar";
 import { useAuth } from "../hooks/useAuth";
 import { useProfile } from "../hooks/useProfile";
@@ -56,7 +57,7 @@ export default function All() {
     if (!address) return;
     await navigator.clipboard.writeText(address);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setTimeout(() => setCopied(false), 2200);
   };
 
   return (
@@ -72,9 +73,16 @@ export default function All() {
           <h1>{greeting()}, {displayName(user)}</h1>
           {!loading && (
             <p className="desk-sub">
-              {needsCount > 0
-                ? `${needsCount} ${needsCount === 1 ? "conversation needs" : "conversations need"} your reply.`
-                : "You're all caught up. Nothing needs you right now."}
+              {needsCount > 0 ? (
+                <>
+                  <button type="button" className="desk-sub-link" onClick={() => setFilter("needs")}>
+                    {needsCount} {needsCount === 1 ? "conversation needs" : "conversations need"} your reply
+                  </button>
+                  .
+                </>
+              ) : (
+                "You're all caught up. Nothing needs you right now."
+              )}
             </p>
           )}
           <ComposeLink />
@@ -82,11 +90,13 @@ export default function All() {
         {address ? (
           <div className="desk-stub">
             <span className="desk-stub-label">Your Mailroom address</span>
-            <code className="desk-stub-addr">{address}</code>
-            <button className="btn btn-primary desk-copy" onClick={copy}>
-              {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-              {copied ? "Copied" : "Copy address"}
-            </button>
+            <div className="desk-address">
+              <code className="desk-stub-addr">{address}</code>
+              <button className="btn btn-primary desk-copy" onClick={copy}>
+                {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
           </div>
         ) : (
           !profileLoading && (
@@ -98,6 +108,7 @@ export default function All() {
       </section>
 
       <SupportSheet open={supportOpen} onClose={() => setSupportOpen(false)} />
+      <Island open={copied} icon={<Check size={18} />} title="Address copied" />
 
       <div className="bins" role="tablist" aria-label="Filter mail">
         {bins.map(({ value, label, count, icon: Icon, tone }) => (

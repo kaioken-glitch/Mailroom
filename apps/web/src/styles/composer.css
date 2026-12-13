@@ -1,0 +1,49 @@
+/* ===== Reply composer (mc-*), imported LAST in main.tsx — class names are new on purpose so no legacy rule can touch them ===== */
+.app .replybox.mc { padding: 0.5rem 0.6rem 0.6rem; overflow: visible; bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+.app .replybox.mc .rb-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0 0 0.4rem; }
+.app .replybox.mc .rb-title { margin: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.875rem; }
+.app .replybox.mc .rb-desk-tag { margin-left: 0.4rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;
+  background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+.app .replybox.mc .rb-pill { display: inline-flex; align-items: center; gap: 0.3rem; flex: none; padding: 0.25rem 0.6rem; border: 1px solid var(--border);
+  border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 0.75rem; cursor: pointer; }
+.app .replybox.mc .rb-pill:hover, .app .replybox.mc .rb-pill.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+
+.app .replybox.mc .mc-surface { position: relative; }
+
+/* Cc / Bcc */
+.app .replybox.mc .mc-copies { margin: 0 0 0.4rem; padding: 0 0.6rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.app .replybox.mc .mc-row { display: flex; align-items: center; gap: 0.6rem; }
+.app .replybox.mc .mc-row + .mc-row { border-top: 1px solid var(--border); }
+.app .replybox.mc .mc-row > span { flex: none; width: 2rem; font-size: 0.75rem; opacity: 0.65; }
+.app .replybox.mc .mc-row input { flex: 1; min-width: 0; padding: 0.5rem 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 0.875rem; }
+.app .replybox.mc .mc-row-note { margin: 0 0 0.4rem; font-size: 0.75rem; }
+
+/* [ / ] [ textarea ........ ] [ send ] */
+.app .replybox.mc .mc-bar { position: relative; display: flex; flex-direction: row; align-items: flex-end; gap: 0.25rem; box-sizing: border-box; width: 100%;
+  padding: 0.3rem; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); transition: border-color .15s, box-shadow .15s; }
+.app .replybox.mc .mc-bar:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+
+.app .replybox.mc .mc-text { display: block; flex: 1 1 0; min-width: 0; width: 100%; box-sizing: border-box; height: 2.25rem; min-height: 2.25rem; max-height: 10rem;
+  margin: 0; padding: 0.5rem 0.25rem; border: 0; border-radius: 0; outline: 0; box-shadow: none; resize: none; overflow-y: auto;
+  background: transparent; color: inherit; font: inherit; line-height: 1.25rem; }
+.app .replybox.mc .mc-text::placeholder { color: inherit; opacity: 0.5; }
+
+.app .replybox.mc .mc-btn { display: grid; place-items: center; flex: none; box-sizing: border-box; width: 2.25rem; height: 2.25rem; padding: 0; margin: 0;
+  border: 0; border-radius: 10px; background: transparent; color: inherit; box-shadow: none; cursor: pointer; transition: background .15s, opacity .15s; }
+.app .replybox.mc .mc-btn:hover:not(:disabled), .app .replybox.mc .mc-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.app .replybox.mc .mc-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.app .replybox.mc .mc-send:not(:disabled) { background: var(--primary); color: #fff; }
+.app .replybox.mc .mc-send:not(:disabled):hover { background: color-mix(in srgb, var(--primary) 85%, #000); }
+.app .replybox.mc .mc-send:disabled { opacity: .4; cursor: default; }
+
+/* Template menu */
+.app .replybox.mc .mc-menu { position: absolute; z-index: 30; left: 0; right: 0; bottom: calc(100% + 0.5rem); max-height: min(17rem, 40vh); overflow-y: auto; margin: 0; padding: 0.35rem;
+  list-style: none; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / .18); }
+.app .replybox.mc .mc-group { margin: 0.4rem 0.5rem 0.2rem; font-size: 0.75rem; font-weight: 600; opacity: .65; }
+.app .replybox.mc .mc-menu button { display: flex; gap: 0.75rem; width: 100%; padding: 0.45rem 0.5rem; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.app .replybox.mc .mc-menu button[aria-selected="true"] { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.app .replybox.mc .mc-menu b { flex: none; }
+.app .replybox.mc .mc-menu span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .6; }
+
+.app .replybox.mc .rb-note { margin: 0.4rem 0.25rem 0; font-size: 0.75rem; }
+@media (max-width: 480px) { .app .replybox.mc .rb-desk-tag, .app .replybox.mc .mc-menu span { display: none; } }

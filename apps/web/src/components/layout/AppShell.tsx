@@ -14,7 +14,16 @@ export default function AppShell() {
           <feDisplacementMap in="SourceGraphic" in2="soft-noise" scale="48" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </svg>
-      <a className="skip" href="#main">Skip to content</a>
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <Sidebar />
       <div className="app-col">
         <TopNav />

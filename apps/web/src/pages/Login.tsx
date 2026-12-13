@@ -4,12 +4,15 @@ import AuthLayout from "../components/auth/AuthLayout";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import GoogleButton from "../components/auth/GoogleButton";
+import "../styles/polish.css";
 
 export default function Login() {
   const { user } = useAuth();
   const nav = useNavigate();
-  const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
-  const [email, setEmail] = useState("");
+  const state = useLocation().state as { from?: string; email?: string } | null;
+  const from = state?.from ?? "/";
+  // Fill in what we already know
+  const [email, setEmail] = useState(state?.email ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,24 +35,23 @@ export default function Login() {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to your Mailroom.">
-        <GoogleButton label="Sign in with Google" />
-        <p className="divider"><span>or</span></p>
+      <GoogleButton label="Sign in with Google" />
+      <p className="divider"><span>or</span></p>
       <form className="auth-form" onSubmit={submit}>
         <label className="form-label">
           Personal email
-          <input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input className="field" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <label className="form-label">
-          Password
-          <input className="field" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        </label>
+        <div className="form-label">
+          <label htmlFor="password">Password</label>
+          <input id="password" className="field" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Link to="/forgot-password" state={{ email }} className="link pw-forgot">Forgot password?</Link>
+        </div>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
       </form>
       <p className="auth-foot">
-        <Link to="/forgot-password" className="link">Forgot password?</Link>
-        {" "}or{" "}
-        <Link to="/signup" className="link">create an account</Link>
+        New to Mailroom? <Link to="/signup" className="link">Create an account</Link>
       </p>
     </AuthLayout>
   );

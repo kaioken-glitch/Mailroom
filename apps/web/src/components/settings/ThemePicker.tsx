@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Settings } from "../../lib/settings";
 
 type Theme = Settings["theme"];
@@ -19,6 +20,9 @@ const THEMES: { id: Theme; label: string; swatches: [string, string, string] }[]
   { id: "midnight-neon",  label: "Midnight Neon",  swatches: ["#0f172a", "#a78bfa", "#22d3ee"] },
 ];
 
+/** The few looks worth showing first. The rest sit behind "More looks" so the grid is not a wall of 14. */
+const FEATURED: Theme[] = ["system", "navy", "mint", "dark"];
+
 export default function ThemePicker({
   value,
   onChange,
@@ -26,25 +30,37 @@ export default function ThemePicker({
   value: Theme;
   onChange: (t: Theme) => void;
 }) {
+  const [more, setMore] = useState(false);
+  // The current look always stays visible, even when it is not one of the featured four.
+  const shown = more ? THEMES : THEMES.filter((t) => FEATURED.includes(t.id) || t.id === value);
+  const hidden = THEMES.length - shown.length;
+
   return (
-    <div className="theme-grid" role="radiogroup" aria-label="Theme">
-      {THEMES.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          role="radio"
-          aria-checked={value === t.id}
-          className={`theme-card${value === t.id ? " is-active" : ""}`}
-          onClick={() => onChange(t.id)}
-        >
-          <span className="theme-card__swatches" aria-hidden="true">
-            {t.swatches.map((c) => (
-              <i key={c} style={{ background: c }} />
-            ))}
-          </span>
-          <span className="theme-card__label">{t.label}</span>
+    <div className="theme-picker">
+      <div className="theme-grid" role="radiogroup" aria-label="Theme">
+        {shown.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="radio"
+            aria-checked={value === t.id}
+            className={`theme-card${value === t.id ? " is-active" : ""}`}
+            onClick={() => onChange(t.id)}
+          >
+            <span className="theme-card__swatches" aria-hidden="true">
+              {t.swatches.map((c) => (
+                <i key={c} style={{ background: c }} />
+              ))}
+            </span>
+            <span className="theme-card__label">{t.label}</span>
+          </button>
+        ))}
+      </div>
+      {(hidden > 0 || more) && (
+        <button type="button" className="theme-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+          {more ? "Show fewer looks" : `More looks (${hidden})`}
         </button>
-      ))}
+      )}
     </div>
   );
 }

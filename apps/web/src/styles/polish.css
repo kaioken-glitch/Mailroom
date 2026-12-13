@@ -1,99 +1,71 @@
-/* ============================================================
-   Polish layer: phone dock, scroll edge, home rows, empty states.
-   Loaded last (see main.tsx) so it wins ties without !important.
-   Colours come from the theme tokens, so every theme follows.
-   ============================================================ */
+/* Import AFTER Landing.css / the auth styles.
+   --bg is a guess at your page background variable: rename it to match yours. */
 
-/* Active tab colours. Print themes invert to ink, the rest use a primary tint. */
-:root[data-style] {
-  --dock-on-bg: color-mix(in srgb, var(--primary) 16%, transparent);
-  --dock-on-fg: var(--primary);
+/* 1. Frosted glass header */
+.lp-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg, Canvas) 72%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
 }
-:root[data-style="print"] {
-  --dock-on-bg: var(--ink);
-  --dock-on-fg: var(--surface);
-}
+.lp section[id] { scroll-margin-top: 72px; }
 
-/* ---------- Phone dock: full width, labelled, one material ---------- */
-@media (max-width: 899px) {
-  :root[data-style]:not([data-style="macos"]) .bottomnav {
-    inset: auto 12px calc(8px + env(safe-area-inset-bottom)) 12px;
-    width: auto; max-width: none; transform: none;
-    gap: 2px; padding: 6px; border-radius: 30px;
-    background: color-mix(in srgb, var(--surface) 78%, transparent);
-    -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
+/* 2. Concentric corners: inner = outer - padding */
+.lp-mock,
+.lp-trust-card { --outer: 22px; --pad: 10px; border-radius: var(--outer); }
+.lp-mock-list,
+.lp-trust-card { padding: var(--pad); }
+.lp-mock .lp-mrow,
+.lp-trust-card .lp-mrow { border-radius: calc(var(--outer) - var(--pad)); }
+
+/* 4. Tight big type */
+.lp h1 { letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+.lp h2 { letter-spacing: -0.022em; line-height: 1.12; text-wrap: balance; }
+
+/* 5. Icon weight matches the text beside it */
+.lp .lp-btn svg.lucide { stroke-width: 2.4; }
+.lp :is(.lp-ticks, .lp-checks, .lp-cmp) svg.lucide { stroke-width: 2; }
+
+/* Connectedness: join the three steps */
+#how .lp-three { display: grid; grid-template-columns: 1fr; gap: 28px; }
+#how .lp-card { position: relative; }
+#how .lp-card:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  opacity: 0.25;
+  top: 100%;
+  left: 40px;
+  width: 2px;
+  height: 28px;
+}
+@media (min-width: 900px) {
+  #how .lp-three { grid-template-columns: repeat(3, 1fr); }
+  #how .lp-card:not(:last-child)::after {
+    top: 40px;
+    left: 100%;
+    width: 28px;
+    height: 2px;
   }
-  :root[data-style="print"] .bottomnav { border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
-
-  :root[data-style]:not([data-style="macos"]) .bottomnav a {
-    flex: 1 1 0; width: auto; min-width: 0; max-width: none; height: auto; min-height: 3.25rem;
-    gap: 2px; padding: 0.375rem 0.125rem 0.3125rem; border-radius: 24px;
-    font-family: var(--font); font-size: 0.6875rem; font-weight: 600; line-height: 1.1; letter-spacing: 0; text-transform: none;
-    color: var(--muted);
-  }
-  :root[data-style]:not([data-style="macos"]) .bottomnav a.active { background: var(--dock-on-bg); color: var(--dock-on-fg); box-shadow: none; }
-  :root[data-style]:not([data-style="macos"]) .bottomnav .bn-icon { width: auto; height: auto; border-radius: 0; background: none; }
-  :root[data-style]:not([data-style="macos"]) .bottomnav a.active .bn-icon { background: none; color: inherit; }
-  :root[data-style]:not([data-style="macos"]) .bottomnav .bn-label {
-    position: static; width: auto; height: auto; max-width: 100%; clip: auto;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  :root[data-style]:not([data-style="macos"]) .bn-dot { top: -3px; right: -5px; }
-
-  /* room for the dock, and a soft edge so content blurs out beneath it instead of colliding with it */
-  :root[data-style]:not([data-style="macos"]) .container { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
-  :root[data-style]:not([data-style="macos"]) .app::after {
-    content: ""; position: fixed; inset: auto 0 0; z-index: 19; height: calc(5.5rem + env(safe-area-inset-bottom)); pointer-events: none;
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    -webkit-mask-image: linear-gradient(to top, #000 35%, transparent); mask-image: linear-gradient(to top, #000 35%, transparent);
-  }
-  body:has(input:focus, textarea:focus) .app::after { display: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-style]:not([data-style="macos"]) .bottomnav { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :root[data-style]:not([data-style="macos"]) .app::after { display: none; }
-}
-:root[data-contrast="more"][data-style]:not([data-style="macos"]) .bottomnav { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root[data-contrast="more"][data-style]:not([data-style="macos"]) .app::after { display: none; }
-
-/* ---------- Home: overview ---------- */
-.stat-ico { display: grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 9px; background: var(--tone-bg, var(--surface-2)); color: var(--tone-fg, var(--muted)); }
-.stat-chev { display: none; color: var(--muted); }
-.stat.tone-need { --tone-bg: var(--open-bg); --tone-fg: var(--open-fg); }
-.stat.tone-open { --tone-bg: color-mix(in srgb, var(--primary) 14%, transparent); --tone-fg: var(--primary); }
-.stat.tone-update { --tone-bg: var(--update-bg); --tone-fg: var(--update-fg); }
-/* colour means "something is here": empty rows go quiet */
-.stat.is-zero { --tone-bg: var(--surface-2); --tone-fg: var(--muted); }
-.stat.is-zero strong { color: var(--muted); }
-:root[data-style="print"] .stat-ico { border-radius: 3px; }
-
-/* phones: three tappable rows (icon, label, count, chevron) instead of three cramped tiles */
-@media (max-width: 599px) {
-  :root[data-style] .stats { grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
-  :root[data-style] .stats .stat { grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.875rem; min-height: 3.5rem; padding: 0.5rem 0.875rem 0.5rem 0.75rem; }
-  :root[data-style] .stats .stat .stat-ico { grid-column: 1; grid-row: 1; }
-  :root[data-style] .stats .stat .stat-ico svg { display: block; }
-  :root[data-style] .stats .stat .stat-label { grid-column: 2; grid-row: 1; margin: 0; color: var(--text); font-family: var(--font); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
-  :root[data-style] .stats .stat strong { grid-column: 3; grid-row: 1; justify-self: end; font-size: 1.375rem; }
-  :root[data-style] .stats .stat .stat-chev { display: block; grid-column: 4; grid-row: 1; }
-  :root[data-style] .stats .stat.is-zero .stat-label { color: var(--muted); }
 }
 
-/* address not set up: reads as an empty slot, not stray text */
-.address-empty { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.875rem; border: 1.5px dashed var(--border); border-radius: 999px; color: var(--muted); font-size: 0.875rem; }
-:root[data-style="print"] .address-empty { border-color: var(--ink); border-radius: 4px; color: var(--text); }
+/* Login: forgot link sits with the field it belongs to */
+.auth-form .pw-forgot { align-self: flex-end; }
 
-/* Sender could not be verified.
-   Opaque chip (dark text on solid amber, 11:1) so it reads the same on any surface,
-   including gradient or glass cards where a translucent tint would fall below 3:1. */
-.badge.unverified { background: #fbbf24; color: #1c1100; font-weight: 600; }
-.unverified-note { margin: 0; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid color-mix(in srgb, #b45309 40%, transparent); background: color-mix(in srgb, #b45309 10%, transparent); font-size: 0.9375rem; }
+/* 6. Grow, don't pop */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-faq { interpolate-size: allow-keywords; }
+  .lp-faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.25s ease, content-visibility 0.25s allow-discrete;
+  }
+  .lp-faq details[open]::details-content { block-size: auto; }
 
-/* First-run theme picker */
-.vibe-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: end center; padding: 1rem; background: rgb(0 0 0 / 0.55); }
-.vibe-sheet { width: min(32rem, 100%); display: grid; gap: 0.875rem; padding: 1.25rem; border-radius: 20px; background: var(--surface); color: var(--text); border: 1px solid var(--border); padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
-.vibe-sheet h2 { margin: 0; font-family: var(--font-display); }
-.vibe-sheet p { margin: 0; }
-.vibe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.625rem; }
-.vibe-grid .theme-opt[aria-checked="true"] { outline: 2px solid var(--primary); outline-offset: 2px; }
-@media (min-width: 640px) { .vibe-backdrop { place-items: center; } }
+  .auth-form .form-error { animation: grow-in 0.22s ease-out; transform-origin: top; }
+  @keyframes grow-in {
+    from { opacity: 0; transform: scaleY(0.6); }
+  }
+}

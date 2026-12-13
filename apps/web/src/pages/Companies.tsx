@@ -1,7 +1,8 @@
-import { Building2, Plus, Search } from "lucide-react";
+import { Building2, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import AddCompanyForm from "../components/companies/AddCompanyForm";
 import CompanyRow from "../components/companies/CompanyRow";
+import Island from "../components/ui/Island";
 import { useAuth } from "../hooks/useAuth";
 import { usePersistentState } from "../hooks/usePersistentState";
 import { loadDirectory, quickPicks, type DirectoryEntry } from "../lib/directory";
@@ -202,12 +203,12 @@ export default function Companies() {
         )
       )}
 
-      {undo && (
-        <div className="toast" role="status">
-          <span>Removed {undo.company.name}</span>
-          <button onClick={restore}>Undo</button>
-        </div>
-      )}
+      <Island
+        open={undo !== null}
+        icon={<Trash2 size={18} />}
+        title={`Removed ${undo?.company.name ?? ""}`}
+        action={undo ? { label: "Undo", onClick: restore } : undefined}
+      />
     </div>
   );
 }
