@@ -1,0 +1,51 @@
+/* arc-look.css: the Arc (uiarc.dev) shape language over all 12 themes. Colours come only from theme tokens.
+   Quiet surfaces, hairline borders, large outer radius, pill controls, soft menus. Loaded last. */
+:root {
+  --arc-r-lg: 24px;   /* outer containers */
+  --arc-r-md: 16px;   /* tiles, menus */
+  --arc-r-sm: 12px;   /* inputs, menu items */
+  --arc-line: color-mix(in srgb, var(--border) 70%, transparent);
+  --arc-pop: 0 12px 32px color-mix(in srgb, #000 22%, transparent);
+}
+
+/* Containers and tiles: one surface, one hairline, no glow */
+:root:root :is(.desk-main, .desk-stub, .bins > .bin, .settings-card, .company-list > li, .ticket-head,
+  .ticket-status-panel, .conversation-panel, .ticket-details-card, .ad-card, .auth-card, .lp-three > .lp-card) {
+  background: var(--surface); background-image: none; border: 1px solid var(--arc-line);
+  border-radius: var(--arc-r-lg); box-shadow: none; backdrop-filter: none; color: var(--text);
+}
+:root:root :is(.desk-main, .desk-stub, .ticket-head, .ticket-status-panel, .conversation-panel,
+  .ticket-details-card, .ad-card, .auth-card, .lp-three > .lp-card) { padding: clamp(1.25rem, 3vw, 2rem); }
+
+/* Lists read as one tile with hairline dividers, like Arc's swipe-actions inbox */
+:root:root .mail-list { background: var(--surface); border: 1px solid var(--arc-line); border-radius: var(--arc-r-lg); overflow: hidden; box-shadow: none; }
+:root:root .mail-list .mail-row { border-radius: 0; border: 0; border-bottom: 1px solid var(--arc-line); background: transparent; box-shadow: none; }
+:root:root .mail-list .mail-row:last-child { border-bottom: 0; }
+:root:root .mail-list .mail-row:hover { background: var(--surface-2); }
+
+/* Controls: pill buttons, pill chips and badges, rounded inputs */
+:root:root :is(.btn, .chip, .badge, .toggle) { border-radius: 999px; box-shadow: none; background-image: none; }
+:root:root :is(.field, .search, .search input, .replybox textarea, .replybox input) { border-radius: var(--arc-r-sm); box-shadow: none; background-image: none; }
+:root:root .btn-ghost { background: transparent; border: 1px solid var(--arc-line); }
+:root:root .btn-ghost:hover { background: var(--surface-2); }
+
+/* Reply box and support sheet share the tile look */
+:root:root :is(.replybox.mc, .replybox.composer, .support-sheet) {
+  background: var(--surface); background-image: none; border: 1px solid var(--arc-line);
+  border-radius: var(--arc-r-lg); box-shadow: none; backdrop-filter: none;
+}
+
+/* Menus and popovers (user menu, dropdowns, context menus): soft float, rounded items */
+:root:root :is([role="menu"], [role="listbox"], .account-menu, .popover) {
+  background: var(--surface); border: 1px solid var(--arc-line); border-radius: var(--arc-r-md);
+  box-shadow: var(--arc-pop); padding: 0.25rem;
+}
+:root:root :is([role="menuitem"], [role="option"]) { border-radius: var(--arc-r-sm); }
+:root:root :is([role="menuitem"], [role="option"]):is(:hover, :focus-visible, [aria-selected="true"]) { background: var(--surface-2); }
+
+/* Page rhythm on the 4px grid */
+:root:root :is(.bins, .company-list, .ticket-layout, .settings-main, .lp-three) { gap: 1rem; }
+@media (min-width: 800px) {
+  :root:root :is(.company-list, .lp-three) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :root:root .desk:has(.desk-stub) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
