@@ -17,6 +17,8 @@ import "./styles/support.css";
 import "./styles/premium.css";
 import "./styles/principles.css";
 import "./styles/composer.css";
+import "./styles/arc-bridge.css";
+import "./styles/design.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import AuthProvider from "./components/auth/AuthProvider";

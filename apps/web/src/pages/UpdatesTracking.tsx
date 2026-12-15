@@ -4,6 +4,10 @@ import FilterTabs from "../components/tickets/FilterTabs";
 import TicketRow from "../components/tickets/TicketRow";
 import { RowListSkeleton } from "../components/tickets/TicketSkeleton";
 import SearchBar from "../components/ui/SearchBar";
+import PageHeader, { PageStack, Toolbar } from "../components/ui/PageHeader";
+import TicketList from "../components/tickets/TicketList";
+import { EmptyState } from "@/components/arc/empty-state/empty-state";
+import { Bell } from "lucide-react";
 import { useThreads } from "../hooks/useThreads";
 import { matchesQuery } from "../lib/search";
 import type { Kind } from "../mocks/data";
@@ -13,7 +17,7 @@ const options: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "orders", label: "Orders" },
   { value: "billing", label: "Billing" },
-  { value: "account", label: "Account notices" },
+  { value: "account", label: "Account" },
 ];
 
 export default function UpdatesTracking() {
@@ -25,25 +29,25 @@ export default function UpdatesTracking() {
   );
 
   return (
-    <div className="page mail-page">
-      <header className="page-title">
-        <h1>Updates &amp; Tracking</h1>
-        <p className="muted">Orders, billing and notices from your companies</p>
-        <ComposeLink />
-      </header>
-      <div className="mail-toolbar">
+    <PageStack>
+      <PageHeader title="Updates and tracking" description="Orders, billing and notices from your companies." actions={<ComposeLink />} />
+      <Toolbar>
         <SearchBar value={query} onChange={setQuery} />
-        <FilterTabs options={options} value={filter} onChange={setFilter} />
-      </div>
+        <FilterTabs label="Filter updates" options={options} value={filter} onChange={setFilter} />
+      </Toolbar>
       {loading ? (
         <RowListSkeleton />
       ) : list.length ? (
-        <ul className="mail-list">
+        <TicketList label="Updates">
           {list.map((t) => <TicketRow key={t.id} t={t} />)}
-        </ul>
+        </TicketList>
       ) : (
-        <p className="muted empty">{query ? "No updates match your search." : "No updates in this category yet."}</p>
+        <EmptyState
+          icon={<Bell size={24} />}
+          title={query ? "No updates match your search" : "No updates here yet"}
+          description={query ? "Try a different company or subject." : "Order, billing and account notices will show up as they arrive."}
+        />
       )}
-    </div>
+    </PageStack>
   );
 }

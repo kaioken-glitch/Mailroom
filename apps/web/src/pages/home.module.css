@@ -1,0 +1,74 @@
+/* Home. Phones: one column in task order. Wide screens: inbox on the left,
+   context (address, what Mailroom handled for you) in a rail on the right. */
+
+.page { display: grid; gap: var(--sp-5); }
+
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-4); }
+.greet { display: grid; gap: var(--sp-1); min-width: 0; }
+.title {
+  margin: 0; font-family: var(--font-display);
+  font-size: clamp(var(--fs-2xl), 1.35rem + 1.4vw, var(--fs-3xl));
+  font-weight: 650; line-height: 1.12; letter-spacing: -0.028em; color: var(--foreground);
+}
+.sub { margin: 0; font-size: var(--fs-md); color: var(--text-secondary); }
+.subLink {
+  padding: 0; border: 0; background: none; font: inherit; font-weight: 600;
+  color: var(--foreground); text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: var(--warning); text-decoration-thickness: 2px;
+  min-height: 24px;
+}
+.headActions { display: flex; align-items: center; gap: var(--sp-3); flex-shrink: 0; }
+
+/* Help sits inside a circle, 44px, same size as every other tap target. */
+.help {
+  display: grid; place-items: center; width: var(--tap); height: var(--tap);
+  border: 1px solid var(--border); border-radius: 50%;
+  background: var(--surface); color: var(--text-secondary);
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .help:hover { background: var(--surface-muted); color: var(--foreground); } }
+
+.layout { display: grid; gap: var(--sp-5); align-items: start; }
+.main { display: grid; gap: var(--sp-4); min-width: 0; }
+.rail { display: grid; gap: var(--sp-3); }
+
+/* Phones: the rail follows the list, so the inbox is the first thing in reach. */
+@media (min-width: 1100px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-6); }
+  .rail { position: sticky; top: var(--sp-6); }
+}
+
+.card {
+  display: grid; gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+}
+.cardTitle { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); }
+.address {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  background: var(--surface-muted);
+  border-radius: var(--radius-panel);
+}
+.address code {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: var(--fs-sm);
+  color: var(--foreground); user-select: all;
+}
+.addressEmpty { display: flex; align-items: center; gap: var(--sp-2); margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+
+.handled { display: flex; align-items: center; gap: var(--sp-3); }
+.handledIcon {
+  display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: var(--radius-control); background: var(--accent-subtle); color: var(--accent);
+}
+.handledText { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.handledText strong { font-size: var(--fs-md); font-weight: 600; }
+.handledText span { font-size: var(--fs-sm); color: var(--text-secondary); }
+.handledLink {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  min-height: var(--tap); padding: 0 var(--sp-2);
+  font-size: var(--fs-sm); font-weight: 600; color: var(--accent);
+}

@@ -10,7 +10,7 @@
 .desk::after {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background:
-    radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+    radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--highlight) 12%, transparent), transparent 70%),
     radial-gradient(55% 80% at 0% 100%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%);
 }
 :root[data-style="print"] .desk::after { display: none; }
@@ -58,7 +58,7 @@
 .support-badge {
   display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
   color: var(--on-primary);
-  background: linear-gradient(145deg, var(--primary), color-mix(in srgb, var(--accent) 55%, var(--primary)));
+  background: linear-gradient(145deg, var(--primary), color-mix(in srgb, var(--highlight) 55%, var(--primary)));
   box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--primary) 80%, transparent);
 }
 .support-heading { flex: 1; min-width: 0; display: grid; gap: 0.125rem; }

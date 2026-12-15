@@ -11,7 +11,7 @@
   --bg: #e9eef9; --surface: rgb(255 255 255 / 0.74); --surface-2: rgb(120 120 140 / 0.12); --border: rgb(60 60 67 / 0.16);
   --text: #1d1d1f; --muted: #55555c;
   --primary: #0066d6; --primary-strong: #0052ad; --on-primary: #ffffff;
-  --accent: #a64fd6; --danger: #d70015;
+  --highlight: #a64fd6; --danger: #d70015;
   --open-fg: #7a4500; --open-bg: #ffe8b3; --needs: #ff9f0a;
   --update-fg: #0a5f94; --update-bg: #d3ecfb;
   --resolved-fg: #1a7a3a; --resolved-bg: #d4f3dd;
@@ -32,7 +32,7 @@
     --bg: #0a0b12; --surface: rgb(40 42 56 / 0.62); --surface-2: rgb(255 255 255 / 0.08); --border: rgb(255 255 255 / 0.14);
     --text: #f5f5f7; --muted: #b0b0bc;
     --primary: #64b0ff; --primary-strong: #8fc6ff; --on-primary: #001b38;
-    --accent: #d38bff; --danger: #ff6b7a;
+    --highlight: #d38bff; --danger: #ff6b7a;
     --open-fg: #ffc65a; --open-bg: rgb(255 159 10 / 0.2); --needs: #ffb02e;
     --update-fg: #74cdf5; --update-bg: rgb(10 132 255 / 0.22);
     --resolved-fg: #7ee29c; --resolved-bg: rgb(48 209 88 / 0.2);
@@ -51,7 +51,7 @@
   --bg: #f3f3f3; --surface: #ffffff; --surface-2: rgb(0 0 0 / 0.05); --border: #e0e0e0;
   --text: #1b1b1b; --muted: #5b5b5b;
   --primary: #0067c0; --primary-strong: #005a9e; --on-primary: #ffffff;
-  --accent: #8764b8; --danger: #c42b1c;
+  --highlight: #8764b8; --danger: #c42b1c;
   --open-fg: #6d5300; --open-bg: #fff4ce; --needs: #fce100;
   --update-fg: #005fb8; --update-bg: #cfe4fa;
   --resolved-fg: #0b6a0b; --resolved-bg: #dff6dd;
@@ -69,7 +69,7 @@
     --bg: #202020; --surface: #2b2b2b; --surface-2: rgb(255 255 255 / 0.06); --border: #404040;
     --text: #ffffff; --muted: #c8c8c8;
     --primary: #60cdff; --primary-strong: #99ebff; --on-primary: #00263a;
-    --accent: #c4a6f0; --danger: #ff99a4;
+    --highlight: #c4a6f0; --danger: #ff99a4;
     --open-fg: #ffd75e; --open-bg: #433519; --needs: #fce100;
     --update-fg: #7cc4ff; --update-bg: #12385a;
     --resolved-fg: #6ccb5f; --resolved-bg: #0e3a14;
@@ -96,7 +96,7 @@
 :root[data-style="glass"] .card.is-mine { background: color-mix(in srgb, var(--needs) 14%, var(--glass)); }
 :root[data-style="glass"] .card:hover { border-color: var(--glass-hi); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi), 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
 :root[data-style="glass"] .row:hover { background: var(--surface-2); }
-:root[data-style="glass"] .focus { padding: 1.5px; border-radius: 26px; background: linear-gradient(135deg, color-mix(in srgb, var(--needs) 75%, transparent), color-mix(in srgb, var(--accent) 55%, transparent)); box-shadow: var(--glass-shadow); }
+:root[data-style="glass"] .focus { padding: 1.5px; border-radius: 26px; background: linear-gradient(135deg, color-mix(in srgb, var(--needs) 75%, transparent), color-mix(in srgb, var(--highlight) 55%, transparent)); box-shadow: var(--glass-shadow); }
 :root[data-style="glass"] .focus.calm { background: linear-gradient(135deg, color-mix(in srgb, var(--resolved-fg) 65%, transparent), color-mix(in srgb, var(--primary) 50%, transparent)); }
 :root[data-style="glass"] .focus-main { border-radius: 25px; }
 :root[data-style="glass"] .avatar { border-radius: 30%; }

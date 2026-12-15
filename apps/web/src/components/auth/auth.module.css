@@ -1,0 +1,61 @@
+/* Sign-in screens. Phones: one calm column. Wide screens: a short pitch on the left, the form on the right.
+   One decision per screen, one primary button, errors on a reserved line. */
+
+.auth { min-height: 100vh; min-height: 100dvh; display: grid; background: var(--background); }
+.aside { display: none; }
+.main {
+  display: grid; place-items: center;
+  padding: calc(var(--sp-5) + env(safe-area-inset-top)) var(--sp-4) calc(var(--sp-5) + env(safe-area-inset-bottom));
+}
+.card { width: 100%; max-width: 26rem; display: grid; gap: var(--sp-5); }
+.mobileBrand { display: inline-flex; }
+.title { display: grid; gap: var(--sp-2); }
+.title h1 {
+  margin: 0; font-family: var(--font-display);
+  font-size: var(--fs-2xl); font-weight: 650; line-height: 1.12; letter-spacing: -0.028em; color: var(--foreground);
+}
+.title p { margin: 0; font-size: var(--fs-md); line-height: 1.5; color: var(--text-secondary); }
+
+.form { display: grid; gap: var(--sp-2); }
+.block > * { width: 100%; }
+.linkButton {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 0 var(--sp-5); border-radius: var(--radius-control);
+  background: var(--accent); color: var(--on-accent);
+  font-size: var(--fs-md); font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) { .linkButton:hover { background: var(--accent-strong); } }
+.error {
+  display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0;
+  padding: var(--sp-3); border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--foreground); font-size: var(--fs-sm); line-height: 1.45;
+}
+.error svg { flex-shrink: 0; margin-top: 2px; color: var(--danger); }
+.divider {
+  display: flex; align-items: center; gap: var(--sp-3); margin: 0;
+  font-size: var(--fs-sm); color: var(--text-secondary);
+}
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border-subtle); }
+.forgot { justify-self: end; display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-sm); font-weight: 500; color: var(--accent); }
+.foot { margin: 0; text-align: center; font-size: var(--fs-sm); color: var(--text-secondary); }
+.foot a { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; color: var(--accent); }
+
+@media (min-width: 960px) {
+  .auth { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .aside {
+    display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-6);
+    padding: var(--sp-7);
+    background: var(--surface); border-right: 1px solid var(--border-subtle);
+  }
+  .mobileBrand { display: none; }
+  .asideBody { display: grid; gap: var(--sp-5); max-width: 28rem; }
+  .asideBody h2 {
+    margin: 0; font-family: var(--font-display);
+    font-size: var(--fs-3xl); font-weight: 650; line-height: 1.1; letter-spacing: -0.035em; color: var(--foreground);
+  }
+  .points { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-3); }
+  .points li { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-md); color: var(--text-secondary); }
+  .points svg { flex-shrink: 0; color: var(--accent); }
+  .main { padding: var(--sp-7); }
+}

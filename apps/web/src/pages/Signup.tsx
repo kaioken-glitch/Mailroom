@@ -1,25 +1,37 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
+import { CircleAlert } from "lucide-react";
+import { Button } from "@/components/arc/button/button";
+import { FormField } from "@/components/arc/form-field/form-field";
 import AuthLayout from "../components/auth/AuthLayout";
+import styles from "../components/auth/auth.module.css";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
+
+const EMAIL = /^\S+@\S+\.\S+$/;
 
 export default function Signup() {
   const { user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [touched, setTouched] = useState({ email: false, password: false, confirm: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
 
   if (user) return <Navigate to="/" replace />;
 
+  const touch = (k: keyof typeof touched) => () => setTouched((t) => ({ ...t, [k]: true }));
+  const emailError = touched.email && !EMAIL.test(email) ? "Enter a valid email address" : undefined;
+  const passwordError = touched.password && password.length < 8 ? "Use at least 8 characters" : undefined;
+  const confirmError = touched.confirm && confirm !== password ? "The passwords don't match" : undefined;
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    setTouched({ email: true, password: true, confirm: true });
     setError("");
-    if (password.length < 8) return setError("Use at least 8 characters for your password.");
-    if (password !== confirm) return setError("The passwords don't match.");
+    if (!EMAIL.test(email) || password.length < 8 || password !== confirm) return;
     setBusy(true);
     const { data, error: err } = await supabase.auth.signUp({
       email,
@@ -34,33 +46,33 @@ export default function Signup() {
   if (sent) {
     return (
       <AuthLayout title="Check your email" subtitle={`We sent a confirmation link to ${email}. Open it to finish creating your account.`}>
-        <Link to="/login" className="btn btn-primary btn-block">Back to sign in</Link>
+        <Link to="/login" className={styles.linkButton}>Back to sign in</Link>
       </AuthLayout>
     );
   }
 
   return (
     <AuthLayout title="Create your account" subtitle="Your Mailroom address comes next.">
-      <form className="auth-form" onSubmit={submit}>
-        <label className="form-label">
-          Personal email
-          <input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <span className="muted">Used to sign in and for security mail.</span>
-        </label>
-        <label className="form-label">
-          Password
-          <input className="field" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-          <span className="muted">At least 8 characters.</span>
-        </label>
-        <label className="form-label">
-          Confirm password
-          <input className="field" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-        </label>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Creating account" : "Create account"}</button>
+      <form className={styles.form} onSubmit={submit} noValidate>
+        <FormField label="Personal email" hint="Used to sign in and for security mail." error={emailError}>
+          <input type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} inputMode="email"
+            value={email} onChange={(e) => setEmail(e.target.value)} onBlur={touch("email")} />
+        </FormField>
+        <FormField label="Password" hint="At least 8 characters." error={passwordError}>
+          <input type="password" autoComplete="new-password"
+            value={password} onChange={(e) => setPassword(e.target.value)} onBlur={touch("password")} />
+        </FormField>
+        <FormField label="Confirm password" error={confirmError}>
+          <input type="password" autoComplete="new-password"
+            value={confirm} onChange={(e) => setConfirm(e.target.value)} onBlur={touch("confirm")} />
+        </FormField>
+        {error && <p className={styles.error} role="alert"><CircleAlert size={16} aria-hidden />{error}</p>}
+        <div className={styles.block}>
+          <Button type="submit" size="lg" loading={busy}>{busy ? "Creating account" : "Create account"}</Button>
+        </div>
       </form>
-      <p className="auth-foot">
-        Already have an account? <Link to="/login" className="link">Sign in</Link>
+      <p className={styles.foot}>
+        Already have an account? <Link to="/login">Sign in</Link>
       </p>
     </AuthLayout>
   );

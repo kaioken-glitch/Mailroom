@@ -3,6 +3,10 @@ import FilterTabs from "../components/tickets/FilterTabs";
 import TicketRow from "../components/tickets/TicketRow";
 import { RowListSkeleton } from "../components/tickets/TicketSkeleton";
 import SearchBar from "../components/ui/SearchBar";
+import PageHeader, { PageStack, Toolbar } from "../components/ui/PageHeader";
+import TicketList from "../components/tickets/TicketList";
+import { EmptyState } from "@/components/arc/empty-state/empty-state";
+import { ShieldCheck } from "lucide-react";
 import { useThreads } from "../hooks/useThreads";
 import { matchesQuery } from "../lib/search";
 
@@ -26,24 +30,28 @@ export default function Other() {
   );
 
   return (
-    <div className="page mail-page">
-      <header className="page-title">
-        <h1>Security &amp; Promotions</h1>
-        <p className="muted">Login codes, password resets, newsletters and offers. Security mail is also sent to your personal email.</p>
-      </header>
-      <div className="mail-toolbar">
+    <PageStack>
+      <PageHeader
+        title="Security and promotions"
+        description="Login codes, password resets, newsletters and offers. Security mail is also sent to your personal email."
+      />
+      <Toolbar>
         <SearchBar value={query} onChange={setQuery} />
-        <FilterTabs options={options} value={filter} onChange={setFilter} />
-      </div>
+        <FilterTabs label="Filter filtered mail" options={options} value={filter} onChange={setFilter} />
+      </Toolbar>
       {loading ? (
         <RowListSkeleton />
       ) : list.length ? (
-        <ul className="mail-list">
+        <TicketList label="Security and promotions">
           {list.map((t) => <TicketRow key={t.id} t={t} />)}
-        </ul>
+        </TicketList>
       ) : (
-        <p className="muted empty">{query ? "No mail matches your search." : "Nothing here yet."}</p>
+        <EmptyState
+          icon={<ShieldCheck size={24} />}
+          title={query ? "No mail matches your search" : "Nothing filtered yet"}
+          description={query ? "Try a different sender or subject." : "Codes, resets, newsletters and offers land here, handled for you."}
+        />
       )}
-    </div>
+    </PageStack>
   );
 }

@@ -1,0 +1,66 @@
+/* Inbox rows. One rounded surface per group, hairlines between rows (common region),
+   and a single warm signal reserved for "needs your reply" (isolation effect). */
+
+.list {
+  margin: 0; padding: 0; list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  overflow: hidden;
+}
+.item + .item { border-top: 1px solid var(--border-subtle); }
+
+.row {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--sp-3);
+  min-height: 76px; padding: var(--sp-3) var(--sp-4);
+  color: inherit; text-decoration: none;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .row:hover { background: var(--surface-muted); } }
+.row:active { background: color-mix(in srgb, var(--surface-muted) 70%, var(--border-subtle)); }
+.row:focus-visible { outline-offset: -3px; }
+
+/* Waiting on you: a bar, a tint and heavier type. The words say it too. */
+.needs { background: color-mix(in srgb, var(--warning) 6%, var(--surface)); }
+.needs::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--warning);
+}
+.needs .from, .needs .subject { font-weight: 650; }
+
+.body { display: grid; gap: 2px; min-width: 0; }
+.top { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.from { font-size: var(--fs-md); font-weight: 600; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.time { margin-left: auto; padding-left: var(--sp-2); flex-shrink: 0; font-size: var(--fs-xs); color: var(--text-secondary); }
+.subject { margin: 0; font-size: var(--fs-sm); font-weight: 500; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preview {
+  margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text-secondary);
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--text-secondary); }
+
+/* Compact rows (updates, notices): nothing to reply to, so less chrome. */
+.compact { min-height: 64px; align-items: center; }
+.compact .body { gap: 0; }
+
+:global(:root[data-density="compact"]) .row { min-height: 0; padding-block: var(--sp-2); }
+
+/* Group headings above a list */
+.group { display: grid; gap: var(--sp-3); }
+.groupTitle {
+  display: flex; align-items: center; gap: var(--sp-2); margin: 0 var(--sp-1);
+  font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+
+/* ---------- Loading placeholders: same geometry as a real row, so nothing jumps ---------- */
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.sk {
+  display: block; border-radius: 8px;
+  background: linear-gradient(90deg, var(--surface-muted) 0%, color-mix(in srgb, var(--surface-muted) 45%, var(--surface)) 50%, var(--surface-muted) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+.skAvatar { composes: sk; border-radius: 28%; }
+.skLine { composes: sk; height: 12px; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }

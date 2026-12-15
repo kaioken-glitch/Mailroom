@@ -3,42 +3,49 @@ import { ArrowLeft } from "lucide-react";
 import type { Ticket } from "../../mocks/data";
 import Avatar from "../ui/Avatar";
 import "./skeleton.css";
+import rows from "./ticket.module.css";
 
-/** Same markup as TicketCard, with see-through text, so it has the same height. */
+/** Same geometry as a TicketCard row, so nothing jumps when the data arrives. */
 export function TicketCardSkeleton() {
   return (
-    <div className="mail-row is-skeleton" aria-hidden="true">
-      <span className="mail-dot" />
-      <span className="sk" style={{ width: 40, height: 40 }} />
-      <div className="mail-main">
-        <div className="mail-line"><span className="mail-from sk-text">Company name</span></div>
-        <p className="mail-sub sk-text">Subject of the conversation and a short preview of the latest message</p>
-        <div className="mail-tags"><span className="sk-text">Reply needed</span></div>
+    <li className={rows.item} aria-hidden="true">
+      <div className={rows.row}>
+        <span className={rows.skAvatar} style={{ width: 44, height: 44 }} />
+        <div className={rows.body}>
+          <div className={rows.top}>
+            <span className={rows.skLine} style={{ width: "34%" }} />
+            <span className={rows.skLine} style={{ width: 44, marginLeft: "auto" }} />
+          </div>
+          <span className={rows.skLine} style={{ width: "62%", height: 13, marginTop: 6 }} />
+          <span className={rows.skLine} style={{ width: "86%", marginTop: 6 }} />
+          <span className={rows.skLine} style={{ width: 84, height: 20, marginTop: 8, borderRadius: 6 }} />
+        </div>
       </div>
-      <time className="mail-time sk-text">2h ago</time>
-    </div>
+    </li>
   );
 }
 
 export function TicketListSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="mail-list" role="status" aria-label="Loading tickets">
+    <ul className={rows.list} role="status" aria-label="Loading tickets">
       {Array.from({ length: count }, (_, i) => <TicketCardSkeleton key={i} />)}
-    </div>
+    </ul>
   );
 }
 
 export function TicketRowSkeleton() {
   return (
-    <li aria-hidden="true">
-      <div className="mail-row compact is-skeleton">
-        <span className="mail-dot" />
-        <span className="sk" style={{ width: 36, height: 36 }} />
-        <div className="mail-main">
-          <div className="mail-line"><span className="mail-from sk-text">Company</span></div>
-          <p className="mail-sub sk-text">Loading the latest update from this company</p>
+    <li className={rows.item} aria-hidden="true">
+      <div className={`${rows.row} ${rows.compact}`}>
+        <span className={rows.skAvatar} style={{ width: 40, height: 40 }} />
+        <div className={rows.body}>
+          <div className={rows.top}>
+            <span className={rows.skLine} style={{ width: "30%" }} />
+            <span className={rows.skLine} style={{ width: 44, marginLeft: "auto" }} />
+          </div>
+          <span className={rows.skLine} style={{ width: "60%", height: 13, marginTop: 6 }} />
+          <span className={rows.skLine} style={{ width: "82%", marginTop: 6 }} />
         </div>
-        <time className="mail-time sk-text">2h ago</time>
       </div>
     </li>
   );
@@ -46,7 +53,7 @@ export function TicketRowSkeleton() {
 
 export function RowListSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <ul className="mail-list" role="status" aria-label="Loading updates">
+    <ul className={rows.list} role="status" aria-label="Loading updates">
       {Array.from({ length: count }, (_, i) => <TicketRowSkeleton key={i} />)}
     </ul>
   );

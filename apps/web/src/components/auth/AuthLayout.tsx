@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Inbox, ShieldCheck, Sparkles } from "lucide-react";
 import Brand from "../layout/Brand";
+import styles from "./auth.module.css";
 
 interface Props {
   title: string;
@@ -16,22 +17,25 @@ const points = [
 
 export default function AuthLayout({ title, subtitle, children }: Props) {
   return (
-    <main className="auth">
-      <aside className="auth-aside" aria-hidden>
+    <main className={styles.auth}>
+      <aside className={styles.aside} aria-hidden>
         <Brand />
-        <h2>Support and updates, finally in one place.</h2>
-        <ul>
-          {points.map(({ icon: Icon, text }) => (
-            <li key={text}><Icon size={18} /> {text}</li>
-          ))}
-        </ul>
+        <div className={styles.asideBody}>
+          <h2>Support and updates, finally in one place.</h2>
+          <ul className={styles.points}>
+            {points.map(({ icon: Icon, text }) => (
+              <li key={text}><Icon size={20} /> {text}</li>
+            ))}
+          </ul>
+        </div>
+        <span />
       </aside>
-      <div className="auth-main">
-        <div className="auth-card">
-          <span className="auth-brand"><Brand /></span>
-          <div className="auth-title">
+      <div className={styles.main}>
+        <div className={styles.card}>
+          <span className={styles.mobileBrand}><Brand /></span>
+          <div className={styles.title}>
             <h1>{title}</h1>
-            {subtitle && <p className="muted">{subtitle}</p>}
+            {subtitle && <p>{subtitle}</p>}
           </div>
           {children}
         </div>

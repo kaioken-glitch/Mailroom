@@ -3,7 +3,7 @@ Last updated: December 2026
 
 Please read this agreement carefully. By installing or using Mailroom (the "Software") you agree to be bound by it. If you do not agree, click Cancel and do not install the Software.
 
-In this agreement, "we", "us" and "our" mean [YOUR NAME OR COMPANY NAME]. "You" means the person installing or using the Software.
+In this agreement, "we", "us" and "our" mean Mailroom.inc. "You" means the person installing or using the Software.
 
 
 1. LICENSE

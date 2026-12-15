@@ -1,0 +1,26 @@
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: var(--tap); padding: 0 var(--sp-4);
+  border-radius: var(--radius-control);
+  background: var(--accent); color: var(--on-accent);
+  font-size: var(--fs-sm); font-weight: 600; white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--accent-strong); } }
+.btn:active { transform: scale(0.97); }
+
+.fab { display: none; }
+
+/* Phones: out of the header, into the thumb zone. */
+@media (max-width: 719px) {
+  .inline { display: none; }
+  .fab {
+    position: fixed; z-index: 25; display: inline-flex;
+    right: var(--sp-4);
+    bottom: calc(var(--nav-h) + var(--sp-4) + env(safe-area-inset-bottom));
+    min-height: 52px; padding: 0 var(--sp-5); border-radius: 26px;
+    font-size: var(--fs-md);
+    box-shadow: var(--shadow-floating);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }

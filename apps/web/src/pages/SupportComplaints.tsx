@@ -4,6 +4,10 @@ import FilterTabs from "../components/tickets/FilterTabs";
 import TicketCard from "../components/tickets/TicketCard";
 import { TicketListSkeleton } from "../components/tickets/TicketSkeleton";
 import SearchBar from "../components/ui/SearchBar";
+import PageHeader, { PageStack, Toolbar } from "../components/ui/PageHeader";
+import TicketList from "../components/tickets/TicketList";
+import { EmptyState } from "@/components/arc/empty-state/empty-state";
+import { LifeBuoy } from "lucide-react";
 import { useThreads } from "../hooks/useThreads";
 import { matchesQuery } from "../lib/search";
 import type { Status } from "../mocks/data";
@@ -11,7 +15,7 @@ import type { Status } from "../mocks/data";
 type Filter = "all" | Status;
 const options: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
-  { value: "open", label: "Open / Active" },
+  { value: "open", label: "Open" },
   { value: "resolved", label: "Resolved" },
 ];
 
@@ -24,27 +28,25 @@ export default function SupportComplaints() {
   );
 
   return (
-    <div className="page mail-page">
-      <header className="page-title">
-        <h1>Support &amp; Complaints</h1>
-        <p className="muted">Your tickets with companies</p>
-        <ComposeLink />
-      </header>
-      <div className="mail-toolbar">
+    <PageStack>
+      <PageHeader title="Support and complaints" description="Your tickets with companies." actions={<ComposeLink />} />
+      <Toolbar>
         <SearchBar value={query} onChange={setQuery} />
-        <FilterTabs options={options} value={filter} onChange={setFilter} />
-      </div>
+        <FilterTabs label="Filter tickets" options={options} value={filter} onChange={setFilter} />
+      </Toolbar>
       {loading ? (
         <TicketListSkeleton />
       ) : list.length ? (
-        <div className="mail-list">
+        <TicketList label="Tickets">
           {list.map((t) => <TicketCard key={t.id} t={t} />)}
-        </div>
+        </TicketList>
       ) : (
-        <p className="muted empty">
-          {query ? "No tickets match your search." : "No tickets here yet. Replies from companies will appear as they arrive."}
-        </p>
+        <EmptyState
+          icon={<LifeBuoy size={24} />}
+          title={query ? "No tickets match your search" : "No tickets yet"}
+          description={query ? "Try a different company or subject." : "Replies from companies will appear here as they arrive."}
+        />
       )}
-    </div>
+    </PageStack>
   );
 }

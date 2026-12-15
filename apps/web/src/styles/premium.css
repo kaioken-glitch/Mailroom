@@ -12,7 +12,7 @@
   --bg: #e8f3ef; --surface: #ffffff; --surface-2: #e0eee8; --border: #c9ddd4;
   --text: #10201b; --muted: #4f645c;
   --primary: #2f6f5e; --primary-strong: #245a4c; --on-primary: #ffffff;
-  --accent: #d9915f; --danger: #b8372c;
+  --highlight: #d9915f; --danger: #b8372c;
   --open-fg: #8a4b00; --open-bg: #ffecc7; --needs: #c27400;
   --update-fg: #0e6f8a; --update-bg: #d9f1f7;
   --resolved-fg: #1b7a45; --resolved-bg: #d8f2e2;
@@ -30,7 +30,7 @@
   --panel-edge: color-mix(in srgb, var(--border) 38%, transparent);
   --lift: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 18px 40px -28px rgb(16 32 27 / 0.38);
   --blob-a: color-mix(in srgb, var(--primary) 20%, transparent);
-  --blob-b: color-mix(in srgb, var(--accent) 16%, transparent);
+  --blob-b: color-mix(in srgb, var(--highlight) 16%, transparent);
   --blob-c: color-mix(in srgb, var(--needs) 12%, transparent);
 }
 :root:is([data-theme="dark"], [data-theme="navy"], [data-theme="midnight-neon"]) {

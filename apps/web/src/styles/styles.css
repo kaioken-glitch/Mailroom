@@ -103,7 +103,7 @@ time { font-variant-numeric: tabular-nums; }
 .address-btn { max-width: 22rem; font-weight: 550; }
 
 /* ---------- Home: focus + stats ---------- */
-.focus { padding: 1px; border-radius: 20px; background: linear-gradient(135deg, var(--needs), color-mix(in srgb, var(--accent) 60%, var(--needs))); box-shadow: var(--shadow); }
+.focus { padding: 1px; border-radius: 20px; background: linear-gradient(135deg, var(--needs), color-mix(in srgb, var(--highlight) 60%, var(--needs))); box-shadow: var(--shadow); }
 .focus.calm { background: linear-gradient(135deg, var(--resolved-fg), color-mix(in srgb, var(--primary) 50%, var(--resolved-fg))); }
 .focus-main { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; padding: 1.25rem 1.5rem; border-radius: 19px; background: var(--surface); }
 .focus-tiles { display: flex; }
@@ -290,8 +290,8 @@ textarea.field { width: 100%; min-height: 5rem; resize: vertical; }
 @media (min-width: 900px) {
   .auth { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
   .auth-aside { display: flex; flex-direction: column; justify-content: center; gap: 2rem; padding: 4rem; color: var(--on-primary);
-    background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 60%), var(--primary-strong); }
-  :root[data-theme="dark"] .auth-aside, :root[data-theme="navy"] .auth-aside, :root[data-theme="midnight-neon"] .auth-aside { color: var(--text); background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%), var(--surface); border-right: 1px solid var(--border); }
+    background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--highlight) 45%, transparent), transparent 60%), var(--primary-strong); }
+  :root[data-theme="dark"] .auth-aside, :root[data-theme="navy"] .auth-aside, :root[data-theme="midnight-neon"] .auth-aside { color: var(--text); background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--highlight) 30%, transparent), transparent 60%), var(--surface); border-right: 1px solid var(--border); }
   .auth-aside .brand-logo { width: 140px; height: 26px; background: currentColor; }
   .auth-aside h2 { max-width: 20ch; font-size: clamp(2rem, 3.4vw, 2.75rem); line-height: 1.1; font-weight: 700; }
   .auth-aside ul { display: grid; gap: 0.875rem; }
@@ -355,7 +355,7 @@ textarea.field { width: 100%; min-height: 5rem; resize: vertical; }
 .company-list { display: grid; gap: 0.5rem; }
 .company { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); transition: border-color 0.15s, box-shadow 0.15s; }
 .company:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
-.company.is-new { border-color: var(--accent); }
+.company.is-new { border-color: var(--highlight); }
 .company-top { display: flex; align-items: center; }
 .company-top .company-head { flex: 1; width: auto; min-width: 0; }
 .company-head { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 56px; padding: 0.75rem 1rem; background: none; border: 0; text-align: left; }
@@ -387,7 +387,7 @@ textarea.field { width: 100%; min-height: 5rem; resize: vertical; }
 .icon-btn:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); }
 .icon-btn.done { color: var(--resolved-fg); }
 .setup { display: grid; gap: 0.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); }
-.setup.is-new { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface-2)); }
+.setup.is-new { border-color: var(--highlight); background: color-mix(in srgb, var(--highlight) 8%, var(--surface-2)); }
 .setup-title { font-size: 1rem; font-weight: 700; }
 .setup .muted { font-size: 0.875rem; }
 .address { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
@@ -418,8 +418,8 @@ textarea.field { width: 100%; min-height: 5rem; resize: vertical; }
 .loader__stack { display: grid; justify-items: center; gap: 18px; }
 .loader__envelope { width: 110px; height: auto; overflow: visible; }
 
-.env-back   { fill: var(--accent); }
-.env-front  { fill: color-mix(in srgb, var(--accent) 72%, #000); }
+.env-back   { fill: var(--highlight); }
+.env-front  { fill: color-mix(in srgb, var(--highlight) 72%, #000); }
 .env-flap   { fill: var(--primary); transform-box: view-box; transform-origin: 48px 20px;
               animation: flap 2.4s ease-in-out infinite; }
 .env-letter { fill: var(--surface); opacity: 0; animation: letter 2.4s ease-in-out infinite; }

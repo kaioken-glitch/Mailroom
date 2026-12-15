@@ -1,0 +1,57 @@
+/* =====================================================================
+   design.css: the shared foundation of the redesign. Loaded last.
+   Tokens only plus a few global rules. Component styles live in CSS
+   modules next to their components (Arc's convention).
+
+   Principles behind the numbers
+   - 4px grid: every gap is a multiple of 4.
+   - Type scale 1.2 (minor third): 12 / 14 / 16 / 19 / 23 / 28 / 34.
+   - Tight tracking on big type, open tracking on small caps.
+   - Touch targets 44px minimum (Apple HIG, WCAG 2.5.8 asks only 24).
+   - Fitts's law: primary mobile actions sit in the thumb zone.
+   - Hick's law: five tabs at most in the bottom bar.
+   - Doherty threshold: show feedback inside 400ms (skeletons, press state).
+   - One focus ring everywhere, for keyboard only.
+   ===================================================================== */
+
+:root {
+  --sp-1: 0.25rem; --sp-2: 0.5rem; --sp-3: 0.75rem; --sp-4: 1rem;
+  --sp-5: 1.5rem; --sp-6: 2rem; --sp-7: 3rem; --sp-8: 4rem;
+
+  --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.1875rem;
+  --fs-xl: 1.4375rem; --fs-2xl: 1.75rem; --fs-3xl: 2.125rem;
+
+  --tap: 44px;
+  --nav-h: 60px;
+  --sidebar-w: 264px;
+  --content-w: 72rem;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms; --dur: 200ms; --dur-slow: 320ms;
+}
+
+/* One keyboard focus ring. Pointer focus draws nothing. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus { outline: none; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Numbers should not jitter as they change. */
+:where(time, .tnum) { font-variant-numeric: tabular-nums; }
+
+/* Long text breaks like a paragraph, not like a ruler. */
+:where(p) { text-wrap: pretty; }
+
+/* Anchors jump below sticky bars. */
+html { scroll-padding-top: calc(var(--nav-h) + env(safe-area-inset-top)); }
+
+/* Respect the system setting everywhere, including legacy styles. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

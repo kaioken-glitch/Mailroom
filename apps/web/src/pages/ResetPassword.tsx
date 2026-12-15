@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { CircleAlert } from "lucide-react";
+import { Button } from "@/components/arc/button/button";
+import { FormField } from "@/components/arc/form-field/form-field";
 import AuthLayout from "../components/auth/AuthLayout";
+import styles from "../components/auth/auth.module.css";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 
@@ -8,6 +12,7 @@ export default function ResetPassword() {
   const { user, loading } = useAuth();
   const nav = useNavigate();
   const [password, setPassword] = useState("");
+  const [touched, setTouched] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -15,14 +20,18 @@ export default function ResetPassword() {
   if (!user) {
     return (
       <AuthLayout title="Link expired" subtitle="This reset link is no longer valid.">
-        <Link to="/forgot-password" className="btn btn-primary btn-block">Request a new link</Link>
+        <Link to="/forgot-password" className={styles.linkButton}>Request a new link</Link>
       </AuthLayout>
     );
   }
 
+  const passwordError = touched && password.length < 8 ? "Use at least 8 characters" : undefined;
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (password.length < 8) return setError("Use at least 8 characters for your password.");
+    setTouched(true);
+    setError("");
+    if (password.length < 8) return;
     setBusy(true);
     const { error: err } = await supabase.auth.updateUser({ password });
     setBusy(false);
@@ -32,13 +41,15 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout title="Choose a new password">
-      <form className="auth-form" onSubmit={submit}>
-        <label className="form-label">
-          New password
-          <input className="field" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        </label>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Saving" : "Save password"}</button>
+      <form className={styles.form} onSubmit={submit} noValidate>
+        <FormField label="New password" hint="At least 8 characters." error={passwordError}>
+          <input type="password" autoComplete="new-password"
+            value={password} onChange={(e) => setPassword(e.target.value)} onBlur={() => setTouched(true)} />
+        </FormField>
+        {error && <p className={styles.error} role="alert"><CircleAlert size={16} aria-hidden />{error}</p>}
+        <div className={styles.block}>
+          <Button type="submit" size="lg" loading={busy}>{busy ? "Saving" : "Save password"}</Button>
+        </div>
       </form>
     </AuthLayout>
   );

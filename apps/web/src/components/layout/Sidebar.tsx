@@ -1,64 +1,64 @@
 import { NavLink } from "react-router-dom";
 import { Shield } from "lucide-react";
+import { Badge } from "@/components/arc/badge/badge";
 import { useAdmin } from "../../hooks/useAdmin";
-import { useAuth } from "../../hooks/useAuth";
-import { displayName } from "../../lib/user";
-import Avatar from "../ui/Avatar";
+import { navIntent } from "../../lib/prefetch";
+import AccountMenu from "./AccountMenu";
 import Brand from "./Brand";
-import { navItems } from "./navItems";
+import { navItems, type NavItem } from "./navItems";
 import { useCounts } from "./useCounts";
+import styles from "./shell.module.css";
 
-/** Desktop navigation. Hidden below 900px, where BottomNav takes over. Mail folders first, then manage. */
+/** Desktop navigation. Hidden below 1024px, where the tab bar takes over. Mail first, then manage. */
 export default function Sidebar() {
   const { isAdmin } = useAdmin();
-  const { user } = useAuth();
   const counts = useCounts();
-  const name = displayName(user);
 
-  const link = ({ to, label, icon: Icon, count }: (typeof navItems)[number]) => {
+  const link = ({ to, label, icon: Icon, count }: NavItem) => {
     const n = count ? counts[count] : 0;
     return (
-      <NavLink key={to} to={to} end={to === "/"} className="side-link" aria-label={label} title={label}>
+      <NavLink key={to} to={to} end={to === "/"} className={styles.link} {...navIntent(to)}>
         <Icon size={18} aria-hidden />
-        <span className="side-label">{label}</span>
-        {n > 0 && <span className={`count-pill ${count === "needsYou" ? "hot" : ""}`}>{n}</span>}
+        <span className={styles.linkLabel}>{label}</span>
+        {n > 0 && (
+          <Badge size="sm" tone={count === "needsYou" ? "warning" : "neutral"} aria-label={`${n} ${count === "needsYou" ? "need your reply" : ""}`.trim()}>
+            {n}
+          </Badge>
+        )}
       </NavLink>
     );
   };
 
-  const mail = navItems.filter((i) => i.to !== "/companies" && i.to !== "/settings");
-  const manage = navItems.filter((i) => i.to === "/companies" || i.to === "/settings");
-
   return (
-    <aside className="sidebar">
-      <NavLink to="/" className="brand" aria-label="Mailroom home">
-        <Brand />
-      </NavLink>
-
-      <nav className="side-links" aria-label="Main">
-        <p className="side-heading">Mail</p>
-        {mail.map(link)}
-        <p className="side-heading">Manage</p>
-        {manage.map(link)}
-        {isAdmin && (
-          <NavLink to="/admin" className="side-link" aria-label="Admin" title="Admin">
-            <Shield size={18} aria-hidden />
-            <span className="side-label">Admin</span>
-          </NavLink>
-        )}
-      </nav>
-
-      <div className="side-foot">
-        <NavLink to="/status" className="side-status">
-          <span className="live-dot" aria-hidden /> All systems normal
+    <aside className={styles.sidebar}>
+      <div>
+        <NavLink to="/" className={`${styles.brand} ${styles.sidebarBrand}`} aria-label="Mailroom home">
+          <Brand />
         </NavLink>
-        <NavLink to="/settings" className="side-user">
-          <Avatar name={name} size={36} />
-          <span className="side-user-text">
-            <strong>{name}</strong>
-            <small className="muted">{user?.email}</small>
-          </span>
+
+        <nav className={styles.nav} aria-label="Main">
+          <div className={styles.group}>
+            <p className={styles.groupTitle}>Mail</p>
+            {navItems.filter((i) => i.group === "mail").map(link)}
+          </div>
+          <div className={styles.group}>
+            <p className={styles.groupTitle}>Manage</p>
+            {navItems.filter((i) => i.group === "manage").map(link)}
+            {isAdmin && (
+              <NavLink to="/admin" className={styles.link}>
+                <Shield size={18} aria-hidden />
+                <span className={styles.linkLabel}>Admin</span>
+              </NavLink>
+            )}
+          </div>
+        </nav>
+      </div>
+
+      <div className={styles.foot}>
+        <NavLink to="/status" className={styles.status}>
+          <span className={styles.dot} aria-hidden /> All systems normal
         </NavLink>
+        <AccountMenu showName />
       </div>
     </aside>
   );

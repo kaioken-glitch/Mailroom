@@ -26,7 +26,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--accent) 70%, var(--primary)));
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--highlight) 70%, var(--primary)));
   opacity: 0.85;
 }
 .replybox.rb:focus-within {

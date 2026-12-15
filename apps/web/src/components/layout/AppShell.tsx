@@ -3,10 +3,12 @@ import BottomNav from "./BottomNav";
 import Sidebar from "./Sidebar";
 import TopNav from "./TopNav";
 import VibeSheet from "./VibeSheet";
+import styles from "./shell.module.css";
 
 export default function AppShell() {
   return (
-    <div className="app">
+    <div className={styles.shell}>
+      {/* Kept for the Liquid Glass theme, which refracts through this filter. */}
       <svg className="glass-filter-defs" aria-hidden="true" focusable="false">
         <filter id="mailroom-liquid-glass-distortion" x="-15%" y="-15%" width="130%" height="130%">
           <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="5" result="noise" />
@@ -15,7 +17,7 @@ export default function AppShell() {
         </filter>
       </svg>
       <a
-        className="skip"
+        className={styles.skip}
         href="#main"
         onClick={(e) => {
           e.preventDefault();
@@ -25,9 +27,9 @@ export default function AppShell() {
         Skip to content
       </a>
       <Sidebar />
-      <div className="app-col">
+      <div className={styles.col}>
         <TopNav />
-        <main id="main" tabIndex={-1} className="container">
+        <main id="main" tabIndex={-1} className={styles.main}>
           <Outlet />
         </main>
       </div>

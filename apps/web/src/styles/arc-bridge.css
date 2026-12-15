@@ -1,0 +1,57 @@
+/* =====================================================================
+   arc-bridge.css
+   Connects Arc's semantic tokens to Mailroom's theme tokens, so every Arc
+   component (button, badge, switch, form field, segmented control...) picks
+   up whichever of the 12 themes is active, with no per-theme work.
+
+   Import order in main.tsx matters:
+     1. Arc foundation.css   (its defaults, lowest priority)
+     2. Mailroom styles      (tokens.css and the theme files)
+     3. this file            (maps Arc names onto Mailroom values)
+
+   `html:root[data-theme]` out-ranks Arc's own `:root[data-theme="dark"]`
+   block, so Arc's dark defaults never leak into a Mailroom theme.
+
+   Arc's --accent means "selected / progress". Mailroom's old --accent meant
+   "highlight" (stamp red, violet). That one is now --highlight everywhere.
+   ===================================================================== */
+
+html:root[data-theme],
+html:root:not([data-theme]) {
+  /* surfaces */
+  --background: var(--bg);
+  --surface-raised: var(--surface);
+  --surface-muted: var(--surface-2);
+
+  /* text */
+  --foreground: var(--text);
+  --text-secondary: var(--muted);
+  --text-muted: color-mix(in srgb, var(--muted) 86%, var(--surface));
+
+  /* lines */
+  --border-subtle: color-mix(in srgb, var(--border) 55%, transparent);
+  --border-strong: color-mix(in srgb, var(--text) 28%, var(--border));
+
+  /* selection and progress follow the theme's primary */
+  --accent: var(--primary);
+  --accent-strong: var(--primary-strong);
+  --accent-subtle: color-mix(in srgb, var(--primary) 13%, transparent);
+  --on-accent: var(--on-primary);
+
+  /* status roles reuse the badge colours Mailroom already tuned per theme */
+  --success: var(--resolved-fg);
+  --warning: var(--open-fg);
+  --info: var(--update-fg);
+
+  /* shape: concentric radii, derived from each theme's own --radius,
+     so print themes stay square and the clean themes stay round */
+  --radius-control: calc(var(--radius, 14px) * 0.85);
+  --radius-panel: calc(var(--radius, 14px) * 1.3);
+  --radius-surface: calc(var(--radius, 14px) * 1.75);
+
+  /* type */
+  --font-body: var(--font);
+
+  /* only layers that float above content get a shadow */
+  --shadow-floating: 0 12px 32px rgb(0 0 0 / 0.22), 0 0 0 1px var(--border-subtle);
+}

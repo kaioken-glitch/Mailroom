@@ -298,7 +298,7 @@
 :root[data-style="print"] .desk::before { content: ""; position: absolute; inset: 0 0 auto; height: 9px; background: var(--stripe); }
 :root[data-style="print"] .desk-main h1 { font-weight: 650; letter-spacing: -0.02em; }
 :root[data-style="print"] .desk-stub { border-color: var(--ink); }
-:root[data-style="print"] .desk-stub-label { font-family: var(--label-font); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+:root[data-style="print"] .desk-stub-label { font-family: var(--label-font); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--highlight); }
 :root[data-style="print"] .desk-stub-addr { background: var(--surface-2); border: 2px solid var(--ink); border-radius: 3px; }
 
 /* filter tiles = pigeonholes */
@@ -307,7 +307,7 @@
 :root[data-style="print"] .bin-ico { margin: 3px; border-radius: 2px; outline: 2px dashed var(--ink); outline-offset: 2px; }
 :root[data-style="print"] .bin strong { font-size: 1.875rem; }
 :root[data-style="print"] .bin-label { font-family: var(--label-font); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); }
-:root[data-style="print"] .bin[aria-selected="true"] { background: var(--surface-2); border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+:root[data-style="print"] .bin[aria-selected="true"] { background: var(--surface-2); border-color: var(--ink); box-shadow: 3px 3px 0 var(--highlight); }
 
 /* mail = envelopes: airmail edge, tracking number, stamped status */
 :root[data-style="print"] .mail-group { padding-bottom: 0.375rem; border-bottom: 2px solid var(--ink); font-family: var(--font-display); font-size: 1.25rem; font-weight: 650; }
@@ -325,12 +325,12 @@
 :root[data-style="print"] .mail-tags { border-top: 1px dashed var(--border); padding-top: 0.5rem; }
 :root[data-style="print"] .mail-tags .ref { margin-left: auto; font-size: 0.75rem; }
 :root[data-style="print"] .mail-chip { border: 1.5px solid currentColor; border-radius: 3px; background: transparent; font-family: var(--label-font); letter-spacing: 0.05em; text-transform: uppercase; }
-:root[data-style="print"] .mail-chip.need { color: var(--accent); transform: rotate(-2deg); }
+:root[data-style="print"] .mail-chip.need { color: var(--highlight); transform: rotate(-2deg); }
 @media (hover: none) { :root[data-style="print"] .mail-row:hover { transform: none; box-shadow: var(--hard); } }
 
 /* search, tabs, empty and footnote */
 :root[data-style="print"] .mail-search { border: 2px solid var(--ink); border-radius: 4px; }
-:root[data-style="print"] .mail-search:focus-within { border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+:root[data-style="print"] .mail-search:focus-within { border-color: var(--ink); box-shadow: 3px 3px 0 var(--highlight); }
 :root[data-style="print"] .mail-search-clear { border-radius: 2px; }
 :root[data-style="print"] .tabs.mail-tabs { gap: 4px; border-bottom: 2px solid var(--ink); }
 :root[data-style="print"] .mail-tabs .tab { border: 2px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; margin-bottom: 0; font-family: var(--label-font); }
@@ -342,7 +342,7 @@
 
 /* ticket page = a letter */
 :root[data-style="print"] :is(.ticket-status-panel, .ticket-details-card, .ticket-next-step, .mail-msg, .setup) { border: 2px solid var(--ink); border-radius: 4px; box-shadow: var(--hard); }
-:root[data-style="print"] .mail-msg.is-you { background: var(--surface-2); box-shadow: 3px 3px 0 var(--accent); }
+:root[data-style="print"] .mail-msg.is-you { background: var(--surface-2); box-shadow: 3px 3px 0 var(--highlight); }
 :root[data-style="print"] .mail-msg-head { border-bottom: 1px dashed var(--ink); }
 :root[data-style="print"] .back { border: 2px solid var(--ink); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); font-family: var(--label-font); }
 
@@ -539,7 +539,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--accent) 70%, var(--primary)));
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--highlight) 70%, var(--primary)));
   opacity: 0.85;
 }
 .replybox.rb:focus-within {
@@ -694,7 +694,7 @@ textarea.rb-text.field::placeholder { color: color-mix(in srgb, var(--muted) 72%
 }
 :root:root .replybox.composer::before {
   content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; z-index: 1;
-  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--accent) 70%, var(--primary)));
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--highlight) 70%, var(--primary)));
   opacity: 0.85;
 }
 :root:root form.replybox.composer:focus-within {

@@ -1,0 +1,23 @@
+/* Page header + toolbar used by every list page. */
+.header {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: var(--sp-4) var(--sp-5);
+}
+.titles { display: grid; gap: var(--sp-1); min-width: 0; flex: 1 1 20rem; }
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(var(--fs-2xl), 1.35rem + 1.4vw, var(--fs-3xl));
+  font-weight: 650; line-height: 1.12; letter-spacing: -0.028em;
+  color: var(--foreground);
+}
+.description { margin: 0; max-width: 60ch; font-size: var(--fs-md); line-height: 1.5; color: var(--text-secondary); }
+.actions { display: flex; align-items: center; gap: var(--sp-3); flex-shrink: 0; }
+
+.toolbar { display: grid; gap: var(--sp-3); }
+@media (min-width: 720px) {
+  .toolbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4); }
+}
+
+/* Vertical rhythm of a list page: header, toolbar, list. */
+.stack { display: grid; gap: var(--sp-5); }

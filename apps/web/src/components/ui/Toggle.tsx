@@ -1,19 +1,12 @@
+import { Switch } from "@/components/arc/switch/switch";
+
 interface Props {
   checked: boolean;
   onChange: (value: boolean) => void;
   label: string;
 }
 
+/** Same props as before; now Arc's Switch (thumb stretches on press, full keyboard support). */
 export default function Toggle({ checked, onChange, label }: Props) {
-  return (
-    <button
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      className={`toggle ${checked ? "on" : ""}`}
-      onClick={() => onChange(!checked)}
-    >
-      <span />
-    </button>
-  );
+  return <Switch aria-label={label} checked={checked} onCheckedChange={onChange} />;
 }
