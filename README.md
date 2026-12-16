@@ -9,10 +9,6 @@
 
 <p><strong>Company mail and support tickets, kept out of your personal inbox.</strong></p>
 
-### Give your inbox some room.
-
-**Company mail and support tickets, kept out of your personal inbox.**
-
 <br>
 
 [![Latest release](https://img.shields.io/github/v/release/kaioken-glitch/Mailroom?style=for-the-badge&color=1f8fbf&label=release)](https://github.com/kaioken-glitch/Mailroom/releases/latest)
