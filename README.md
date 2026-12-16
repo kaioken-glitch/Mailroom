@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web/public/logo.svg" alt="Mailroom" width="96" height="96">
+<img src="apps/web/public/logo.svg" alt="Mailroom" width="96" height="96">
 
 # Mailroom
 
