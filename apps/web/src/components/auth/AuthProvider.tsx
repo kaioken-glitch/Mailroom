@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { AuthContext } from "../../lib/authContext";
+import { rememberSession } from "../../lib/accounts";
 import { queryClient } from "../../lib/queryClient";
 import { supabase } from "../../lib/supabase";
 
@@ -16,6 +17,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       const id = s?.user.id ?? null;
       if (lastUserId.current !== undefined && lastUserId.current !== id) queryClient.clear();
       lastUserId.current = id;
+      // Keep this account's sign-in saved (and its rotated tokens current) for the account switcher.
+      if (s) void rememberSession(s);
     };
 
     supabase.auth.getSession().then(({ data }) => {

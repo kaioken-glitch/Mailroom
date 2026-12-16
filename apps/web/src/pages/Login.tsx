@@ -8,13 +8,15 @@ import GoogleButton from "../components/auth/GoogleButton";
 import styles from "../components/auth/auth.module.css";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
+import { switchAccount } from "../lib/accounts";
 
 const EMAIL = /^\S+@\S+\.\S+$/;
 
 export default function Login() {
   const { user } = useAuth();
   const nav = useNavigate();
-  const state = useLocation().state as { from?: string; email?: string } | null;
+  const state = useLocation().state as { from?: string; email?: string; addAccount?: boolean; returnTo?: string } | null;
+  const adding = !!state?.addAccount;
   const from = state?.from ?? "/";
   // Fill in what we already know
   const [email, setEmail] = useState(state?.email ?? "");
@@ -23,7 +25,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to={from} replace />;
+  if (user && !adding) return <Navigate to={from} replace />;
 
   const emailError = touched.email && !EMAIL.test(email) ? "Enter a valid email address" : undefined;
   const passwordError = touched.password && !password ? "Enter your password" : undefined;
@@ -45,7 +47,7 @@ export default function Login() {
   };
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Sign in to your Mailroom.">
+    <AuthLayout title={adding ? "Add an account" : "Welcome back"} subtitle={adding ? "Sign in to another Mailroom account. Your other accounts stay signed in." : "Sign in to your Mailroom."}>
       <GoogleButton label="Sign in with Google" />
       <p className={styles.divider}>or</p>
       <form className={styles.form} onSubmit={submit} noValidate>
@@ -71,6 +73,20 @@ export default function Login() {
           <Button type="submit" size="lg" loading={busy}>{busy ? "Signing in" : "Sign in"}</Button>
         </div>
       </form>
+      {adding && (
+        <p className={styles.foot}>
+          <button
+            type="button"
+            className={styles.forgot}
+            onClick={async () => {
+              if (state?.returnTo) await switchAccount(state.returnTo).catch(() => undefined);
+              nav("/", { replace: true });
+            }}
+          >
+            Cancel and go back
+          </button>
+        </p>
+      )}
       <p className={styles.foot}>
         New to Mailroom? <Link to="/signup">Create an account</Link>
       </p>

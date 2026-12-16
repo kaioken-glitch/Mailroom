@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Check, Copy, LogOut } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Check, Copy, LogOut, UserPlus } from "lucide-react";
 import { ActionSwap } from "@/components/arc/action-swap/action-swap";
 import { HoldToConfirm } from "@/components/arc/hold-to-confirm/hold-to-confirm";
 import { copyText } from "../lib/clipboard";
 import SettingRow from "../components/settings/SettingsRow";
 import SettingsSection from "../components/settings/SettingsSection";
-import Avatar from "../components/ui/Avatar";
+import AccountList from "../components/account/AccountList";
+import ProfileHeader from "../components/settings/ProfileHeader";
 import Select from "../components/ui/Select";
 import Toggle from "../components/ui/Toggle";
 import { useAdmin } from "../hooks/useAdmin";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import { useProfile } from "../hooks/useProfile";
-import { appAddress } from "../lib/user";
+import { useAccounts } from "../hooks/useAccounts";
+import { forgetAccount, leaveForAddAccount, switchAccount } from "../lib/accounts";
+import { appAddress, displayName } from "../lib/user";
 import TemplatesEditor from "../components/settings/TemplatesEditor"
 import ThemePicker from "../components/settings/ThemePicker";
 import EmailPreferences from "../components/settings/EmailPreferences";
@@ -44,7 +47,7 @@ function choice<T extends string | number>(
 }
 
 const sectionGroups: { label: string; items: [string, string][] }[] = [
-  { label: "My account", items: [["address", "Your address"], ["security", "Security safety net"], ["privacy", "Privacy"], ["data", "Data & account"]] },
+  { label: "My account", items: [["address", "Your address"], ["accounts", "Accounts"], ["security", "Security safety net"], ["privacy", "Privacy"], ["data", "Data & account"]] },
   { label: "Mail", items: [["notifications", "Notifications"], ["emails", "Emails from Mailroom"], ["tickets", "Tickets"], ["promotions", "Newsletters & Promotions"]] },
   { label: "Writing", items: [["replies", "Replies"], ["templates", "Reply templates"]] },
   { label: "Preferences", items: [["appearance", "Appearance"]] },
@@ -55,6 +58,18 @@ export default function SettingsPage() {
   const { username } = useProfile();
   const { isAdmin } = useAdmin();
   const address = appAddress(username);
+  const nav = useNavigate();
+  const { accounts, activeId } = useAccounts();
+  const [accountError, setAccountError] = useState("");
+  const addAccount = async () => {
+    if (!user) return;
+    nav("/login", { state: { addAccount: true, returnTo: user.id } });
+    await leaveForAddAccount();
+  };
+  const switchTo = (id: string) => {
+    setAccountError("");
+    switchAccount(id).then(() => nav("/")).catch((e: Error) => setAccountError(e.message));
+  };
   const [s, setS] = useState<Settings>(loadSettings);
 
   // The account menu can change the theme from any page; pick that up so the next edit here does not undo it.
@@ -93,16 +108,15 @@ export default function SettingsPage() {
 
   return (
     <div className="page">
-      <header className="pg-identity">
-        <Avatar name={s.name.trim() || user?.email || "You"} size={64} />
-        <div className="pg-identity-text">
-          <h1>{s.name.trim() || "Settings"}</h1>
-          <p className="muted">{address ?? user?.email}</p>
-        </div>
-        <button className="btn btn-ghost" onClick={() => update(defaults)}>
-          Reset to defaults
-        </button>
-      </header>
+      {user && (
+        <ProfileHeader
+          id={user.id}
+          name={s.name.trim() || displayName(user)}
+          email={user.email ?? ""}
+          address={address}
+          onEdit={() => document.querySelector<HTMLInputElement>('input[aria-label="Your name"]')?.focus()}
+        />
+      )}
 
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Settings sections">
@@ -144,6 +158,16 @@ export default function SettingsPage() {
             <SettingRow title="Your name" hint="Shown on replies and in greetings">
               <input className="field" value={s.name} onChange={(e) => set("name", e.target.value)} aria-label="Your name" />
             </SettingRow>
+          </SettingsSection>
+
+          <SettingsSection id="accounts" title="Accounts" blurb="Use more than one Mailroom account on this device and switch without signing out.">
+            <AccountList accounts={accounts} activeId={activeId} onSwitch={(id) => id !== activeId && switchTo(id)} onRemove={(id) => void forgetAccount(id)} />
+            <SettingRow title="Add another account" hint="Sign in to a different Mailroom account. This one stays signed in.">
+              <button className="btn btn-ghost" onClick={() => void addAccount()}>
+                <UserPlus size={16} aria-hidden /> Add account
+              </button>
+            </SettingRow>
+            {accountError && <p className="composer-error" role="alert" style={{ padding: "0 1.25rem 1rem" }}>{accountError}</p>}
           </SettingsSection>
 
           <SettingsSection
@@ -289,6 +313,9 @@ export default function SettingsPage() {
                   { id: "gone", label: "Signed out", tone: "success" },
                 ]}
               />
+            </SettingRow>
+            <SettingRow title="Reset settings" hint="Puts every setting on this page back to its default">
+              <button className="btn btn-ghost" onClick={() => update(defaults)}>Reset to defaults</button>
             </SettingRow>
             <SettingRow title="Delete account" hint="Removes your address and all stored messages">
               <HoldToConfirm tone="danger" label="Hold to delete account" confirmedLabel="Deleted" duration={1800} disabled onConfirm={() => undefined} />
