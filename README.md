@@ -1,6 +1,13 @@
 <div align="center">
 
-<img src="apps/web/public/logo.svg" alt="Mailroom" width="200" height="150">
+
+<img src="apps/web/public/logo.svg" alt="Mailroom" width="180" height="180">
+
+<h3><em>Mailroom</em></h3>
+
+<h3>Give your inbox some room.</h3>
+
+<p><strong>Company mail and support tickets, kept out of your personal inbox.</strong></p>
 
 ### Give your inbox some room.
 
