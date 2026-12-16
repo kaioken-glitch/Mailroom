@@ -38,3 +38,25 @@
     border-top: 1px solid var(--border); background: var(--bg);
   }
 }
+
+/* ---------- Ticket page: every grid in the chain must be able to shrink ----------
+   .ticket is a grid with no column template, so its one implicit "auto" column grew to the
+   min-content of the widest email (or title) and pushed the whole page past the screen edge.
+   :root:root beats the older rules in styles.css, native.css and modern.css (including the
+   `.app .conversation-panel { overflow: visible }` rule that switched off the old clip guard). */
+:root:root .ticket {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  max-width: min(70rem, 100%);
+}
+:root:root :is(.ticket-layout, .ticket-main, .thread, .ticket-head, .ticket-title, .conversation-panel) {
+  min-width: 0;
+  max-width: 100%;
+}
+:root:root :is(.ticket-layout, .ticket-main, .thread) { grid-template-columns: minmax(0, 1fr); }
+
+/* Messages: the card, its body and the email inside can never be wider than the column. */
+:root:root :is(.mail-msg, .mail-msg-body, .mail-msg .email-body) { min-width: 0; max-width: 100%; }
+:root:root .mail-msg-body { overflow-x: clip; overflow-clip-margin: 4px; }
+:root:root .mail-msg .email-body { overflow-x: auto; overscroll-behavior-x: contain; }
