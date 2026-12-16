@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AtSign, MailX, Send, Slash } from "lucide-react";
+import { ArrowUp, AtSign, MailX, Slash } from "lucide-react";
 import { allTemplates, compose, placeholders, split, type ReplyContext, type ReplyTemplate } from "../../lib/replies";
 import { loadSettings } from "../../lib/settings";
 import { SUPPORT_GROUPS, supportTemplates } from "../../lib/supportDesk";
@@ -161,7 +161,7 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
   };
 
   return (
-    <section className="replybox rb mc" aria-label="Write a reply">
+    <section className="replybox rb" aria-label="Write a reply">
       <header className="rb-head">
         <p className="rb-title" title={to ?? undefined}>
           Reply to <strong>{ctx.company}</strong>
@@ -177,67 +177,74 @@ export default function ReplyBox({ ctx, onSend, blocked, to, seed }: Props) {
         </button>
       </header>
 
-      <div className="mc-surface">
-        {showCopies && (
-          <div className="mc-copies">
-            <label className="mc-row">
-              <span>Cc</span>
-              <input type="text" inputMode="email" autoComplete="off" value={cc} onChange={(e) => setCc(e.target.value)} placeholder="name@example.com" />
-            </label>
-            <label className="mc-row">
-              <span>Bcc</span>
-              <input type="text" inputMode="email" autoComplete="off" value={bcc} onChange={(e) => setBcc(e.target.value)} />
-            </label>
-            {copyProblem && (
-              <p className="form-hint mc-row-note" role="status">
-                {copyProblem}
-              </p>
-            )}
-          </div>
-        )}
-        <div className="mc-bar">
-          {open && (
-            <ul className="mc-menu" role="listbox" id="mc-menu" aria-label="Reply templates">
-              {commands.map((c, i) => (
-                <li key={c.t.id} role="presentation">
-                  {c.group !== commands[i - 1]?.group && <p className="mc-group">{c.group}</p>}
-                  <button
-                    type="button"
-                    role="option"
-                    id={`mc-cmd-${i}`}
-                    tabIndex={-1}
-                    aria-selected={i === current}
-                    onMouseEnter={() => setActive(i)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => choose(c.t)}
-                  >
-                    <b>{c.t.label}</b>
-                    <span>{c.t.body}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+      {showCopies && (
+        <div className="rb-copies">
+          <label className="rb-copy-row">
+            <span>Cc</span>
+            <input type="text" inputMode="email" autoComplete="off" value={cc} onChange={(e) => setCc(e.target.value)} placeholder="name@example.com" />
+          </label>
+          <label className="rb-copy-row">
+            <span>Bcc</span>
+            <input type="text" inputMode="email" autoComplete="off" value={bcc} onChange={(e) => setBcc(e.target.value)} />
+          </label>
+          {copyProblem && (
+            <p className="form-hint rb-copy-note" role="status">
+              {copyProblem}
+            </p>
           )}
-          <button type="button" className="mc-btn" aria-label="Reply templates" aria-expanded={open} onClick={() => { setMenu(!open); box.current?.focus(); }}>
-            <Slash size={16} aria-hidden />
-          </button>
-          <textarea
-            ref={box}
-            className="mc-text"
-            rows={1}
-            value={text}
-            placeholder={`Message ${ctx.company}, or type / for templates`}
-            aria-label="Write a reply"
-            aria-controls="mc-menu"
-            aria-activedescendant={open ? `mc-cmd-${current}` : undefined}
-            onChange={(e) => { setText(e.target.value); setActive(0); setMenu(false); }}
-            onKeyDown={onKeyDown}
-            onBlur={() => setMenu(false)}
-          />
-          <button type="button" className="mc-btn mc-send" onClick={submit} disabled={!canSend} aria-label="Send" title={`Send (${isMac ? "⌘" : "Ctrl"} + Enter)`}>
-            <Send size={16} aria-hidden />
-          </button>
         </div>
+      )}
+
+      <div className="rb-composer">
+        {open && (
+          <ul className="rb-menu" role="listbox" id="rb-menu" aria-label="Reply templates">
+            {commands.map((c, i) => (
+              <li key={c.t.id} role="presentation">
+                {c.group !== commands[i - 1]?.group && <p className="rb-group">{c.group}</p>}
+                <button
+                  type="button"
+                  role="option"
+                  id={`mc-cmd-${i}`}
+                  tabIndex={-1}
+                  aria-selected={i === current}
+                  onMouseEnter={() => setActive(i)}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => choose(c.t)}
+                >
+                  <b>{c.t.label}</b>
+                  <span>{c.t.body}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          className={`rb-icon ${open ? "on" : ""}`}
+          aria-label="Reply templates"
+          aria-expanded={open}
+          title="Reply templates"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => { setMenu(!open); box.current?.focus(); }}
+        >
+          <Slash size={18} aria-hidden />
+        </button>
+        <textarea
+          ref={box}
+          className="rb-input"
+          rows={1}
+          value={text}
+          placeholder={`Reply to ${ctx.company}`}
+          aria-label="Write a reply"
+          aria-controls="rb-menu"
+          aria-activedescendant={open ? `mc-cmd-${current}` : undefined}
+          onChange={(e) => { setText(e.target.value); setActive(0); setMenu(false); }}
+          onKeyDown={onKeyDown}
+          onBlur={() => setMenu(false)}
+        />
+        <button type="button" className="rb-send" onClick={submit} disabled={!canSend} aria-label="Send" title={`Send (${isMac ? "⌘" : "Ctrl"} + Enter)`}>
+          <ArrowUp size={18} strokeWidth={2.4} aria-hidden />
+        </button>
       </div>
 
       {blanks.length > 0 && (
