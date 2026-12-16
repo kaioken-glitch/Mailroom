@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Copy, LogOut, UserPlus } from "lucide-react";
 import { ActionSwap } from "@/components/arc/action-swap/action-swap";
-import { HoldToConfirm } from "@/components/arc/hold-to-confirm/hold-to-confirm";
 import { copyText } from "../lib/clipboard";
 import SettingRow from "../components/settings/SettingsRow";
 import SettingsSection from "../components/settings/SettingsSection";
@@ -318,7 +317,7 @@ export default function SettingsPage() {
               <button className="btn btn-ghost" onClick={() => update(defaults)}>Reset to defaults</button>
             </SettingRow>
             <SettingRow title="Delete account" hint="Removes your address and all stored messages">
-              <HoldToConfirm tone="danger" label="Hold to delete account" confirmedLabel="Deleted" duration={1800} disabled onConfirm={() => undefined} />
+              <span className="muted">Not available in the app yet</span>
             </SettingRow>
           </SettingsSection>
         </div>

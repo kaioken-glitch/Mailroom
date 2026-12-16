@@ -85,3 +85,10 @@
 @keyframes dock-in {
   from { opacity: 0; transform: translateY(14px) scale(0.98); }
 }
+
+/* Facelift */
+.pill { background: color-mix(in srgb, var(--surface) 76%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); border: 0.5px solid color-mix(in srgb, var(--text) 16%, transparent); box-shadow: inset 0 1px 0 var(--hl), 0 14px 36px -14px rgb(0 0 0 / .4); }
+.item { height: 2.75rem; transition-timing-function: var(--mr-ease); }
+@media (prefers-reduced-transparency: reduce) { .pill { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+:global(:root[data-contrast="more"]) .pill { background: var(--surface); border-color: var(--text); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pill { background: var(--surface); } }

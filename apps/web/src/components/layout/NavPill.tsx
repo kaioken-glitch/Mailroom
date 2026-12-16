@@ -113,7 +113,6 @@ export default function NavPill() {
         <span className={styles.sep} aria-hidden />
         <div className={styles.account}>
           <AccountMenu />
-          <span className={styles.status} role="img" aria-label="All systems normal" title="All systems normal" />
         </div>
       </div>
     </nav>
