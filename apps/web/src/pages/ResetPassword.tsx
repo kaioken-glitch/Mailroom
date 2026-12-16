@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { FormField } from "@/components/arc/form-field/form-field";
+import PasswordStrength from "../components/ui/PasswordStrength";
 import AuthLayout from "../components/auth/AuthLayout";
 import styles from "../components/auth/auth.module.css";
 import { useAuth } from "../hooks/useAuth";
@@ -42,10 +43,11 @@ export default function ResetPassword() {
   return (
     <AuthLayout title="Choose a new password">
       <form className={styles.form} onSubmit={submit} noValidate>
-        <FormField label="New password" hint="At least 8 characters." error={passwordError}>
+        <FormField label="New password" error={passwordError}>
           <input type="password" autoComplete="new-password"
             value={password} onChange={(e) => setPassword(e.target.value)} onBlur={() => setTouched(true)} />
         </FormField>
+        <PasswordStrength password={password} />
         {error && <p className={styles.error} role="alert"><CircleAlert size={16} aria-hidden />{error}</p>}
         <div className={styles.block}>
           <Button type="submit" size="lg" loading={busy}>{busy ? "Saving" : "Save password"}</Button>

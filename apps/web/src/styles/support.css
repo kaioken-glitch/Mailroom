@@ -13,7 +13,6 @@
     radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--highlight) 12%, transparent), transparent 70%),
     radial-gradient(55% 80% at 0% 100%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%);
 }
-:root[data-style="print"] .desk::after { display: none; }
 .desk-main { padding-right: 3.25rem; }
 @media (min-width: 720px) { .desk-main { padding-right: 0; } }
 

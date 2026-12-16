@@ -19,6 +19,17 @@
      midnight-neon   dark violet, cyan accent    Inter
    Print-style themes also get data-style="print" (see Themes.css). */
 
+/* ---------- One design. Structure is the same in every theme; a theme only changes colour. ---------- */
+:root {
+  --radius: 14px; --radius-sm: 10px; --radius-lg: 20px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --label-font: var(--font);
+  --shadow-light: 0 1px 2px rgb(15 27 51 / 0.06), 0 6px 18px rgb(15 27 51 / 0.07);
+  --shadow-light-lift: 0 2px 4px rgb(15 27 51 / 0.07), 0 18px 34px -12px rgb(15 27 51 / 0.2);
+  --shadow: var(--shadow-light); --shadow-lift: var(--shadow-light-lift); --hl: rgb(255 255 255 / 0.85);
+}
+
 /* ---------- Light (default, and "system" when the OS is light) ---------- */
 :root {
   color-scheme: light;
@@ -31,16 +42,12 @@
   --resolved-fg: #1b7a45; --resolved-bg: #d8f2e2;
   --forwarded-fg: #8a2f7a; --forwarded-bg: #fbe4f6;
   --tile-l: 0.5;
-  --shadow: 0 1px 2px rgb(15 27 51 / 0.06), 0 6px 18px rgb(15 27 51 / 0.07);
-  --radius: 14px;
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
-  --label-font: var(--font);
 }
 
 /* ---------- Dark ---------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --shadow: none; --shadow-lift: none; --hl: rgb(255 255 255 / 0.05);
   --bg: #0a0f1f; --surface: #121a2f; --surface-2: #1a2440; --border: #2a3657;
   --text: #e9eefa; --muted: #9aa9c6;
   --primary: #7c9bff; --primary-strong: #a2b8ff; --on-primary: #0a1233;
@@ -50,15 +57,13 @@
   --resolved-fg: #7fdca3; --resolved-bg: #11301f;
   --forwarded-fg: #f0a4e0; --forwarded-bg: #351533;
   --tile-l: 0.56;
-  --shadow: none;
-  --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Manrope", system-ui, sans-serif;
 }
 
 /* ---------- Navy & Gold (default): deep navy surfaces, gold primary, warm white text.
    Text 13-16:1, muted 7-9:1, gold button text 9.9:1. Checked by scripts/check-contrast.mjs. ---------- */
 :root[data-theme="navy"] {
   color-scheme: dark;
+  --shadow: none; --shadow-lift: none; --hl: rgb(255 255 255 / 0.05);
   --bg: #0b1226; --surface: #121b36; --surface-2: #1a2547; --border: #2b3963;
   --text: #f4efe2; --muted: #a9b3cc;
   --primary: #e6b84d; --primary-strong: #f2cc72; --on-primary: #1b1400;
@@ -68,16 +73,13 @@
   --resolved-fg: #7fdca3; --resolved-bg: #11301f;
   --forwarded-fg: #f0a4e0; --forwarded-bg: #351533;
   --tile-l: 0.56;
-  --shadow: none;
-  --radius: 14px;
-  --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Manrope", system-ui, sans-serif;
 }
 
 /* ---------- System: follow the OS unless a theme is forced ---------- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
+  --shadow: none; --shadow-lift: none; --hl: rgb(255 255 255 / 0.05);
     --bg: #0a0f1f; --surface: #121a2f; --surface-2: #1a2440; --border: #2a3657;
     --text: #e9eefa; --muted: #9aa9c6;
     --primary: #7c9bff; --primary-strong: #a2b8ff; --on-primary: #0a1233;
@@ -87,9 +89,6 @@
     --resolved-fg: #7fdca3; --resolved-bg: #11301f;
     --forwarded-fg: #f0a4e0; --forwarded-bg: #351533;
     --tile-l: 0.56;
-    --shadow: none;
-    --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-display: "Manrope", system-ui, sans-serif;
   }
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -106,14 +105,6 @@
   --resolved-fg: #2f6b3a; --resolved-bg: #dcebd8;
   --forwarded-fg: #6a3d86; --forwarded-bg: #eee1f3;
   --tile-l: 0.46;
-  --radius: 6px;
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Newsreader", "Source Serif 4", Georgia, serif;
-  --label-font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --ink: #16213a;
-  --rail-bg: #16213a; --rail-fg: #f6edd9; --rail-muted: #b9c2d8; --rail-hover: rgb(255 255 255 / 0.09);
-  --rail-active-bg: #f6edd9; --rail-active-fg: #16213a;
-  --stripe: repeating-linear-gradient(-45deg, #b4372b 0 9px, #fffaf0 9px 18px, #1f3a63 18px 27px, #fffaf0 27px 36px);
 }
 
 /* ---------- Blueprint: print style in blue (light-blue desk, white paper) ---------- */
@@ -128,14 +119,6 @@
   --resolved-fg: #14633a; --resolved-bg: #d3f0df;
   --forwarded-fg: #6b2d8f; --forwarded-bg: #efe0f8;
   --tile-l: 0.48;
-  --radius: 6px;
-  --font: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Lexend", system-ui, sans-serif;
-  --label-font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --ink: #0a1f4d;
-  --rail-bg: #0b3aa8; --rail-fg: #ffffff; --rail-muted: #c9d9ff; --rail-hover: rgb(255 255 255 / 0.12);
-  --rail-active-bg: #ffffff; --rail-active-fg: #0a1f4d;
-  --stripe: repeating-linear-gradient(-45deg, #0b4fd6 0 9px, #ffffff 9px 18px, #c2410c 18px 27px, #ffffff 27px 36px);
 }
 
 /* ---------- Daylight: print style, maximum legibility (black ink, white paper) ---------- */
@@ -150,14 +133,6 @@
   --resolved-fg: #0f5a31; --resolved-bg: #cdeedb;
   --forwarded-fg: #6a1f86; --forwarded-bg: #f0dcf8;
   --tile-l: 0.42;
-  --radius: 6px;
-  --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --label-font: var(--font);
-  --ink: #121212;
-  --rail-bg: #ffffff; --rail-fg: #121212; --rail-muted: #444440; --rail-hover: #ebebe4;
-  --rail-active-bg: #121212; --rail-active-fg: #ffffff;
-  --stripe: repeating-linear-gradient(-45deg, #121212 0 9px, #ffffff 9px 18px, #f5a300 18px 27px, #ffffff 27px 36px);
 }
 
 /* ---------- macOS: cool system surfaces ---------- */
@@ -172,10 +147,6 @@
   --resolved-fg: #237247; --resolved-bg: #dff3e7;
   --forwarded-fg: #813d7b; --forwarded-bg: #f5e4f2;
   --tile-l: 0.5;
-  --shadow: 0 8px 28px rgb(34 49 73 / 0.10);
-  --radius: 16px;
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
 }
 
 /* ---------- Windows: Fluent system surfaces ---------- */
@@ -190,10 +161,6 @@
   --resolved-fg: #237247; --resolved-bg: #dff3e7;
   --forwarded-fg: #813d7b; --forwarded-bg: #f5e4f2;
   --tile-l: 0.5;
-  --shadow: 0 2px 6px rgb(32 43 60 / 0.08), 0 8px 24px rgb(32 43 60 / 0.05);
-  --radius: 10px;
-  --font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
 }
 
 /* ===== New palettes (from the figma.tutors series) ===== */
@@ -212,10 +179,6 @@
   --on-primary: #FFFFFF;
   --highlight: #5AC8FA;         /* my pick: Apple's system cyan, not in the slide */
   --tile-l: 0.5;
-  --radius: 18px;
-  --shadow: 0 1px 2px rgb(15 23 42 / .05), 0 14px 30px -12px rgb(0 0 0 / .16);
-  --shadow-lift: 0 2px 4px rgb(15 23 42 / .06), 0 22px 40px -14px rgb(0 0 0 / .22);
-  --hl: rgb(255 255 255 / .85);
 }
 
 /* Ocean Breeze */
@@ -232,10 +195,6 @@
   --on-primary: #FFFFFF;
   --highlight: #3BA7F2;         /* #7FE7D6 mint is too pale for text, so fills/badges only */
   --tile-l: 0.5;
-  --radius: 18px;
-  --shadow: 0 1px 2px rgb(11 61 145 / .06), 0 14px 30px -12px rgb(11 61 145 / .26);
-  --shadow-lift: 0 2px 4px rgb(11 61 145 / .08), 0 22px 40px -14px rgb(11 61 145 / .34);
-  --hl: rgb(255 255 255 / .85);
 }
 
 /* Earthy Minimal */
@@ -252,15 +211,12 @@
   --on-primary: #F8F6EE;
   --highlight: #C96F4F;
   --tile-l: 0.48;
-  --radius: 16px;
-  --shadow: 0 1px 2px rgb(46 58 47 / .06), 0 14px 30px -12px rgb(46 58 47 / .22);
-  --shadow-lift: 0 2px 4px rgb(46 58 47 / .08), 0 22px 40px -14px rgb(46 58 47 / .3);
-  --hl: rgb(255 255 255 / .85);
 }
 
 /* Midnight Neon (dark) */
 :root[data-theme="midnight-neon"] {
   color-scheme: dark;
+  --shadow: none; --shadow-lift: none; --hl: rgb(255 255 255 / 0.05);
   --bg: #0F172A;
   --surface: #19223F;        /* my addition: cards need to sit above the bg */
   --surface-2: #232E52;
@@ -272,10 +228,6 @@
   --on-primary: #0F172A;
   --highlight: #22D3EE;
   --tile-l: 0.56;
-  --radius: 18px;
-  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 14px 30px -12px rgb(124 58 237 / .4);
-  --shadow-lift: 0 2px 4px rgb(0 0 0 / .35), 0 22px 40px -14px rgb(124 58 237 / .55);
-  --hl: rgb(255 255 255 / .05);
 }
 
 /* Status colours: light palettes */

@@ -33,12 +33,11 @@
   /* 5 */ --icon-regular: 2; --icon-strong: 2.4;
   /* 6 */ --island-bg: #09090d; --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.12);
 }
-:root[data-style="print"] { --trk: 0.3; }
 
 /* ---------------------------------------------------------------------
    1  Frosted glass: blur, don't block
    --------------------------------------------------------------------- */
-:root:root:root:not([data-style="print"]) {
+:root:root:root {
   & :is(.topbar, .bottomnav, .sidebar, .replybox) {
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
@@ -49,7 +48,7 @@
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   }
 }
-:root:root:root[data-style="clean"] {
+:root {
   & .topbar {
     background: color-mix(in srgb, var(--bg) var(--glass-fill), transparent);
     border-bottom-color: color-mix(in srgb, var(--border) 45%, transparent);
@@ -63,7 +62,7 @@
    Each block names its outer radius (--r) and padding (--p) once;
    the children take calc(var(--r) - var(--p)).
    --------------------------------------------------------------------- */
-:root:root:root[data-style="clean"] {
+:root {
   /* filter tiles on Home: 22 - 10 = 12 */
   & .bin { --r: 22px; --p: 10px; border-radius: var(--r); padding: var(--p) 1rem var(--p) var(--p); }
   & .bin-ico { width: 44px; height: 44px; border-radius: calc(var(--r) - var(--p)); }
@@ -240,8 +239,6 @@ svg.lucide-party-popper { translate: 5% -5%; }
 }
 .desk-address .desk-stub-addr { min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; }
 .desk-address .desk-copy { flex-shrink: 0; min-height: 40px; border-radius: 999px; }
-:root[data-style="print"] .desk-address { border: 2px solid var(--ink); border-radius: 4px; background: var(--surface); }
-:root[data-style="print"] .desk-address .desk-copy { border-radius: 2px; }
 
 .desk-sub-link {
   padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 650; cursor: pointer;
@@ -291,7 +288,6 @@ svg.lucide-party-popper { translate: 5% -5%; }
 .flow-step.is-current .flow-btn { color: var(--text); font-weight: 700; }
 .flow-btn:hover .flow-dot { background: color-mix(in srgb, var(--step-bg) 70%, var(--surface-2)); }
 .flow-btn:active .flow-dot { transform: scale(0.94); }
-:root[data-style="print"] .flow-dot { border-radius: 4px; }
 
 /* ---------------------------------------------------------------------
    12  Choice overload: fewer options up front
@@ -303,7 +299,6 @@ svg.lucide-party-popper { translate: 5% -5%; }
   background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); font-weight: 650;
 }
 .theme-more:hover { background: color-mix(in srgb, var(--primary) 16%, transparent); }
-:root[data-style="print"] .theme-more { border-radius: 4px; }
 
 /* ---------------------------------------------------------------------
    Accessibility fallbacks

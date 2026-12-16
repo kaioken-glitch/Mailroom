@@ -143,27 +143,12 @@ export function saveSettings(s: Settings) {
 
 const media = window.matchMedia("(prefers-color-scheme: dark)");
 
-/** Themes that carry their own structure. The value is what [data-style] is set to. */
-const STYLE_OF: Partial<Record<Settings["theme"], string>> = {
-  navy: "clean",
-  mailroom: "print",
-  blueprint: "print",
-  daylight: "print",
-  macos: "glass",
-  windows: "fluent",
-  "apple-modern": "clean",
-  "ocean-breeze": "clean",
-  "earthy-minimal": "clean",
-  mint: "clean",
-  "midnight-neon": "clean",
-};
-
 export function applyAppearance(s: Pick<Settings, "theme" | "density" | "textSize" | "contrast">) {
   const root = document.documentElement;
   const dark = s.theme === "dark" || (s.theme === "system" && media.matches);
-  const own = STYLE_OF[s.theme];
-  root.dataset.theme = own ? s.theme : dark ? "dark" : "light";
-  root.dataset.style = own ?? "clean";
+  // One design for every theme: a theme only changes colour. "system" resolves to light or dark.
+  root.dataset.theme = s.theme === "system" ? (dark ? "dark" : "light") : s.theme;
+  root.dataset.style = "clean";
   root.dataset.density = s.density;
   root.dataset.text = s.textSize;
   root.dataset.contrast = s.contrast;
@@ -171,4 +156,25 @@ export function applyAppearance(s: Pick<Settings, "theme" | "density" | "textSiz
 
 export function watchSystemTheme() {
   media.addEventListener("change", () => applyAppearance(loadSettings()));
+}
+
+/** Fired after the theme changes outside the Settings page, so open screens can re-read it. */
+export const SETTINGS_EVENT = "mailroom:settings";
+
+export type Scheme = "light" | "dark" | "system";
+const DARK_THEMES: Settings["theme"][] = ["dark", "navy", "midnight-neon"];
+
+/** Whether a theme reads as light or dark, for the quick switch in the account menu. */
+export function schemeOf(theme: Settings["theme"]): Scheme {
+  return theme === "system" ? "system" : DARK_THEMES.includes(theme) ? "dark" : "light";
+}
+
+/** Quick light, dark or system switch. A theme that already has the chosen scheme is kept, so Navy & Gold stays Navy & Gold on "Dark". */
+export function setScheme(scheme: Scheme) {
+  const current = loadSettings();
+  if (schemeOf(current.theme) === scheme) return;
+  const next: Settings = { ...current, theme: scheme };
+  saveSettings(next);
+  applyAppearance(next);
+  window.dispatchEvent(new Event(SETTINGS_EVENT));
 }

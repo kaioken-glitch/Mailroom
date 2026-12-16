@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, LogOut } from "lucide-react";
+import { ActionSwap } from "@/components/arc/action-swap/action-swap";
+import { HoldToConfirm } from "@/components/arc/hold-to-confirm/hold-to-confirm";
+import { copyText } from "../lib/clipboard";
 import SettingRow from "../components/settings/SettingsRow";
 import SettingsSection from "../components/settings/SettingsSection";
 import Select from "../components/ui/Select";
@@ -19,6 +22,7 @@ import {
   loadSettings,
   presets,
   saveSettings,
+  SETTINGS_EVENT,
   type BoolKey,
   type Settings,
 } from "../lib/settings";
@@ -58,7 +62,13 @@ export default function SettingsPage() {
   const { isAdmin } = useAdmin();
   const address = appAddress(username);
   const [s, setS] = useState<Settings>(loadSettings);
-  const [copied, setCopied] = useState(false);
+
+  // The account menu can change the theme from any page; pick that up so the next edit here does not undo it.
+  useEffect(() => {
+    const sync = () => setS(loadSettings());
+    window.addEventListener(SETTINGS_EVENT, sync);
+    return () => window.removeEventListener(SETTINGS_EVENT, sync);
+  }, []);
 
   const update = (patch: Partial<Settings>) => {
     const next = { ...s, ...patch };
@@ -76,10 +86,7 @@ export default function SettingsPage() {
   );
 
   const copy = async () => {
-    if (!address) return;
-    await navigator.clipboard.writeText(address);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    if (!address || !(await copyText(address))) throw new Error("copy failed");
   };
 
   const togglePush = (on: boolean) => {
@@ -122,10 +129,14 @@ export default function SettingsPage() {
           <SettingsSection id="address" title="Your address" blurb="Give this address to companies for support and updates.">
             <SettingRow title="Mailroom address" hint="Share this with companies">
               <input className="field" readOnly value={address ?? "Not set up yet"} aria-label="Mailroom address" />
-              <button className="btn btn-primary" onClick={copy} disabled={!address}>
-                {copied ? <Check size={16} /> : <Copy size={16} />}
-                {copied ? "Copied" : "Copy"}
-              </button>
+              <ActionSwap
+                disabled={!address}
+                onAction={copy}
+                states={[
+                  { id: "copy", label: "Copy", icon: <Copy size={16} strokeWidth={1.75} />, tone: "accent" },
+                  { id: "copied", label: "Copied", icon: <Check size={16} strokeWidth={2} />, tone: "success", holdFor: 1500 },
+                ]}
+              />
             </SettingRow>
             <SettingRow title="Personal email" hint="Used for sign-in and forwarded security mail">
               <span className="muted">{user?.email}</span>
@@ -240,7 +251,7 @@ export default function SettingsPage() {
           </SettingsSection>
 
           <SettingsSection id="appearance" title="Appearance">
-            <SettingRow stack title="Theme" hint="Each theme has its own look and typeface">
+            <SettingRow stack title="Theme" hint="Same layout and type everywhere. A theme only changes colour">
               <ThemePicker value={s.theme} onChange={(v) => set("theme", v)} />
             </SettingRow>
             {choice(s.textSize, (v) => set("textSize", v), "Text size", "Makes everything easier to read", [
@@ -271,12 +282,16 @@ export default function SettingsPage() {
               </SettingRow>
             )}
             <SettingRow title="Sign out" hint={user?.email}>
-              <button className="btn btn-ghost" onClick={() => void supabase.auth.signOut()}>
-                Sign out
-              </button>
+              <ActionSwap
+                onAction={async () => { await supabase.auth.signOut(); }}
+                states={[
+                  { id: "out", label: "Sign out", icon: <LogOut size={16} strokeWidth={1.75} />, tone: "neutral", pendingLabel: "Signing out" },
+                  { id: "gone", label: "Signed out", tone: "success" },
+                ]}
+              />
             </SettingRow>
             <SettingRow title="Delete account" hint="Removes your address and all stored messages">
-              <button className="btn btn-danger" disabled>Delete account</button>
+              <HoldToConfirm tone="danger" label="Hold to delete account" confirmedLabel="Deleted" duration={1800} disabled onConfirm={() => undefined} />
             </SettingRow>
           </SettingsSection>
         </div>

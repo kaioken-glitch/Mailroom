@@ -3,6 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { FormField } from "@/components/arc/form-field/form-field";
+import PasswordStrength from "../components/ui/PasswordStrength";
 import AuthLayout from "../components/auth/AuthLayout";
 import styles from "../components/auth/auth.module.css";
 import { useAuth } from "../hooks/useAuth";
@@ -58,10 +59,11 @@ export default function Signup() {
           <input type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} inputMode="email"
             value={email} onChange={(e) => setEmail(e.target.value)} onBlur={touch("email")} />
         </FormField>
-        <FormField label="Password" hint="At least 8 characters." error={passwordError}>
+        <FormField label="Password" error={passwordError}>
           <input type="password" autoComplete="new-password"
             value={password} onChange={(e) => setPassword(e.target.value)} onBlur={touch("password")} />
         </FormField>
+        <PasswordStrength password={password} />
         <FormField label="Confirm password" error={confirmError}>
           <input type="password" autoComplete="new-password"
             value={confirm} onChange={(e) => setConfirm(e.target.value)} onBlur={touch("confirm")} />

@@ -1,26 +1,28 @@
+import { MorphSelect } from "@/components/arc/morph-select/morph-select";
+
 interface Props<T extends string | number> {
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
   label: string;
+  /** Which edge of the trigger stays put while the list opens. Rows in Settings keep the right edge; form fields keep the left. */
+  align?: "start" | "end";
 }
 
-export default function Select<T extends string | number>({ value, options, onChange, label }: Props<T>) {
+/** A select whose trigger grows into its list. Same props as a native select, so callers keep their string or number values. */
+export default function Select<T extends string | number>({ value, options, onChange, label, align = "end" }: Props<T>) {
   return (
-    <select
-      className="field select"
-      aria-label={label}
+    <MorphSelect
+      label={label}
+      hideLabel
+      align={align}
+      searchable={false}
+      items={options.map((o) => ({ value: String(o.value), label: o.label }))}
       value={String(value)}
-      onChange={(e) => {
-        const hit = options.find((o) => String(o.value) === e.target.value);
+      onValueChange={(next) => {
+        const hit = options.find((o) => String(o.value) === next);
         if (hit) onChange(hit.value);
       }}
-    >
-      {options.map((o) => (
-        <option key={String(o.value)} value={String(o.value)}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    />
   );
 }

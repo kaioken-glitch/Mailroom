@@ -134,7 +134,7 @@
 .composer-done p { margin: 0; max-width: 32rem; }
 .composer-done-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
 .composer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
-:root[data-style] .reply-compose textarea.field.reply-text { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+:root .reply-compose textarea.field.reply-text { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .reply-compose .composer-row { min-height: 2.5rem; padding: 0 0.75rem; }
 .reply-compose .composer-row input { height: 2.5rem; }
 .reply-compose .composer-row > span { flex-basis: 2.5rem; }
@@ -149,7 +149,7 @@
 .replybox-footer .btn { border-radius: 999px; padding-inline: 1.25rem; }
 @media (max-width: 899px) {
   .replybox { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
-  :root[data-style]:not([data-style="macos"]) .bottomnav {
+  :root .bottomnav {
     inset: auto auto calc(0.75rem + env(safe-area-inset-bottom)) 50%;
     width: max-content;
     max-width: calc(100vw - 1rem);
@@ -169,7 +169,7 @@
     -webkit-backdrop-filter: blur(24px) saturate(1.35);
     backdrop-filter: blur(24px) saturate(1.35);
   }
-  :root[data-style]:not([data-style="macos"]) .bottomnav a {
+  :root .bottomnav a {
     flex: 0 1 2.75rem;
     width: 2.75rem;
     min-width: 2.25rem;
@@ -179,12 +179,12 @@
     padding: 0;
     border-radius: 50% !important;
   }
-  :root[data-style]:not([data-style="macos"]) .bottomnav .bn-icon {
+  :root .bottomnav .bn-icon {
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 50% !important;
   }
-  :root[data-style]:not([data-style="macos"]) .bottomnav .bn-label {
+  :root .bottomnav .bn-label {
     display: none !important;
   }
 }
@@ -291,227 +291,28 @@
    Letter design for the print palettes (Mailroom, Blueprint, Daylight).
    Ink frames, hard shadows, airmail stripes, stamped labels, tracking numbers.
    ============================================================ */
-:root[data-style="print"] { --hard: 3px 3px 0 var(--ink); }
 
 /* hero = the envelope on the desk */
-:root[data-style="print"] .desk { position: relative; overflow: hidden; padding-top: 2.25rem; background: var(--surface); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); }
-:root[data-style="print"] .desk::before { content: ""; position: absolute; inset: 0 0 auto; height: 9px; background: var(--stripe); }
-:root[data-style="print"] .desk-main h1 { font-weight: 650; letter-spacing: -0.02em; }
-:root[data-style="print"] .desk-stub { border-color: var(--ink); }
-:root[data-style="print"] .desk-stub-label { font-family: var(--label-font); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--highlight); }
-:root[data-style="print"] .desk-stub-addr { background: var(--surface-2); border: 2px solid var(--ink); border-radius: 3px; }
 
 /* filter tiles = pigeonholes */
-:root[data-style="print"] .bin { border: 2px solid var(--ink); border-radius: 4px; box-shadow: var(--hard); }
-:root[data-style="print"] .bin:hover { border-color: var(--ink); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
-:root[data-style="print"] .bin-ico { margin: 3px; border-radius: 2px; outline: 2px dashed var(--ink); outline-offset: 2px; }
-:root[data-style="print"] .bin strong { font-size: 1.875rem; }
-:root[data-style="print"] .bin-label { font-family: var(--label-font); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); }
-:root[data-style="print"] .bin[aria-selected="true"] { background: var(--surface-2); border-color: var(--ink); box-shadow: 3px 3px 0 var(--highlight); }
 
 /* mail = envelopes: airmail edge, tracking number, stamped status */
-:root[data-style="print"] .mail-group { padding-bottom: 0.375rem; border-bottom: 2px solid var(--ink); font-family: var(--font-display); font-size: 1.25rem; font-weight: 650; }
-:root[data-style="print"] .mail-group span { border-radius: 2px; font-family: var(--label-font); }
-:root[data-style="print"] .mail-row { overflow: hidden; padding-top: 1.375rem; border: 2px solid var(--ink); border-radius: 6px; background: var(--surface); box-shadow: var(--hard); }
-:root[data-style="print"] .mail-row::after { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: repeating-linear-gradient(-45deg, var(--border) 0 9px, transparent 9px 18px); }
-:root[data-style="print"] .mail-row.unread { background: var(--surface); border-color: var(--ink); }
-:root[data-style="print"] .mail-row.unread::after { height: 7px; background: var(--stripe); }
-:root[data-style="print"] .mail-row.compact { padding-top: 1rem; }
-:root[data-style="print"] .mail-row.compact::after { height: 3px; }
-:root[data-style="print"] .mail-row:hover { border-color: var(--ink); background: var(--surface); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
-:root[data-style="print"] .mail-dot { border-radius: 1px; }
-:root[data-style="print"] .mail-time, :root[data-style="print"] .mail-from { font-family: var(--label-font); }
-:root[data-style="print"] .mail-from { font-size: 0.9375rem; }
-:root[data-style="print"] .mail-tags { border-top: 1px dashed var(--border); padding-top: 0.5rem; }
-:root[data-style="print"] .mail-tags .ref { margin-left: auto; font-size: 0.75rem; }
-:root[data-style="print"] .mail-chip { border: 1.5px solid currentColor; border-radius: 3px; background: transparent; font-family: var(--label-font); letter-spacing: 0.05em; text-transform: uppercase; }
-:root[data-style="print"] .mail-chip.need { color: var(--highlight); transform: rotate(-2deg); }
-@media (hover: none) { :root[data-style="print"] .mail-row:hover { transform: none; box-shadow: var(--hard); } }
 
 /* search, tabs, empty and footnote */
-:root[data-style="print"] .mail-search { border: 2px solid var(--ink); border-radius: 4px; }
-:root[data-style="print"] .mail-search:focus-within { border-color: var(--ink); box-shadow: 3px 3px 0 var(--highlight); }
-:root[data-style="print"] .mail-search-clear { border-radius: 2px; }
-:root[data-style="print"] .tabs.mail-tabs { gap: 4px; border-bottom: 2px solid var(--ink); }
-:root[data-style="print"] .mail-tabs .tab { border: 2px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; margin-bottom: 0; font-family: var(--label-font); }
-:root[data-style="print"] .mail-tabs .tab.active { margin-bottom: -2px; background: var(--surface); border-color: var(--ink); color: var(--ink); }
-:root[data-style="print"] .mail-tabs .tab .count { border-radius: 2px; }
-:root[data-style="print"] .mail-empty { background: var(--surface); border: 2px dashed var(--ink); border-radius: 6px; }
-:root[data-style="print"] .mail-empty-ico { border-radius: 2px; box-shadow: none; outline: 2px dashed var(--ink); outline-offset: 3px; }
-:root[data-style="print"] .mail-footnote { background: transparent; border: 2px dashed var(--ink); border-radius: 4px; }
 
 /* ticket page = a letter */
-:root[data-style="print"] :is(.ticket-status-panel, .ticket-details-card, .ticket-next-step, .mail-msg, .setup) { border: 2px solid var(--ink); border-radius: 4px; box-shadow: var(--hard); }
-:root[data-style="print"] .mail-msg.is-you { background: var(--surface-2); box-shadow: 3px 3px 0 var(--highlight); }
-:root[data-style="print"] .mail-msg-head { border-bottom: 1px dashed var(--ink); }
-:root[data-style="print"] .back { border: 2px solid var(--ink); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); font-family: var(--label-font); }
 
 /* navigation stays the floating dock; the print palettes just give it an ink frame */
-:root:not(#nav)[data-style="print"] .sidebar,
-:root:not(#nav)[data-style="print"] .bottomnav { background: var(--surface); border: 2px solid var(--ink); box-shadow: var(--hard); }
 
 /* ============================================================
    Apple Modern, Ocean Breeze, Earthy Minimal and Midnight Neon use the floating dock
    (same rules as the dock block in Themes.css, scoped to these themes so they hold
    whatever else is loaded). ":not(#nav)" only raises specificity.
    ============================================================ */
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .topbar { display: none; }
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav,
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar {
-  position: fixed;
-  inset: auto auto calc(0.75rem + env(safe-area-inset-bottom)) 50%;
-  z-index: 30;
-  width: max-content;
-  max-width: calc(100vw - 1rem);
-  margin: 0;
-  padding: 0.25rem;
-  transform: translateX(-50%);
-  gap: 0.125rem;
-  color: var(--text);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 92%, var(--text) 8%), color-mix(in srgb, var(--surface) 84%, transparent));
-  border: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface));
-  border-radius: 999px;
-  box-shadow: 0 12px 34px color-mix(in srgb, var(--text) 18%, transparent), inset 0 1px 0 color-mix(in srgb, var(--surface) 88%, var(--text) 12%);
-  -webkit-backdrop-filter: blur(24px) saturate(1.35);
-  backdrop-filter: blur(24px) saturate(1.35);
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar {
-  display: flex;
-  display: none;
-  flex-direction: row;
-  align-items: center;
-  height: auto;
-  min-height: 0;
-  border-right: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface));
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar::after { display: none; }
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar > .brand,
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar > .side-foot { display: none; }
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-links {
-  display: flex;
-  flex: 0 1 auto;
-  align-items: stretch;
-  gap: 0.25rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-links::-webkit-scrollbar { display: none; }
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link {
-  position: relative;
-  display: flex;
-  flex: 0 0 2.75rem;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  height: 2.75rem;
-  gap: 0;
-  padding: 0.25rem;
-  border-radius: 50%;
-  color: var(--muted);
-  font-size: 0;
-  transition: background 0.2s, color 0.2s, transform 0.2s;
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link:hover,
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a:hover {
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
-  color: var(--primary);
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link.active {
-  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
-  color: var(--primary);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 82%, var(--text) 18%);
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link.active::before { display: none; }
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link .count-pill {
-  position: absolute;
-  top: 0;
-  right: 0;
-  min-width: 1.05rem;
-  padding: 0 0.25rem;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 0.625rem;
-  line-height: 1.05rem;
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link .count-pill.hot {
-  background: var(--needs);
-  color: var(--text);
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav {
-  gap: 0.125rem;
-  border-top: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface));
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a {
-  flex: 0 1 2.75rem;
-  width: 2.75rem;
-  min-width: 2.25rem;
-  max-width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--muted);
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a.active { color: var(--primary); }
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a.active .bn-icon {
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav .bn-icon {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bn-dot {
-  top: 0.125rem;
-  right: 0.2rem;
-  box-shadow: 0 0 0 2px var(--surface);
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bn-label,
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-@media (min-width: 900px) {
-  :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .app { display: block; }
-  :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar {
-    display: flex;
-    max-width: calc(100vw - 2rem);
-    padding: 0.25rem;
-    border-right: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface));
-  }
-  :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .container { padding: 2.5rem 2.5rem 6rem; }
-}
 
 /* ============================================================
    Glass dock for the four new themes: frosted, soft edge, diffuse shadow.
-   ============================================================ */
-:root:is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"]) {
-  --glass-bg: rgb(255 255 255 / 0.55); --glass-edge: rgb(255 255 255 / 0.75); --glass-hi: rgb(255 255 255 / 0.9);
-  --glass-shadow: 0 0 0 1px rgb(15 23 42 / 0.05), 0 14px 40px -14px rgb(15 23 42 / 0.28), 0 2px 10px rgb(15 23 42 / 0.05);
-}
-:root[data-theme="midnight-neon"] {
-  --glass-bg: rgb(25 34 64 / 0.55); --glass-edge: rgb(255 255 255 / 0.14); --glass-hi: rgb(255 255 255 / 0.12);
-  --glass-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 16px 44px -14px rgb(0 0 0 / 0.65), 0 2px 10px rgb(0 0 0 / 0.25);
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav, :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .sidebar {
-  background: var(--glass-bg); border: 1px solid var(--glass-edge);
-  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
-}
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link:hover, :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a:hover { background: color-mix(in srgb, var(--primary) 9%, transparent); }
-:root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .side-link.active, :root:not(#nav):is([data-theme="apple-modern"], [data-theme="ocean-breeze"], [data-theme="earthy-minimal"], [data-theme="midnight-neon"]) .bottomnav a.active .bn-icon {
-  background: color-mix(in srgb, var(--primary) 16%, transparent); box-shadow: inset 0 1px 0 var(--glass-hi);
-}/* Premium reply composer. Import LAST in main.tsx (after modern.css).
+   ============================================================ *//* Premium reply composer. Import LAST in main.tsx (after modern.css).
    Uses only theme variables, so every theme keeps its own colours. Themed shells (print, glass,
    fluent) keep their own border and radius because their selectors are more specific than .replybox.rb. */
 
@@ -779,3 +580,5 @@ textarea.rb-text.field::placeholder { color: color-mix(in srgb, var(--muted) 72%
 .avatar-upload-btn { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 38px; padding: 0 0.95rem; border-radius: 999px; cursor: pointer; font-weight: 650; }
 .avatar-upload-btn.is-busy { opacity: 0.6; pointer-events: none; }
 .sr-only:focus-visible + .avatar-upload-btn { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* First-run colour sheet (inside the shared bottom sheet) */
+.vibe-done { width: 100%; margin-top: 1rem; }

@@ -98,7 +98,6 @@ body { max-width: 100%; overflow-x: clip; }
   .message-row:has(.email-body) > .avatar { display: none; }
   .message-row:has(.email-body) .message-content { max-width: 100%; }
   .bubble:has(.email-body) { padding: 0.625rem 0.75rem; border-radius: 14px; }
-  :root[data-style="print"] .bubble:has(.email-body) { border-radius: 4px; }
   .email-images-note { font-size: 0.8125rem; }
   .email-images-button { min-height: 36px; }
 }
@@ -111,7 +110,7 @@ body { max-width: 100%; overflow-x: clip; }
     padding-inline-end: max(1rem, env(safe-area-inset-right));
   }
   /* the floating-dock themes hide the topbar, so give the status bar its own room */
-  :root[data-style]:not([data-style="macos"]) .container {
+  :root .container {
     padding-top: calc(1.25rem + env(safe-area-inset-top));
   }
   html { scroll-padding-top: calc(env(safe-area-inset-top) + 1rem); }

@@ -22,6 +22,8 @@ export interface ContextMenuProps {
   children: ReactNode;
   items: ContextMenuItem[];
   label?: string;
+  /** A plain click on the wrapper opens the menu below it. Turn off when the child is itself a link or button, so only right click, long press and the menu key open it. */
+  openOnClick?: boolean;
 }
 
 type Highlight = { index: number; top: number; height: number; danger: boolean; glide: boolean };
@@ -36,7 +38,7 @@ function clampTo(x: number, y: number, width: number, height: number) {
   return { x: left, y: top, originX: Math.max(0, Math.min(width, x - left)), originY: Math.max(0, Math.min(height, y - top)) };
 }
 
-export function ContextMenu({ children, items, label = "Context menu" }: ContextMenuProps) {
+export function ContextMenu({ children, items, label = "Context menu", openOnClick = true }: ContextMenuProps) {
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
   // The portal mounts on first open (client only) and stays so the menu can animate out.
@@ -146,7 +148,7 @@ export function ContextMenu({ children, items, label = "Context menu" }: Context
   }
 
   return <>
-    <div ref={targetRef} className={styles.target} tabIndex={0} onPointerDown={event => { pressedWhileOpen.current = open && event.button === 0; }} onClick={onTargetClick} onContextMenu={event => { event.preventDefault(); showMenu(event.clientX, event.clientY); }} onKeyDown={onTargetKeyDown} aria-label={label} aria-haspopup="menu" aria-expanded={open}>
+    <div ref={targetRef} className={styles.target} tabIndex={openOnClick ? 0 : undefined} onPointerDown={event => { pressedWhileOpen.current = open && event.button === 0; }} onClick={openOnClick ? onTargetClick : undefined} onContextMenu={event => { event.preventDefault(); showMenu(event.clientX, event.clientY); }} onKeyDown={onTargetKeyDown} aria-label={label} aria-haspopup="menu" aria-expanded={open}>
       {children}
     </div>
     {portal ? createPortal(<AnimatePresence>

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
 import Avatar from "../components/ui/Avatar";
+import Breadcrumb from "../components/ui/Breadcrumb";
 import MessageBubble from "../components/tickets/MessageBubble";
 import ReplyBox, { type ReplyExtras } from "../components/tickets/ReplyBox";
 import StatusStepper from "../components/tickets/StatusStepper";
@@ -143,10 +143,7 @@ function Thread({ id }: { id: string }) {
   return (
     <LetterOpen key={ticket.id} sender={ticket.company} enabled={playIntro}>
       <div className="ticket">
-        <Link to={back.to} className="back">
-          <ArrowLeft size={16} aria-hidden />
-          <span>{back.label}</span>
-        </Link>
+        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: back.label, href: back.to }, { label: ticket.subject }]} />
 
         <div className="ticket-layout">
           <div className="ticket-main">

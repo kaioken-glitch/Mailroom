@@ -1,0 +1,18 @@
+.overlay { position: fixed; inset: 0; z-index: 90; background: rgb(0 0 0 / .5); }
+.sheet { position: fixed; z-index: 91; left: 0; right: 0; bottom: calc(var(--sheet-extension) * -1); width: min(100%, 40rem); height: calc(var(--sheet-max) * 100dvh + var(--sheet-extension)); margin-inline: auto; padding-bottom: var(--sheet-extension); display: flex; flex-direction: column; border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--surface); color: var(--text); box-shadow: 0 -8px 40px rgb(0 0 0 / .22); outline: none; will-change: transform; }
+.sheet[data-dragging] { cursor: grabbing; user-select: none; }
+.header { flex: none; touch-action: none; border-bottom: 1px solid transparent; transition: border-color .15s; }
+.sheet[data-scrolled] .header { border-bottom-color: var(--border); }
+.grabber { display: grid; place-items: center; width: 100%; height: 1.5rem; padding: 0; border: 0; background: transparent; cursor: grab; }
+.grabberBar { width: 2.25rem; height: .3125rem; border-radius: 999px; background: var(--border); transition: background-color .15s; }
+.grabber:hover .grabberBar, .grabber:focus-visible .grabberBar { background: var(--muted); }
+.grabber:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: var(--radius-lg); }
+.headRow { display: flex; align-items: flex-start; gap: 1rem; padding: 0 1.25rem .875rem; }
+.headText { flex: 1; min-width: 0; }
+.title { margin: 0; font: 650 1.125rem/1.3 var(--font-display); letter-spacing: -.01em; }
+.description { margin: .25rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.close { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--muted); cursor: pointer; }
+.close:hover { color: var(--text); }
+.close:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -3,12 +3,14 @@ import { Badge } from "@/components/arc/badge/badge";
 import { ShieldAlert } from "lucide-react";
 import type { Ticket } from "../../mocks/data";
 import Avatar from "../ui/Avatar";
+import TicketMenu from "./TicketMenu";
 import styles from "./ticket.module.css";
 
 /** Compact row for updates and notices: nothing to reply to, so no status chips. */
 export default function TicketRow({ t }: { t: Ticket }) {
   return (
     <li className={styles.item}>
+      <TicketMenu id={t.id} subject={t.subject}>
       <Link to={`/ticket/${t.id}`} className={`${styles.row} ${styles.compact}`}>
         <Avatar name={t.company} size={40} />
         <div className={styles.body}>
@@ -25,6 +27,7 @@ export default function TicketRow({ t }: { t: Ticket }) {
           <p className={styles.preview}>{t.preview}</p>
         </div>
       </Link>
+      </TicketMenu>
     </li>
   );
 }

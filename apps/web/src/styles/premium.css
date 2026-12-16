@@ -41,8 +41,8 @@
 :root[data-contrast="more"] { --panel: var(--surface); --panel-edge: var(--border); }
 
 /* ---------- Canvas ---------- */
-:root:root[data-style="clean"] body { background: transparent; }
-:root[data-style="clean"] body::before {
+:root body { background: transparent; }
+:root body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
     radial-gradient(46rem 34rem at 6% -6%, var(--blob-a), transparent 70%),
@@ -51,7 +51,7 @@
     radial-gradient(30rem 24rem at 100% 100%, var(--blob-a), transparent 72%);
 }
 
-:root:root[data-style="clean"] {
+:root {
   /* ---------- Panels ---------- */
   & :is(.card, .stat, .rows, .settings-card, .company, .add-form, .empty-state, .auth-card, .picker-list,
         .focus-main, .mail-row, .bin, .mail-empty, .ticket-status-panel, .theme-opt, .desk) {
@@ -135,5 +135,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style="clean"] .btn-primary { transition: none; }
+  :root .btn-primary { transition: none; }
 }

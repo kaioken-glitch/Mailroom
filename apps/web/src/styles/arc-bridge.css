@@ -45,6 +45,7 @@ html:root:not([data-theme]) {
 
   /* shape: concentric radii, derived from each theme's own --radius,
      so print themes stay square and the clean themes stay round */
+     --radius-pill: 999px;
   --radius-control: calc(var(--radius, 14px) * 0.85);
   --radius-panel: calc(var(--radius, 14px) * 1.3);
   --radius-surface: calc(var(--radius, 14px) * 1.75);

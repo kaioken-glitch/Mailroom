@@ -1,0 +1,87 @@
+/* Desktop floating navigation pill. Phones and tablets use the top bar and tab bar instead. */
+
+.dock { display: none; }
+
+@media (min-width: 1024px) {
+  .dock {
+    position: fixed; z-index: 40;
+    left: 0; right: 0; bottom: max(1.25rem, env(safe-area-inset-bottom));
+    display: flex; justify-content: center;
+    pointer-events: none;
+    animation: dock-in 0.5s var(--ease-out) both;
+  }
+}
+
+.pill {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 2px;
+  padding: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 18px 44px -14px rgb(0 0 0 / 0.38), 0 2px 8px rgb(0 0 0 / 0.08);
+}
+
+/* Just the logomark: the first 48 units of the 220 unit wide logo. */
+.mark {
+  display: block; flex: none; width: 30px; height: 26px; margin: 0 4px 0 10px;
+  background: var(--primary);
+  -webkit-mask: url("../../assets/logo.svg") left center / 139.6px 26px no-repeat;
+  mask: url("../../assets/logo.svg") left center / 139.6px 26px no-repeat;
+}
+.sep { flex: none; width: 1px; height: 20px; margin: 0 6px; background: var(--border-subtle); }
+
+.item {
+  position: relative; flex: none;
+  display: flex; align-items: center;
+  height: 40px; padding: 0 11px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm); font-weight: 500; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.item:active { transform: scale(0.96); }
+.item[data-expanded] { background: var(--surface-muted); color: var(--foreground); }
+.item[aria-current="page"] { background: var(--accent-subtle); color: var(--foreground); }
+.item[aria-current="page"] .icon { color: var(--accent); }
+
+.icon { position: relative; display: grid; place-items: center; flex: none; width: 18px; height: 18px; }
+
+/* The label opens by growing a zero-width grid column, so the pill and its neighbours move on one curve. */
+.labelWrap {
+  display: grid; grid-template-columns: 0fr;
+  transition: grid-template-columns 0.4s var(--ease-out);
+}
+.item[data-expanded] .labelWrap { grid-template-columns: 1fr; }
+.clip { min-width: 0; overflow: hidden; }
+.text {
+  display: block; padding: 0 3px 0 8px;
+  opacity: 0; transform: translateX(-6px); filter: blur(2px);
+  transition: opacity 0.12s var(--ease-out), transform 0.3s var(--ease-out), filter 0.2s var(--ease-out);
+}
+.item[data-expanded] .text { opacity: 1; transform: none; filter: none; transition-delay: 0.05s; }
+
+.count {
+  position: absolute; top: -7px; right: -9px;
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+  display: grid; place-items: center;
+  background: var(--text-secondary); color: var(--background);
+  font-size: 0.625rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.count[data-tone="warning"] { background: var(--warning); }
+
+.status { display: grid; place-items: center; flex: none; width: 34px; height: 40px; border-radius: 999px; }
+.status:hover { background: var(--surface-muted); }
+.dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent);
+}
+.account { display: flex; align-items: center; flex: none; padding-left: 2px; }
+
+@keyframes dock-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+}

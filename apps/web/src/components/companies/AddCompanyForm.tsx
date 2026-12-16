@@ -76,7 +76,7 @@ export default function AddCompanyForm({ entries, taken, onAdd, onCancel }: Prop
         </div>
         <label className="form-label">
           Use Mailroom for
-          <Select value={uses} options={usesOptions} onChange={setUses} label="Use Mailroom for" />
+          <Select value={uses} options={usesOptions} onChange={setUses} label="Use Mailroom for" align="start" />
         </label>
       </div>
       <p className="muted">
