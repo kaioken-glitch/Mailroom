@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="apps/web/public/logo.svg" alt="Mailroom" width="150" height="120">
-
-## Mailroom
+<img src="apps/web/public/logo.svg" alt="Mailroom" width="200" height="150">
 
 ### Give your inbox some room.
 
