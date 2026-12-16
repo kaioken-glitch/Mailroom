@@ -6,6 +6,7 @@ import { HoldToConfirm } from "@/components/arc/hold-to-confirm/hold-to-confirm"
 import { copyText } from "../lib/clipboard";
 import SettingRow from "../components/settings/SettingsRow";
 import SettingsSection from "../components/settings/SettingsSection";
+import Avatar from "../components/ui/Avatar";
 import Select from "../components/ui/Select";
 import Toggle from "../components/ui/Toggle";
 import { useAdmin } from "../hooks/useAdmin";
@@ -42,18 +43,11 @@ function choice<T extends string | number>(
   );
 }
 
-const sections = [
-  ["address", "Your address"],
-  ["notifications", "Notifications"],
-  ["emails", "Emails from Mailroom"],
-  ["tickets", "Tickets"],
-  ["promotions", "Newsletters & Promotions"],
-  ["security", "Security safety net"],
-  ["replies", "Replies"],
-  ["templates", "Reply templates"],
-  ["privacy", "Privacy"],
-  ["appearance", "Appearance"],
-  ["data", "Data & account"],
+const sectionGroups: { label: string; items: [string, string][] }[] = [
+  { label: "My account", items: [["address", "Your address"], ["security", "Security safety net"], ["privacy", "Privacy"], ["data", "Data & account"]] },
+  { label: "Mail", items: [["notifications", "Notifications"], ["emails", "Emails from Mailroom"], ["tickets", "Tickets"], ["promotions", "Newsletters & Promotions"]] },
+  { label: "Writing", items: [["replies", "Replies"], ["templates", "Reply templates"]] },
+  { label: "Preferences", items: [["appearance", "Appearance"]] },
 ];
 
 export default function SettingsPage() {
@@ -99,10 +93,11 @@ export default function SettingsPage() {
 
   return (
     <div className="page">
-      <header className="page-head">
-        <div>
-          <h1>Settings</h1>
-          <p className="muted">Changes save automatically</p>
+      <header className="pg-identity">
+        <Avatar name={s.name.trim() || user?.email || "You"} size={64} />
+        <div className="pg-identity-text">
+          <h1>{s.name.trim() || "Settings"}</h1>
+          <p className="muted">{address ?? user?.email}</p>
         </div>
         <button className="btn btn-ghost" onClick={() => update(defaults)}>
           Reset to defaults
@@ -111,17 +106,22 @@ export default function SettingsPage() {
 
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Settings sections">
-          {sections.map(([id, label]) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById(id)?.scrollIntoView({ block: "start" });
-              }}
-            >
-              {label}
-            </a>
+          {sectionGroups.map((g) => (
+            <div key={g.label} className="settings-nav-group">
+              <span className="settings-nav-label">{g.label}</span>
+              {g.items.map(([id, label]) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById(id)?.scrollIntoView({ block: "start" });
+                  }}
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
           ))}
         </nav>
 
