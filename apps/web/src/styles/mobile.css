@@ -60,3 +60,15 @@
 :root:root :is(.mail-msg, .mail-msg-body, .mail-msg .email-body) { min-width: 0; max-width: 100%; }
 :root:root .mail-msg-body { overflow-x: clip; overflow-clip-margin: 4px; }
 :root:root .mail-msg .email-body { overflow-x: auto; overscroll-behavior-x: contain; }
+
+/* ---------- Settings dropdowns on phones ----------
+   Under 600px a setting wraps its control onto its own line, left-aligned. The select opens from its right
+   edge, so it grew off the left side of the screen. Keep the control on the right and cap the list to the screen. */
+@media (max-width: 600px) {
+  :root:root .setting:not(.stack) .setting-control { margin-left: auto; max-width: 100%; min-width: 0; }
+  /* A text field and its button take the whole line instead of pushing the page wider than the screen */
+  :root:root .setting-control:has(> .field) { flex: 1 1 100%; flex-wrap: wrap; margin-left: 0; }
+  :root:root .setting-control > .field { flex: 1 1 8rem; min-width: 0; max-width: 100%; }
+  :root:root :is(.settings-main, .settings-layout, .settings-main > *, .setting) { min-width: 0; max-width: 100%; }
+  :root:root .setting-control [class*="listFace"] { width: max(var(--ms-trigger-w), min(var(--ms-panel-w), calc(100vw - 4.5rem))); }
+}
