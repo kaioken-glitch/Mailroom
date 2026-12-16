@@ -64,3 +64,11 @@
 .skAvatar { composes: sk; border-radius: 28%; }
 .skLine { composes: sk; height: 12px; }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* Facelift */
+.list { border: 0; }
+.item + .item { border-top-width: .5px; }
+.needs { background: var(--surface); }
+.needs::before { inset: 1.55rem auto auto .3rem; width: .5rem; height: .5rem; border-radius: 50%; }
+:global(:root[data-density="compact"]) .row { min-height: 3.5rem; padding-block: var(--mr-s2); }
+:global(:root[data-contrast="more"]) .list { border: 1px solid var(--text); }

@@ -79,21 +79,23 @@ export default function All() {
     <div className={styles.page}>
       <header className={styles.head}>
         <div className={styles.greet}>
-          <h1 className={styles.title}>{greeting()}, {displayName(user)}</h1>
-          {!loading && (
-            <p className={styles.sub}>
-              {needsCount > 0 ? (
-                <>
-                  <button type="button" className={styles.subLink} onClick={() => setFilter("needs")}>
-                    {needsCount} {needsCount === 1 ? "conversation needs" : "conversations need"} your reply
-                  </button>
-                  .
-                </>
-              ) : (
-                "You're all caught up. Nothing needs you right now."
-              )}
-            </p>
-          )}
+          <div className={styles.caught}>
+            {!loading && needsCount === 0 && (
+              <svg className={styles.seal} viewBox="0 0 40 32" aria-hidden>
+                <rect x="3" y="6" width="34" height="22" rx="4" />
+                <path className={styles.flap} d="M4 8l16 12L36 8" />
+              </svg>
+            )}
+            <h1 className={styles.title}>
+              {loading ? "Inbox" : needsCount === 0 ? "All caught up" : `${needsCount} ${needsCount === 1 ? "needs" : "need"} your reply`}
+            </h1>
+          </div>
+          <p className={styles.sub}>
+            {greeting()}, {displayName(user)}.{" "}
+            {needsCount > 0 && filter !== "needs" && (
+              <button type="button" className={styles.subLink} onClick={() => setFilter("needs")}>Show only these</button>
+            )}
+          </p>
         </div>
         <div className={styles.headActions}>
           <button type="button" className={styles.help} aria-label="Help and feedback" title="Help and feedback" onClick={() => setSupportOpen(true)}>

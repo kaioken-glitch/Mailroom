@@ -72,3 +72,14 @@
   min-height: var(--tap); padding: 0 var(--sp-2);
   font-size: var(--fs-sm); font-weight: 600; color: var(--accent);
 }
+
+/* Facelift */
+.title { font: var(--mr-large); letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.head { align-items: center; }
+.card { border: 0; }
+.caught { display: flex; align-items: center; gap: var(--mr-s3); }
+.seal { flex: none; width: 2.5rem; height: 2rem; fill: none; stroke: var(--primary); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+.flap { transform-origin: 20px 6px; animation: seal 600ms var(--mr-ease) 150ms both; }
+@keyframes seal { from { transform: scaleY(-1); } to { transform: scaleY(1); } }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .flap { animation: fade .2s both; } }

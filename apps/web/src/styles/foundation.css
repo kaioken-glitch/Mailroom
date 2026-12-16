@@ -1,0 +1,55 @@
+/* Foundation: facelift tokens + blocking accessibility fixes. Imported last. */
+html:root {
+  --mr-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mr-large: 700 2rem/1.15 var(--mr-font);
+  --mr-title: 650 1.375rem/1.25 var(--mr-font);
+  --mr-headline: 600 1.0625rem/1.35 var(--mr-font);
+  --mr-body: 400 1rem/1.5 var(--mr-font);
+  --mr-callout: 400 0.875rem/1.4 var(--mr-font);
+  --mr-caption: 500 0.75rem/1.3 var(--mr-font);
+  --mr-s1: 0.25rem; --mr-s2: 0.5rem; --mr-s3: 0.75rem; --mr-s4: 1rem; --mr-s6: 1.5rem; --mr-s8: 2rem;
+  --mr-r-control: 0.75rem; --mr-r-group: 1.25rem; --mr-r-sheet: 1.75rem;
+  --mr-ease: cubic-bezier(0.32, 0.72, 0, 1); --mr-dur: 380ms;
+}
+/* Switch colours were never defined, so tracks and thumbs painted nothing. Colour only: no layout tokens. */
+html:root[data-theme], html:root:not([data-theme]) {
+  --control-track: color-mix(in srgb, var(--text) 48%, var(--surface));
+  --control-track-hover: color-mix(in srgb, var(--text) 58%, var(--surface));
+  --control-on: var(--primary);
+  --control-thumb: var(--surface);
+  --control-thumb-on: var(--on-primary);
+  --control-thumb-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+/* The Switch module removes its outline; put a ring back on the track. */
+:root:root button[role="switch"]:focus-visible > span:first-of-type { outline: 2px solid var(--primary); outline-offset: 3px; }
+/* AA contrast for the two weakest themes. */
+html:root[data-theme="apple-modern"] { --muted: #5f5f65; --primary: #0066d6; --primary-strong: #0055b3; }
+html:root[data-theme="ocean-breeze"] { --muted: #3f6293; }
+html:root[data-contrast="more"] { --muted: var(--text); --border: var(--text); }
+/* Follow the OS contrast setting too. */
+@media (prefers-contrast: more) { html:root[data-theme], html:root:not([data-theme]) { --muted: var(--text); --border: var(--text); } }
+/* 16px inputs on touch, so iOS does not zoom now that pinch zoom is allowed. */
+@media (pointer: coarse) { :root:root :is(input, textarea, select) { font-size: max(1rem, 16px); } }
+
+/* Facelift */
+/* Type and shape */
+html:root { --font: var(--mr-font); --font-display: var(--mr-font); --font-body: var(--mr-font);
+  --radius-control: var(--mr-r-control); --radius-panel: 1rem; --radius-surface: var(--mr-r-group); }
+/* Primitives: 44px targets, one press response, tabular counts */
+:root:root :is(.btn, .field) { min-height: 2.75rem; border-radius: var(--mr-r-control); }
+:root:root .btn { transition: transform var(--mr-dur) var(--mr-ease), opacity .15s; }
+:root:root .btn:active:not(:disabled) { transform: scale(.97); }
+:root:root [role="menu"] { background: color-mix(in srgb, var(--surface) 76%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); border: 0.5px solid color-mix(in srgb, var(--text) 16%, transparent); box-shadow: inset 0 1px 0 var(--hl), 0 14px 36px -14px rgb(0 0 0 / .4); border-radius: var(--mr-r-group); max-width: calc(100vw - 1rem); }
+:root:root [role="menu"] [role^="menuitem"] { min-height: 2.75rem; }
+/* Settings: groups by space, not boxes */
+:root:root .settings-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mr-s8); }
+:root:root .settings-card { border-color: transparent; border-radius: var(--mr-r-group); box-shadow: none; }
+:root[data-contrast="more"] .settings-card { border-color: var(--text); }
+/* Solid fallbacks for glass */
+@media (prefers-reduced-transparency: reduce) { :root:root [role="menu"] { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root:root [role="menu"] { background: var(--surface); } }
+@media (prefers-reduced-motion: reduce) { :root:root .btn:active:not(:disabled) { transform: none; } }
+/* The colour sheet: full-width choices and a visible primary button. */
+:root:root .vibe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--mr-s3); }
+:root:root:root button.btn.btn-primary { background: var(--primary); color: var(--on-primary); }
+:root:root:root button.btn.vibe-done { display: flex; align-items: center; justify-content: center; width: 100%; }
