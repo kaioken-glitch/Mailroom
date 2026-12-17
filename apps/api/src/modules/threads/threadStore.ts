@@ -246,6 +246,14 @@ export function createSupabaseThreadStore(
       return one(userId, threadId);
     },
 
+    async deleteThread(userId, threadId) {
+      // messages and outbound_requests reference threads with ON DELETE CASCADE, so this removes them too.
+      // Filtering by user_id is what keeps the secret key from deleting someone else's thread.
+      const { data, error } = await sb.from("threads").delete().eq("id", threadId).eq("user_id", userId).select("id");
+      if (error) throw fail(error);
+      return (data?.length ?? 0) > 0;
+    },
+
     async counts(userId): Promise<ThreadCounts> {
       // One database call instead of six. Falls back to the slow path until sql/008 has been run.
       if (countsRpc) {

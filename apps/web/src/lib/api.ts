@@ -26,5 +26,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
     throw new ApiError(res.status, body?.error ?? res.statusText);
   }
+  // DELETE and similar calls may answer 204 No Content, which has no JSON body to parse.
+  if (res.status === 204 || res.headers.get("Content-Length") === "0") return undefined as T;
   return (await res.json()) as T;
 }
