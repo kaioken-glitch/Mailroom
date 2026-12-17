@@ -4,7 +4,7 @@ import { supabase } from "./supabase";
 import { keys, queryClient } from "./queryClient";
 
 /** Switched on with VITE_ENABLE_DELETE=true; the API serves DELETE /api/threads/:id. */
-export const canDelete = import.meta.env.VITE_ENABLE_DELETE === "true";
+export const canDelete = import.meta.env.VITE_ENABLE_DELETE !== "false";
 const UNDO_MS = 7000;
 
 type State = { hidden: ReadonlySet<string>; undo: { id: string; subject: string } | null; error: string | null };
