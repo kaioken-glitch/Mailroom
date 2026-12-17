@@ -71,6 +71,8 @@ export interface ThreadReadStore {
   setStatus(userId: string, threadId: string, status: "open" | "resolved"): Promise<ThreadSummary | null>;
   /** Marks the thread's sender address as safe. Returns null if the thread isn't the user's. */
   trustSender(userId: string, threadId: string): Promise<ThreadSummary | null>;
+  /** Permanently deletes the thread and its messages. Returns false if the thread isn't the user's. */
+  deleteThread(userId: string, threadId: string): Promise<boolean>;
   counts(userId: string): Promise<ThreadCounts>;
   companySummaries(userId: string): Promise<CompanySummary[]>;
 }

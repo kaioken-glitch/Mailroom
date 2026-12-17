@@ -108,5 +108,15 @@ export function createThreadsRouter({ authenticate, store }: ThreadsRouteDeps): 
     res.json({ thread: updated });
   });
 
+  // Swipe-to-delete in the UI. Removes the whole thread and its messages; only the owner can do it.
+  router.delete("/:id", async (req, res) => {
+    const id = idParam.safeParse(req.params.id);
+    if (!id.success || !(await store.deleteThread(currentUser(res).id, id.data))) {
+      res.status(404).json({ error: "Thread not found" });
+      return;
+    }
+    res.status(204).end();
+  });
+
   return router;
 }

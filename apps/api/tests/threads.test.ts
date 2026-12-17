@@ -82,6 +82,13 @@ function fakeStore() {
       t.senderVerified = true;
       return Promise.resolve(t);
     },
+    deleteThread: (u, id) => {
+      const list = owned[u] ?? [];
+      const at = list.findIndex((t) => t.id === id);
+      if (at === -1) return Promise.resolve(false);
+      list.splice(at, 1);
+      return Promise.resolve(true);
+    },
     counts: (u) =>
       Promise.resolve({
         support: { open: (owned[u] ?? []).filter((t) => t.category === "support").length, awaitingYou: 1 },
@@ -194,6 +201,31 @@ describe("POST /api/threads/:id/trust", () => {
     expect((await request(app).post(`/api/threads/${T3}/trust`).set(A)).status).toBe(404);
     expect((await request(app).post(`/api/threads/not-an-id/trust`).set(A)).status).toBe(404);
     expect((await request(app).post(`/api/threads/${T1}/trust`)).status).toBe(401);
+  });
+});
+
+describe("DELETE /api/threads/:id", () => {
+  it("deletes the owner's thread, whatever its category", async () => {
+    const { app } = fakeStore();
+    const del = await request(app).delete(`/api/threads/${T2}`).set(A);
+    expect(del.status).toBe(204);
+    expect(del.text).toBe("");
+    expect((await request(app).get(`/api/threads/${T2}`).set(A)).status).toBe(404);
+    expect(json(await request(app).get("/api/threads").set(A)).threads.map((t) => t.id)).toEqual([T1]);
+  });
+
+  it("refuses other users' threads without touching them, malformed ids and anonymous calls", async () => {
+    const { app } = fakeStore();
+    expect((await request(app).delete(`/api/threads/${T3}`).set(A)).status).toBe(404);
+    expect((await request(app).delete(`/api/threads/not-an-id`).set(A)).status).toBe(404);
+    expect((await request(app).delete(`/api/threads/${T1}`)).status).toBe(401);
+    expect((await request(app).get(`/api/threads/${T3}`).set(B)).status).toBe(200);
+  });
+
+  it("404s when the thread is already gone", async () => {
+    const { app } = fakeStore();
+    expect((await request(app).delete(`/api/threads/${T1}`).set(A)).status).toBe(204);
+    expect((await request(app).delete(`/api/threads/${T1}`).set(A)).status).toBe(404);
   });
 });
 

@@ -3,7 +3,7 @@ import { apiFetch } from "./api";
 import { supabase } from "./supabase";
 import { keys, queryClient } from "./queryClient";
 
-/** Off until the API has DELETE /api/threads/:id. */
+/** Switched on with VITE_ENABLE_DELETE=true; the API serves DELETE /api/threads/:id. */
 export const canDelete = import.meta.env.VITE_ENABLE_DELETE === "true";
 const UNDO_MS = 7000;
 
