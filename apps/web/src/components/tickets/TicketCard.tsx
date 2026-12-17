@@ -6,6 +6,7 @@ import { domainFor } from "../../lib/logo";
 import Avatar from "../ui/Avatar";
 import StatusBadge from "./StatusBadge";
 import TicketMenu from "./TicketMenu";
+import TicketShell from "./TicketShell";
 import styles from "./ticket.module.css";
 
 /**
@@ -15,9 +16,9 @@ import styles from "./ticket.module.css";
 export default function TicketCard({ t }: { t: Ticket }) {
   const mine = t.status === "open" && t.awaiting === "you";
   return (
-    <li className={styles.item}>
+    <TicketShell id={t.id} subject={t.subject}>
     <TicketMenu id={t.id} subject={t.subject}>
-      <Link to={`/ticket/${t.id}`} className={`${styles.row} ${mine ? styles.needs : ""}`}>
+      <Link draggable={false} to={`/ticket/${t.id}`} className={`${styles.row} ${mine ? styles.needs : ""}`}>
         <Avatar name={t.company} domain={domainFor(t.company)} size={44} />
         <div className={styles.body}>
           <div className={styles.top}>
@@ -44,6 +45,6 @@ export default function TicketCard({ t }: { t: Ticket }) {
         </div>
       </Link>
     </TicketMenu>
-    </li>
+    </TicketShell>
   );
 }

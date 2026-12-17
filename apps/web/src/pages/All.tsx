@@ -15,6 +15,7 @@ import { Toolbar } from "../components/ui/PageHeader";
 import { useAuth } from "../hooks/useAuth";
 import { useProfile } from "../hooks/useProfile";
 import { useThreadCounts, useThreads } from "../hooks/useThreads";
+import { useDeletion } from "../lib/deletion";
 import { matchesQuery } from "../lib/search";
 import { appAddress, displayName, greeting } from "../lib/user";
 import styles from "./home.module.css";
@@ -29,8 +30,9 @@ export default function All() {
   const [supportOpen, setSupportOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
-  const { tickets, loading } = useThreads();
+  const { tickets, loading, failed } = useThreads();
   const counts = useThreadCounts();
+  const deleting = useDeletion().hidden.size > 0;
 
   const inboxMail = tickets.filter(
     (t) => (t.category === "support" && t.status !== "resolved") || t.category === "updates",
@@ -49,7 +51,7 @@ export default function All() {
   const waiting = visible.filter(needsYou);
   const rest = visible.filter((t) => !needsYou(t));
   const promoCount = counts?.promo ?? 0;
-  const needsCount = counts?.support.awaitingYou ?? inboxMail.filter(needsYou).length;
+  const needsCount = (deleting ? undefined : counts?.support.awaitingYou) ?? inboxMail.filter(needsYou).length;
 
   const filters: { value: Filter; label: string; count?: number }[] = [
     { value: "all", label: "All" },
@@ -80,14 +82,14 @@ export default function All() {
       <header className={styles.head}>
         <div className={styles.greet}>
           <div className={styles.caught}>
-            {!loading && needsCount === 0 && (
+            {!loading && !failed && needsCount === 0 && (
               <svg className={styles.seal} viewBox="0 0 40 32" aria-hidden>
                 <rect x="3" y="6" width="34" height="22" rx="4" />
                 <path className={styles.flap} d="M4 8l16 12L36 8" />
               </svg>
             )}
             <h1 className={styles.title}>
-              {loading ? "Inbox" : needsCount === 0 ? "All caught up" : `${needsCount} ${needsCount === 1 ? "needs" : "need"} your reply`}
+              {loading || failed ? "Inbox" : needsCount === 0 ? "All caught up" : `${needsCount} ${needsCount === 1 ? "needs" : "need"} your reply`}
             </h1>
           </div>
           <p className={styles.sub}>

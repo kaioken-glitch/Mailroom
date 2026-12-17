@@ -1,3 +1,4 @@
+import UndoToast from "../tickets/UndoToast";
 import { Outlet } from "react-router-dom";
 import BottomNav from "./BottomNav";
 import NavPill from "./NavPill";
@@ -27,6 +28,7 @@ export default function AppShell() {
       <BottomNav />
       <NavPill />
       <VibeSheet />
+      <UndoToast />
     </div>
   );
 }

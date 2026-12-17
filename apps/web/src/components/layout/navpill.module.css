@@ -24,12 +24,12 @@
   box-shadow: 0 18px 44px -14px rgb(0 0 0 / 0.38), 0 2px 8px rgb(0 0 0 / 0.08);
 }
 
-/* Just the logomark: the first 48 units of the 220 unit wide logo. */
+/* Just the mailbox mark. */
 .mark {
   display: block; flex: none; width: 30px; height: 26px; margin: 0 4px 0 10px;
   background: var(--primary);
-  -webkit-mask: url("../../assets/logo.svg") left center / 139.6px 26px no-repeat;
-  mask: url("../../assets/logo.svg") left center / 139.6px 26px no-repeat;
+  -webkit-mask: url("../../assets/mark.svg") center / contain no-repeat;
+  mask: url("../../assets/mark.svg") center / contain no-repeat;
 }
 .sep { flex: none; width: 1px; height: 20px; margin: 0 6px; background: var(--border-subtle); }
 

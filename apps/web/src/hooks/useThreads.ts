@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useDeletion } from "../lib/deletion";
 import { apiFetch } from "../lib/api";
 import { keys } from "../lib/queryClient";
 import { toTicket, type ApiCounts, type ApiThread } from "../lib/threads";
@@ -24,8 +25,9 @@ export const countsOptions = queryOptions({
 
 export function useThreads() {
   const { data, isPending, isError } = useQuery(threadsOptions);
+  const { hidden } = useDeletion();
   // Mapped on every render (not cached) so the "5 min ago" labels keep moving.
-  const tickets = (data?.threads ?? []).flatMap((t) => toTicket(t) ?? []);
+  const tickets = (data?.threads ?? []).flatMap((t) => toTicket(t) ?? []).filter((t) => !hidden.has(t.id));
   // `loading` is only true when there is nothing in memory yet. Old data stays on screen while it refreshes.
   return { tickets, loading: isPending, failed: isError };
 }

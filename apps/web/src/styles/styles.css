@@ -32,7 +32,7 @@ time { font-variant-numeric: tabular-nums; }
 .container { max-width: 62rem; margin: 0 auto; padding: 1.25rem 1rem calc(6rem + env(safe-area-inset-bottom)); }
 
 .brand { display: inline-flex; align-items: center; color: var(--primary); font-weight: 700; }
-.brand-logo { display: block; width: 112px; height: 21px; background: var(--primary);
+.brand-logo { display: block; width: 112px; height: 25px; background: var(--primary);
   -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
 .st-brand .brand-logo { width: 104px; }
 
@@ -60,7 +60,7 @@ time { font-variant-numeric: tabular-nums; }
   .sidebar { position: sticky; top: 0; display: flex; flex-direction: column; gap: 1.5rem; height: 100vh; height: 100dvh; padding: 1.5rem 1rem 1rem;
     background: var(--surface); border-right: 1px solid var(--border); }
   .sidebar .brand { padding: 0.25rem 0.75rem; }
-  .sidebar .brand-logo { width: 124px; height: 24px; }
+  .sidebar .brand-logo { width: 124px; height: 28px; }
 }
 .side-links { display: grid; gap: 2px; align-content: start; flex: 1; }
 .side-link { display: flex; align-items: center; gap: 0.75rem; min-height: 40px; padding: 0 0.75rem; border-radius: 10px; font-weight: 550; color: var(--muted); transition: background 0.15s, color 0.15s; }
@@ -279,7 +279,7 @@ textarea.field { width: 100%; min-height: 5rem; resize: vertical; }
 .auth-aside { display: none; }
 .auth-main { display: grid; place-items: center; padding: 1.5rem 1rem; }
 .auth-card { display: grid; gap: 1.25rem; width: 100%; max-width: 26rem; padding: 1.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
-.auth-brand { justify-self: start; } .auth-brand .brand-logo { width: 120px; height: 22px; }
+.auth-brand { justify-self: start; } .auth-brand .brand-logo { width: 120px; height: 27px; }
 .auth-title { display: grid; gap: 0.25rem; }
 .auth-title h1 { font-size: 1.625rem; font-weight: 700; }
 .auth-form { display: grid; gap: 0.875rem; }
@@ -292,7 +292,7 @@ textarea.field { width: 100%; min-height: 5rem; resize: vertical; }
   .auth-aside { display: flex; flex-direction: column; justify-content: center; gap: 2rem; padding: 4rem; color: var(--on-primary);
     background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--highlight) 45%, transparent), transparent 60%), var(--primary-strong); }
   :root[data-theme="dark"] .auth-aside, :root[data-theme="navy"] .auth-aside, :root[data-theme="midnight-neon"] .auth-aside { color: var(--text); background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--highlight) 30%, transparent), transparent 60%), var(--surface); border-right: 1px solid var(--border); }
-  .auth-aside .brand-logo { width: 140px; height: 26px; background: currentColor; }
+  .auth-aside .brand-logo { width: 140px; height: 31px; background: currentColor; }
   .auth-aside h2 { max-width: 20ch; font-size: clamp(2rem, 3.4vw, 2.75rem); line-height: 1.1; font-weight: 700; }
   .auth-aside ul { display: grid; gap: 0.875rem; }
   .auth-aside li { display: flex; align-items: center; gap: 0.75rem; opacity: 0.92; }
